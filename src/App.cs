@@ -21,7 +21,7 @@ using System.Windows.Threading;
 using Path = System.IO.Path;
 
 [assembly: AssemblyTitle("Playlist")]
-[assembly: AssemblyVersion("2.5.1.0")]
+[assembly: AssemblyVersion("2.6.0.0")]
 
 namespace EmuLauncher
 {
@@ -42,6 +42,7 @@ namespace EmuLauncher
         [STAThread]
         static void Main()
         {
+            WebParts.Register();
             bool first;
             // one window per library folder, so that two copies never overwrite each other's data
             using (new Mutex(true, "EmuLauncher." + Store.AppDir.ToLowerInvariant().GetHashCode().ToString("x"), out first))
@@ -68,13 +69,13 @@ namespace EmuLauncher
         ListBox tiles;
         CoverFlow flow; // the other way to look at the games in tiles, which stays in charge of the selection
         TextBox search;
-        string view = "home"; // home, all, settings or a system id
+        string view = "home"; // home, all, web, settings or a system id
         bool scanning, fetching, fetchAgain, reportCovers, sortByRecent, snapshotQueued;
 
         Game hero;
         Game nowRunning;
         // the game that is starting or being played; the music steps aside for it
-        Game running { get { return nowRunning; } set { nowRunning = value; Sounds.Game(value != null); } }
+        Game running { get { return nowRunning; } set { nowRunning = value; Sounds.Game(value != null); if (value != null && web != null) web.Pause(); } }
         readonly Dictionary<string, RadioButton> nav = new Dictionary<string, RadioButton>();
         readonly DispatcherTimer toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(9) };
 
@@ -100,6 +101,7 @@ namespace EmuLauncher
 
             AddNav("NavTop", "home", "Home");
             AddNav("NavTop", "all", "Collection");
+            AddNav("NavTop", "web", "Browser");
             BuildNav();
             AddNav("NavBottom", "settings", "Settings");
 
@@ -115,13 +117,13 @@ namespace EmuLauncher
             foreach (var pick in new[] { "ThemeDark", "ThemeLight" })
             {
                 var theme = pick == "ThemeLight" ? "light" : "dark";
-                Get<RadioButton>(pick).Checked += (s, e) => { data.Theme = theme; Theme.Apply(win, theme); ShowGames(); Get<LiquidBackdrop>("Liquid").Update(); Save(); QueueSnapshot(); };
+                Get<RadioButton>(pick).Checked += (s, e) => { data.Theme = theme; Theme.Apply(win, theme); if (web != null) web.Light(Theme.Light); ShowGames(); Get<LiquidBackdrop>("Liquid").Update(); Save(); QueueSnapshot(); };
             }
 
             search.TextChanged += (s, e) =>
             {
                 Show("SearchHint", search.Text.Length == 0);
-                if (search.Text.Length > 0 && (view == "home" || view == "settings")) Go("all");
+                if (search.Text.Length > 0 && !GameList) Go("all");
                 else ShowGames();
             };
             foreach (var p in Pills) Get<RadioButton>(p).Checked += (s, e) => ShowGames();
@@ -244,6 +246,7 @@ namespace EmuLauncher
             });
             SetUpUpdate();
             SetUpSteamAccount();
+            SetUpBrowser();
             Click("FindCovers", () => { FetchCovers(null, true); FetchSteamArt(); });
 
             var emus = Get<ItemsControl>("EmuList");
@@ -507,13 +510,20 @@ namespace EmuLauncher
 
         void ShowView()
         {
-            bool home = view == "home", settings = view == "settings";
+            bool home = view == "home", settings = view == "settings", web = view == "web";
             Show("HomeView", home);
+            Show("WebView", web && !browsing);
+            Show("WebPage", WebShown);
+            Show("WebHost", WebShown);
+            Get<FrameworkElement>("Toast").Margin = new Thickness(256, 0, 0, WebShown ? 20 : 112);
+            if (webFull && !web) this.web.LeaveFullscreen();
             Show("SettingsView", settings);
-            Show("LibraryView", !home && !settings);
+            Show("LibraryView", GameList);
             Show("HeroArt", home);
             KeepCalm();
             if (home) ShowHome();
+            else if (WebShown) ShowWebState();
+            else if (web) ShowBrowser();
             else if (!settings) ShowGames();
             QueueSnapshot();
             if (view == shownView) return;
@@ -524,7 +534,7 @@ namespace EmuLauncher
                 Motion.Enter(Get<FrameworkElement>("SideCards"), 150, 40);
             }
             // moving between systems stays inside the same page, so only its content is refreshed
-            else Motion.Enter(Get<FrameworkElement>(settings ? "SettingsView" : "LibraryView"), 0, 26);
+            else if (!WebShown) Motion.Enter(Get<FrameworkElement>(settings ? "SettingsView" : web ? "WebView" : "LibraryView"), 0, 26);
             shownView = view;
         }
 
@@ -692,7 +702,7 @@ namespace EmuLauncher
 
         void ShowGames()
         {
-            if (view == "home" || view == "settings") return;
+            if (!GameList) return;
             var system = GameSystem.Get(view);
             var scope = Visible.Where(g => system == null || g.SystemId == view).ToList();
             bool fav = Get<RadioButton>("PillFav").IsChecked == true, played = Get<RadioButton>("PillPlayed").IsChecked == true, here = Get<RadioButton>("PillHere").IsChecked == true, some = scope.Any(g => g.NotInstalled);
@@ -1416,12 +1426,6 @@ namespace EmuLauncher
                 Process.Start("explorer.exe", "\"" + path + "\"");
             }
             catch (Exception ex) { SetStatus(L.F("{0} could not be opened: {1}", path, ex.Message)); }
-        }
-
-        void OpenPage(string url)
-        {
-            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-            catch (Exception ex) { SetStatus(L.F("{0} could not be opened: {1}", url, ex.Message)); }
         }
 
         // ---------- updates ----------

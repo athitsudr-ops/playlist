@@ -71,7 +71,7 @@ namespace EmuLauncher
         {
             var panel = Get<Panel>("NavSystems");
             panel.Children.Clear();
-            foreach (var key in nav.Keys.Where(k => k != "home" && k != "all" && k != "settings").ToList()) nav.Remove(key);
+            foreach (var key in nav.Keys.Where(k => k != "home" && k != "all" && k != "web" && k != "settings").ToList()) nav.Remove(key);
             foreach (var s in GameSystem.All) AddNav("NavSystems", s.Id, s.Name, s.Icon);
         }
 

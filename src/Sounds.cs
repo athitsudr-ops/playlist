@@ -60,6 +60,10 @@ namespace EmuLauncher
             set { musicEnabled = value; Touch(); }
         }
 
+        // A web page inside the app is playing sound: the music makes way for it.
+        static volatile bool hush;
+        public static bool Hush { set { hush = value; if (!value) Touch(); } }
+
         internal static event Action<Sfx> Played;
 
         // The app came to the front (true) or went to the back (false).
@@ -146,7 +150,7 @@ namespace EmuLauncher
 
         static bool MusicWanted
         {
-            get { return musicEnabled && musicVolume > 0 && music != null && active && !playing && !leaving && Environment.TickCount - lastUse < MusicRest; }
+            get { return !hush && (musicEnabled && musicVolume > 0 && music != null && active && !playing && !leaving && Environment.TickCount - lastUse < MusicRest); }
         }
 
         static bool Wanted

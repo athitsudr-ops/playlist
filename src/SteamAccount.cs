@@ -181,7 +181,7 @@ namespace EmuLauncher
 
         static string TrophyKey(Game g) { return g.Path + (L.Thai ? "|th" : "|en"); }
 
-        Game TrophyGame { get { return view == "home" ? hero : view == "settings" ? null : Selected; } }
+        Game TrophyGame { get { return view == "home" ? hero : GameList ? Selected : null; } }
 
         // The count for the game in front. Steam is asked only after it has stayed there for a moment.
         void ShowTrophies()

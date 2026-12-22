@@ -627,6 +627,81 @@
         </Grid>
       </DockPanel>
 
+      <!-- Browser: an open page. The page itself is WebHost at the end, laid over WebSpot. -->
+      <DockPanel x:Name="WebPage" Grid.Row="1" Grid.Column="1" Margin="14,14,0,0" Visibility="Collapsed">
+        <l:Glass DockPanel.Dock="Top" Padding="8,7">
+          <DockPanel>
+            <Button x:Name="WebBack" Style="{StaticResource Caption}" ToolTip="{l:Tr 'Back'}" AutomationProperties.Name="{l:Tr 'Back'}"><l:LineIcon Kind="back" Width="17" Height="17"/></Button>
+            <Button x:Name="WebForward" Style="{StaticResource Caption}" ToolTip="{l:Tr 'Forward'}" AutomationProperties.Name="{l:Tr 'Forward'}"><l:LineIcon Kind="forward" Width="17" Height="17"/></Button>
+            <Button x:Name="WebReload" Style="{StaticResource Caption}"/>
+            <Button x:Name="WebHome" Style="{StaticResource Caption}" Margin="0,0,6,0" ToolTip="{l:Tr 'Close the page and show the shortcuts'}" AutomationProperties.Name="{l:Tr 'Close the page and show the shortcuts'}"><l:LineIcon Kind="all" Width="16" Height="16"/></Button>
+            <Button x:Name="WebOutside" DockPanel.Dock="Right" Style="{StaticResource Caption}" ToolTip="{l:Tr 'Open in the Windows default browser'}" AutomationProperties.Name="{l:Tr 'Open in the Windows default browser'}"><l:LineIcon Kind="outside" Width="16" Height="16"/></Button>
+            <Button x:Name="WebStar" DockPanel.Dock="Right" Style="{StaticResource Caption}" Margin="6,0,0,0"/>
+            <TextBox x:Name="WebAddress" Height="36" Padding="12,0" AutomationProperties.Name="{l:Tr 'Search the web or type an address'}"/>
+          </DockPanel>
+        </l:Glass>
+        <Border x:Name="WebSpot" Margin="0,10,0,0" Background="{DynamicResource Fill}">
+          <TextBlock Text="{l:Tr 'Opening the page...'}" Foreground="{DynamicResource Soft}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+      </DockPanel>
+
+      <!-- Browser -->
+      <ScrollViewer x:Name="WebView" Grid.Row="1" Grid.Column="1" Margin="36,14,0,0" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="0,16,16,10" MaxWidth="980" HorizontalAlignment="Stretch">
+          <TextBlock Text="{l:Tr 'Browser', Upper=True}" FontSize="46" FontWeight="Black" Margin="0,0,0,16"/>
+          <l:Glass Padding="16,14">
+            <DockPanel>
+              <Button x:Name="AddressOpen" DockPanel.Dock="Right" Height="44" Content="{l:Tr 'Open'}" Style="{StaticResource Primary}" Padding="26,10" Margin="10,0,0,0"/>
+              <Grid>
+                <TextBox x:Name="Address" FontSize="15" Height="44" Padding="38,0,10,0" AutomationProperties.Name="{l:Tr 'Search the web or type an address'}"/>
+                <l:LineIcon Kind="search" Width="17" Height="17" Margin="15,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                <TextBlock x:Name="AddressHint" Text="{l:Tr 'Search the web or type an address'}" Foreground="{DynamicResource Soft}" Margin="42,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              </Grid>
+            </DockPanel>
+          </l:Glass>
+          <l:Glass Padding="22,18" Margin="0,16,0,0">
+            <StackPanel>
+              <DockPanel LastChildFill="False" Margin="0,0,0,14">
+                <TextBlock Text="{l:Tr 'Shortcuts', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+                <Button x:Name="AddLink" DockPanel.Dock="Right" Content="{l:Tr 'Add shortcut'}"/>
+              </DockPanel>
+              <TextBlock x:Name="NoLinks" Text="{l:Tr 'No shortcuts yet. Add the websites you use most.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+              <ItemsControl x:Name="LinkList" Focusable="False" Margin="0,0,-10,-10">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Width="212" Margin="0,0,10,10">
+                      <Border CornerRadius="16" Background="{DynamicResource Fill}" BorderBrush="{DynamicResource Line}" BorderThickness="1"/>
+                      <Button Style="{StaticResource Plain}" Padding="12,11" HorizontalContentAlignment="Left" AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Url}">
+                        <DockPanel Width="184">
+                          <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource Accent}" Margin="0,0,11,0"><TextBlock Text="{Binding Letter}" Foreground="{DynamicResource OnAccent}" FontSize="16" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                          <StackPanel VerticalAlignment="Center" Margin="0,0,22,0">
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Host}" FontSize="12" Foreground="{DynamicResource Soft}" TextTrimming="CharacterEllipsis"/>
+                          </StackPanel>
+                        </DockPanel>
+                      </Button>
+                      <Button Tag="remove" Style="{StaticResource Plain}" Padding="7" Margin="0,0,6,0" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{l:Tr 'Remove'}" AutomationProperties.Name="{Binding RemoveName}"><l:LineIcon Kind="close" Width="11" Height="11"/></Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </l:Glass>
+          <l:Glass Padding="22,18" Margin="0,16,0,0">
+            <StackPanel>
+              <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                <TextBlock Text="{l:Tr 'Open websites with', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+                <Button x:Name="OtherBrowser" DockPanel.Dock="Right" Content="{l:Tr 'Choose another'}"/>
+                <Button x:Name="ClearWeb" DockPanel.Dock="Right" Content="{l:Tr 'Clear browsing data'}" Margin="0,0,8,0"/>
+              </DockPanel>
+              <TextBlock Text="{l:Tr 'In this app, pages open right here and keep their own sign-ins. Another browser opens in its own window, with the sign-ins, bookmarks and extensions you have there.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+              <WrapPanel x:Name="BrowserList"/>
+            </StackPanel>
+          </l:Glass>
+        </StackPanel>
+      </ScrollViewer>
+
       <!-- Settings -->
       <ScrollViewer x:Name="SettingsView" Grid.Row="1" Grid.Column="1" Margin="36,14,0,0" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="0,16,16,10" MaxWidth="980" HorizontalAlignment="Stretch">
@@ -936,5 +1011,6 @@
             HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="256,0,0,112" Visibility="Collapsed">
       <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     </l:Glass>
+    <Border x:Name="WebHost" Visibility="Collapsed"/>
   </Grid>
 </Window>

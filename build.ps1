@@ -39,14 +39,17 @@ $rw.Close()
 
 $refs = 'System.dll', 'System.Core.dll', 'System.Xaml.dll', 'System.Windows.Forms.dll', 'System.Web.Extensions.dll', 'System.Security.dll',
         'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll',
-        'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll', 'WPF\PresentationFramework.dll' | ForEach-Object { "/r:$fw\$_" }
+        'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll', 'WPF\PresentationFramework.dll', 'System.Drawing.dll' | ForEach-Object { "/r:$fw\$_" }
+# Microsoft's WebView2, for web pages inside the window; unpacked by the program itself
+$web = 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.Wpf.dll', 'WebView2Loader.dll' | ForEach-Object { "/resource:$root\src\webview2\$_,$_" }
+$refs += 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.Wpf.dll' | ForEach-Object { "/r:$root\src\webview2\$_" }
 # compiled under its internal name, which the built-in fonts are looked up by
 $made = Join-Path $env:TEMP "playlist-build.$PID"
 New-Item -ItemType Directory -Force $made | Out-Null
 $src = Get-ChildItem "$root\src\*.cs" | ForEach-Object { $_.FullName }
 
 & "$fw\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 "/out:$made\EmuLauncher.exe" "/win32icon:$ico" `
-    "/resource:$root\src\MainWindow.xaml,MainWindow.xaml" "/resource:$root\src\pads.txt,pads.txt" $shaderArgs "/resource:$fonts,EmuLauncher.g.resources" $refs $src
+    "/resource:$root\src\MainWindow.xaml,MainWindow.xaml" "/resource:$root\src\pads.txt,pads.txt" $shaderArgs "/resource:$fonts,EmuLauncher.g.resources" $web $refs $src
 $ok = $LASTEXITCODE; Remove-Item ($shaders + $fonts)
 if ($ok -ne 0) { throw "Build failed ($ok)" }
 Copy-Item "$made\EmuLauncher.exe" $Out -Force

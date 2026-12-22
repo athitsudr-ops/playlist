@@ -20,6 +20,7 @@ try {
         foreach ($f in $files) { Copy-Item "$root\tools\realesrgan\$f" "$pack\tools\realesrgan\$f" }
     }
     Copy-Item "$root\src\fonts\*-OFL.txt", "$root\THIRD-PARTY.txt" "$pack\licenses"
+    foreach ($f in 'LICENSE', 'NOTICE') { Copy-Item "$root\src\webview2\$f.txt" "$pack\licenses\WebView2-$f.txt" }
 
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::CreateFromDirectory($pack, "$work\payload.zip", 'Optimal', $false)

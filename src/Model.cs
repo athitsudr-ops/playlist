@@ -171,6 +171,16 @@ namespace EmuLauncher
         public string Args { get; set; }
     }
 
+    // A website on the browser page
+    public class WebLink
+    {
+        public string Name { get; set; }
+        public string Url { get; set; }
+        [ScriptIgnore] public string Host { get { Uri u; return Uri.TryCreate(Url, UriKind.Absolute, out u) ? u.Host.StartsWith("www.") ? u.Host.Substring(4) : u.Host : ""; } }
+        [ScriptIgnore] public string Letter { get { return string.IsNullOrEmpty(Name) ? "?" : System.Globalization.StringInfo.GetNextTextElement(Name).ToUpperInvariant(); } }
+        [ScriptIgnore] public string RemoveName { get { return L.T("Remove") + ": " + Name; } }
+    }
+
     // The place of a system in the list, and everything about one that the user added.
     public class SystemEntry
     {
@@ -199,6 +209,11 @@ namespace EmuLauncher
             CoverFlow = true;
             SteamGames = true;
             SteamOwned = true;
+            Links = new List<WebLink>
+            {
+                new WebLink { Name = "Google", Url = "https://www.google.com/" }, new WebLink { Name = "YouTube", Url = "https://www.youtube.com/" },
+                new WebLink { Name = "Steam", Url = "https://store.steampowered.com/" }
+            };
             Sounds = true;
             Volume = 35;
             Music = true;
@@ -219,6 +234,9 @@ namespace EmuLauncher
         public bool Animations { get; set; }
         public bool CoverFlow { get; set; } // game pages as a row of covers instead of a grid
         public bool SteamGames { get; set; }
+        public List<WebLink> Links { get; set; } // shortcuts on the browser page
+        public string Browser { get; set; } // what opens websites: null is the app itself, "windows" the Windows default, otherwise a program
+        public string OwnBrowser { get; set; } // one chosen by hand, so that it stays in the list
         public bool SteamOwned { get; set; } // with an account: also the games that are not installed
         public bool Sounds { get; set; }
         public int Volume { get; set; } // 0 to 100
@@ -246,6 +264,7 @@ namespace EmuLauncher
             {
                 var data = Json().Deserialize<LibraryData>(File.ReadAllText(FilePath, Encoding.UTF8));
                 if (data == null) throw new InvalidDataException("empty file");
+                if (data.Links == null) data.Links = new List<WebLink>();
                 if (data.Systems == null) data.Systems = new List<SystemEntry>();
                 GameSystem.Use(data.Systems); // first, because games of the user's own systems need them
                 data.Games.RemoveAll(g => g.Path == null || g.System == null);

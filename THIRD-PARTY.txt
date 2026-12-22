@@ -13,6 +13,11 @@ Simple Icons (the Steam mark)
   Steam and the Steam logo are trademarks of Valve Corporation. Playlist is not affiliated with Valve,
   Nintendo, Sony or any emulator project; their names only say what the app works with.
 
+Microsoft Edge WebView2 SDK 1.0.4402.50 (built into the program, unmodified)
+  https://www.nuget.org/packages/Microsoft.Web.WebView2
+  Copyright (C) Microsoft Corporation. All rights reserved. See WebView2-LICENSE.txt and WebView2-NOTICE.txt
+  (src\webview2\LICENSE.txt and NOTICE.txt in the source).
+
 The setup file also contains, as separate unmodified programs and data in tools\realesrgan:
 
 Real-ESRGAN (the realesrgan-x4plus model)

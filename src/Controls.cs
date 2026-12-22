@@ -225,6 +225,8 @@ namespace EmuLauncher
                 if (!e.IsRepeat) CaptureKey(key);
                 return;
             }
+            if (web != null && e.OriginalSource == web.Element) { WebKey(e, key); return; }
+            if (key == Key.Escape && !e.IsRepeat && WebShown && web != null && Get<TextBox>("WebAddress").IsKeyboardFocused) { e.Handled = true; web.Element.Focus(); return; }
             if (key == Key.Escape)
             {
                 e.Handled = true;
@@ -298,6 +300,7 @@ namespace EmuLauncher
             var focus = Keyboard.FocusedElement as DependencyObject;
             bool inMenu = focus is MenuItem || focus is ContextMenu, inDialog = !inMenu && !win.IsActive;
             var arrow = Arrow(id);
+            if (from == Device.Pad && !inMenu && !inDialog && WebHasFocus && WebPad(id)) return;
             if (arrow != Key.None)
             {
                 if (inMenu || inDialog) SendKey(arrow);
@@ -320,7 +323,7 @@ namespace EmuLauncher
             if (id == "back" && PutDown()) { Sounds.Play(Sfx.Back); return; }
             if (id == "back" && from == Device.Pad && !InSections) { Sounds.Play(Sfx.Back); FocusSection(); return; }
 
-            var game = view == "home" ? hero : view == "settings" ? null : Selected;
+            var game = view == "home" ? hero : GameList ? Selected : null;
             switch (id)
             {
                 case "back": GoBack(); break;
@@ -381,15 +384,17 @@ namespace EmuLauncher
             var area = Get<Grid>("NavArea");
             var source = e.OriginalSource as Visual;
             bool overList = source != null && (source == area || area.IsAncestorOf(source));
-            if (view == "settings" && !overList) return; // a long page of its own
+            if ((view == "settings" || WebShown) && !overList) return; // a long page of its own
             e.Handled = true;
             int now = Environment.TickCount;
             bool covers = flow.IsVisible;
-            var page = view == "home" || view == "settings" || covers ? null : FindPanel(tiles);
+            var page = !GameList || covers ? null : FindPanel(tiles);
+            var sheet = view == "web" ? Get<ScrollViewer>("WebView") : null;
             bool fresh = now - lastWheel > 400;
             lastWheel = now;
             if (overList) wheelScrolls = false;
             else if (fresh && covers) wheelScrolls = e.Delta < 0 ? tiles.SelectedIndex < tiles.Items.Count - 1 : tiles.SelectedIndex > 0;
+            else if (fresh && sheet != null) wheelScrolls = e.Delta < 0 ? sheet.VerticalOffset < sheet.ScrollableHeight - 1 : sheet.VerticalOffset > 1;
             else if (fresh) wheelScrolls = page != null && (e.Delta < 0 ? page.VerticalOffset < page.ExtentHeight - page.ViewportHeight - 1 : page.VerticalOffset > 1);
             if (wheelScrolls && covers)
             {
@@ -403,6 +408,7 @@ namespace EmuLauncher
             if (wheelScrolls)
             {
                 wheel = 0;
+                if (sheet != null) sheet.ScrollToVerticalOffset(sheet.VerticalOffset - e.Delta * 0.5);
                 if (page == null) return;
                 if (e.Delta < 0) page.MouseWheelDown(); else page.MouseWheelUp();
                 return;
@@ -417,14 +423,14 @@ namespace EmuLauncher
                 bool inList = InSections;
                 // stops at the last system: a quick spin should not end up in the settings
                 var end = GameSystem.All.LastOrDefault(Shown);
-                if (step > 0 && view == (end == null ? "all" : end.Id)) { wheel = 0; return; }
+                if (step > 0 && view == (end == null ? "web" : end.Id)) { wheel = 0; return; }
                 if (!StepSection(step, false)) { wheel = 0; return; }
                 if (inList) nav[view].Focus();
             }
         }
         bool StepSection(int step, bool around)
         {
-            var order = new[] { "home", "all" }.Concat(GameSystem.All.Select(s => s.Id)).Concat(new[] { "settings" }).Where(k => nav[k].Visibility == Visibility.Visible).ToList();
+            var order = new[] { "home", "all", "web" }.Concat(GameSystem.All.Select(s => s.Id)).Concat(new[] { "settings" }).Where(k => nav[k].Visibility == Visibility.Visible).ToList();
             int at = order.IndexOf(view) + step;
             if (around) at = (at + order.Count) % order.Count;
             else if (at < 0 || at >= order.Count) return false;
@@ -464,6 +470,12 @@ namespace EmuLauncher
             SendKey(Key.F24); // a key nobody uses: tells WPF that the focus frame should be visible
             if (view == "home") Get<Button>("HeroPlay").Focus();
             else if (view == "settings") Get<RadioButton>(new[] { "SetGeneral", "SetControls", "SetSystems", "SetEmulators" }.First(n => Get<RadioButton>(n).IsChecked == true)).Focus();
+            else if (WebShown) { if (web != null) web.Element.Focus(); else nav[view].Focus(); }
+            else if (view == "web")
+            {
+                // not the address box: a controller could not type there
+                if (!Get<ItemsControl>("LinkList").MoveFocus(new TraversalRequest(FocusNavigationDirection.First))) Get<Button>("AddressOpen").Focus();
+            }
             else if (tiles.Items.Count == 0) nav[view].Focus();
             else if (data.CoverFlow) flow.Focus();
             else
