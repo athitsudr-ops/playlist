@@ -8,6 +8,15 @@ using System.Linq;
 
 namespace EmuLauncher
 {
+    // a page about BIOS or extra files, or a folder on this PC to put them in
+    public class EmuLink
+    {
+        public string Key, Target;
+        public bool IsFolder { get { return !Target.StartsWith("https://"); } }
+        public string Text { get { return L.T(Key); } }
+        public string Tip { get { return Target; } }
+    }
+
     public class Emulator : INotifyPropertyChanged
     {
         public string Id, WingetId, FolderKey;
@@ -16,6 +25,9 @@ namespace EmuLauncher
         public string Systems { get; set; }
         public string Site { get; set; } // the official download page
         public string NoteText, NoteFolder;
+        public EmuLink[] Links;
+        // a new list every time, so the texts follow the language
+        public List<EmuLink> Extras { get { return Links == null ? null : Links.ToList(); } }
         public string Note { get { return NoteText == null ? null : L.F(NoteText, NoteFolder); } }
         public EmulatorSetting Setting;
 
@@ -93,30 +105,43 @@ namespace EmuLauncher
             if (h != null) h(this, new PropertyChangedEventArgs(null));
         }
 
+        static readonly string Ps1Bios = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"DuckStation\bios");
+        static readonly string Ps2Bios = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"PCSX2\bios");
+
         public static Emulator[] Create(LibraryData data)
         {
             var list = new[]
             {
                 new Emulator { Id = "mgba", Site = "https://mgba.io/downloads.html", Name = "mGBA", Systems = "Game Boy, Color, Advance", WingetId = "JeffreyPfau.mGBA",
-                    FolderKey = "mgba", ExeNames = new[] { "mGBA.exe" } },
+                    FolderKey = "mgba", ExeNames = new[] { "mGBA.exe" },
+                    NoteText = "No BIOS or extra files needed." },
                 new Emulator { Id = "melonds", Site = "https://melonds.kuribo64.net/downloads.php", Name = "melonDS", Systems = "Nintendo DS", WingetId = "melonDS.melonDS",
-                    FolderKey = "melonds", ExeNames = new[] { "melonDS.exe" } },
+                    FolderKey = "melonds", ExeNames = new[] { "melonDS.exe" },
+                    NoteText = "Runs DS games without BIOS files. Only the DS start screen and DSi mode need files from your own console.",
+                    Links = new[] { new EmuLink { Key = "BIOS guide", Target = "https://github.com/melonDS-emu/melonDS" } } },
                 new Emulator { Id = "azahar", Site = "https://github.com/azahar-emu/azahar/releases", Name = "Azahar", Systems = "Nintendo 3DS", WingetId = "AzaharEmu.Azahar",
                     FolderKey = "azahar", ExeNames = new[] { "azahar.exe" },
-                    NoteText = "Plays decrypted .3ds, .cci, .cxi and .3dsx files. A .cia file has to be installed inside Azahar." },
+                    NoteText = "Plays decrypted .3ds, .cci, .cxi and .3dsx files. A .cia file has to be installed inside Azahar. Some games also need system files from your own 3DS.",
+                    Links = new[] { new EmuLink { Key = "System files guide", Target = "https://github.com/azahar-emu/azahar/wiki/Dumping-System-Files" },
+                                    new EmuLink { Key = "Artic Setup Tool", Target = "https://github.com/azahar-emu/ArticSetupTool/releases" } } },
                 new Emulator { Id = "mesen", Site = "https://github.com/SourMesen/Mesen2/releases", Name = "Mesen", Systems = "NES", WingetId = "SourMesen.Mesen2",
-                    FolderKey = "mesen", ExeNames = new[] { "Mesen.exe" } },
+                    FolderKey = "mesen", ExeNames = new[] { "Mesen.exe" },
+                    NoteText = "No BIOS or extra files needed." },
                 new Emulator { Id = "n64", Site = "https://www.pj64-emu.com/windows-downloads", Name = "Project64", Systems = "Nintendo 64", WingetId = "Project64.Project64",
                     FolderKey = "project64", ExeNames = new[] { "RMG.exe", "Project64.exe" },
-                    NoteText = "RMG also works: choose RMG.exe with Browse. Project64 keeps its own fullscreen setting." },
+                    NoteText = "No BIOS needed. RMG also works: choose RMG.exe with Browse. Project64 keeps its own fullscreen setting." },
                 new Emulator { Id = "duckstation", Site = "https://github.com/stenzek/duckstation/releases", Name = "DuckStation", Systems = "PlayStation", WingetId = "Stenzek.DuckStation",
                     FolderKey = "duckstation", ExeNames = new[] { "duckstation-qt*.exe" },
-                    NoteText = "Needs a PS1 BIOS from your own console, placed in {0}", NoteFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"DuckStation\bios") },
+                    NoteText = "Needs a PS1 BIOS from your own console, placed in {0}", NoteFolder = Ps1Bios,
+                    Links = new[] { new EmuLink { Key = "BIOS guide", Target = "https://github.com/stenzek/duckstation" }, new EmuLink { Key = "Open BIOS folder", Target = Ps1Bios },
+                                    new EmuLink { Key = "Visual C++ runtime", Target = "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist" } } },
                 new Emulator { Id = "pcsx2", Site = "https://pcsx2.net/downloads/", Name = "PCSX2", Systems = "PlayStation 2", WingetId = "PCSX2Team.PCSX2",
                     FolderKey = "pcsx2", ExeNames = new[] { "pcsx2-qt*.exe" },
-                    NoteText = "Needs a PS2 BIOS from your own console, placed in {0}", NoteFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"PCSX2\bios") },
+                    NoteText = "Needs a PS2 BIOS from your own console, placed in {0}", NoteFolder = Ps2Bios,
+                    Links = new[] { new EmuLink { Key = "BIOS guide", Target = "https://pcsx2.net/docs/setup/bios/" }, new EmuLink { Key = "Open BIOS folder", Target = Ps2Bios } } },
                 new Emulator { Id = "ppsspp", Site = "https://www.ppsspp.org/download/", Name = "PPSSPP", Systems = "PSP", WingetId = "PPSSPPTeam.PPSSPP",
-                    FolderKey = "ppsspp", ExeNames = new[] { "PPSSPPWindows64.exe", "PPSSPPWindows.exe" } },
+                    FolderKey = "ppsspp", ExeNames = new[] { "PPSSPPWindows64.exe", "PPSSPPWindows.exe" },
+                    NoteText = "No BIOS or extra files needed." },
             };
             foreach (var e in list)
             {

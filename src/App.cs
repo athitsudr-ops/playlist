@@ -21,7 +21,7 @@ using System.Windows.Threading;
 using Path = System.IO.Path;
 
 [assembly: AssemblyTitle("Playlist")]
-[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 
 namespace EmuLauncher
 {
@@ -1285,6 +1285,12 @@ namespace EmuLauncher
         void OnEmulatorButton(object sender, RoutedEventArgs e)
         {
             var b = e.OriginalSource as Button;
+            var link = b == null ? null : b.DataContext as EmuLink;
+            if (link != null)
+            {
+                if (link.IsFolder) OpenFolder(link.Target); else OpenPage(link.Target);
+                return;
+            }
             var emu = b == null ? null : b.DataContext as Emulator;
             if (emu == null) return;
             switch (b.Tag as string)
@@ -1306,6 +1312,16 @@ namespace EmuLauncher
                     EmulatorsChanged();
                     break;
             }
+        }
+
+        void OpenFolder(string path)
+        {
+            try
+            {
+                Directory.CreateDirectory(path); // the emulator only makes it on its first start
+                Process.Start("explorer.exe", "\"" + path + "\"");
+            }
+            catch (Exception ex) { SetStatus(L.F("{0} could not be opened: {1}", path, ex.Message)); }
         }
 
         void OpenPage(string url)

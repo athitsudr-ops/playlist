@@ -52,6 +52,21 @@ Install them from the app's settings, or download them yourself from their offic
 | PCSX2 | PlayStation 2 | <https://pcsx2.net/downloads/> |
 | PPSSPP | PSP | <https://www.ppsspp.org/download/> |
 
+## BIOS and extra files · BIOS และไฟล์เพิ่ม
+
+BIOS files are copyrighted, so they are not included or linked here. These official pages explain how to copy them from your own console.
+ไฟล์ BIOS มีลิขสิทธิ์ จึงไม่มีให้โหลดที่นี่ หน้าทางการเหล่านี้อธิบายวิธีดึงจากเครื่องของคุณเอง
+
+| Emulator | Needs · ต้องใช้ | Page |
+|---|---|---|
+| DuckStation | PS1 BIOS, in `%LOCALAPPDATA%\DuckStation\bios` | <https://github.com/stenzek/duckstation> |
+| DuckStation | Visual C++ runtime, only if Windows reports a missing `vcruntime140_1.dll` | <https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist> |
+| PCSX2 | PS2 BIOS, in `Documents\PCSX2\bios` | <https://pcsx2.net/docs/setup/bios/> |
+| Azahar | System files, some games only | <https://github.com/azahar-emu/azahar/wiki/Dumping-System-Files> |
+| Azahar | Artic Setup Tool, runs on the 3DS to transfer them | <https://github.com/azahar-emu/ArticSetupTool/releases> |
+| melonDS | DS BIOS and firmware, only for the DS start screen and DSi mode | <https://github.com/melonDS-emu/melonDS> |
+| mGBA, Mesen, Project64, PPSSPP | Nothing · ไม่ต้องใช้ | |
+
 ## Build
 
 Windows 10 or 11 is enough; the C# compiler that ships with .NET Framework 4 is used.
