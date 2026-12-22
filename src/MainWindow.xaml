@@ -1,0 +1,814 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:EmuLauncher;assembly=EmuLauncher"
+        Title="{l:Tr 'Playlist'}" Width="1300" Height="820" MinWidth="1020" MinHeight="700"
+        WindowStartupLocation="CenterScreen" AllowDrop="True" UseLayoutRounding="True" WindowStyle="None"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}" FontFamily="{x:Static l:AppFont.Main}" FontSize="14">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="74" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Vis"/>
+    <!-- Colours come from Theme.cs, the typeface from Typeface.cs. -->
+
+    <Style x:Key="Focus">
+      <Setter Property="Control.Template">
+        <Setter.Value>
+          <ControlTemplate><Rectangle Margin="-3" Stroke="{DynamicResource Ink}" StrokeThickness="2" RadiusX="20" RadiusY="20"/></ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ToolTip">
+      <Setter Property="Background" Value="{DynamicResource Popup}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="Padding" Value="9,6"/>
+      <Setter Property="FontFamily" Value="{x:Static l:AppFont.Main}"/>
+    </Style>
+
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource Fill}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="Padding" Value="16,9"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <l:Capsule Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
+              <l:Capsule x:Name="over" Background="#808080" Opacity="0"/>
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="over" Property="Opacity" Value="0.3"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="over" Property="Opacity" Value="0.5"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="{DynamicResource Accent}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+      <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Width" Value="42"/>
+      <Setter Property="Height" Value="42"/>
+    </Style>
+    <Style x:Key="Caption" TargetType="Button" BasedOn="{StaticResource IconButton}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="Width" Value="36"/>
+      <Setter Property="Height" Value="34"/>
+    </Style>
+    <Style x:Key="Plain" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="Transparent" CornerRadius="10" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Fill}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource FillHover}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Nav" TargetType="RadioButton">
+      <Setter Property="GroupName" Value="nav"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Margin" Value="0,0,0,2"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid>
+              <Border x:Name="b" Background="Transparent" CornerRadius="18" Padding="14,0,12,0" Height="36">
+                <DockPanel>
+                  <l:LineIcon Icon="{Binding Icon}" Width="19" Height="19" Margin="0,0,10,0"/>
+                  <TextBlock x:Name="count" DockPanel.Dock="Right" Margin="6,0,0,0" Text="{Binding CountText}" Foreground="{DynamicResource Soft}" FontSize="12" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Fill}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter TargetName="b" Property="Background" Value="Transparent"/>
+                <Setter TargetName="count" Property="Foreground" Value="{DynamicResource OnAccent}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Pill" TargetType="RadioButton">
+      <Setter Property="GroupName" Value="pill"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="b" Background="{DynamicResource Fill}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="16" Padding="16,6"><ContentPresenter/></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource FillHover}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="b" Property="Background" Value="Transparent"/>
+                <Setter TargetName="b" Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Segment" TargetType="RadioButton" BasedOn="{StaticResource Pill}">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <l:Capsule x:Name="b" Background="{DynamicResource Fill}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="20,8"><ContentPresenter/></l:Capsule>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource FillHover}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <StackPanel Orientation="Horizontal" Background="Transparent">
+              <Border x:Name="track" Width="40" Height="22" CornerRadius="11" Background="{DynamicResource FillHover}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+                <Ellipse x:Name="knob" Width="14" Height="14" Fill="{DynamicResource Ink}" HorizontalAlignment="Left" Margin="3,0"/>
+              </Border>
+              <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="track" Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter TargetName="knob" Property="Fill" Value="{DynamicResource OnAccent}"/>
+                <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="Slider">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Grid Height="24" Background="Transparent">
+              <Border Height="4" CornerRadius="2" Background="{DynamicResource Line}"/>
+              <Track x:Name="PART_Track">
+                <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                  <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"><Border Height="4" CornerRadius="2" Background="{DynamicResource Accent}"/></Border></ControlTemplate></RepeatButton.Template>
+                </RepeatButton></Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb Width="18" Height="18"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="{DynamicResource Accent}"/></ControlTemplate></Thumb.Template></Thumb>
+                </Track.Thumb>
+              </Track>
+            </Grid>
+            <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger></ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- One key, mouse button or controller button in the controls table -->
+    <Style x:Key="Chip" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding Spoken}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="{DynamicResource Fill}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Height="38" Padding="10,0">
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <l:LineIcon x:Name="sign" Kind="warn" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                <TextBlock x:Name="t" Text="{Binding Text}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource FillHover}"/></Trigger>
+              <DataTrigger Binding="{Binding State}" Value="unset"><Setter TargetName="t" Property="Foreground" Value="{DynamicResource Soft}"/></DataTrigger>
+              <DataTrigger Binding="{Binding State}" Value="listening">
+                <Setter TargetName="b" Property="Background" Value="{DynamicResource Accent}"/>
+                <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding State}" Value="conflict">
+                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Ink}"/>
+                <Setter TargetName="b" Property="BorderThickness" Value="2"/>
+                <Setter TargetName="sign" Property="Visibility" Value="Visible"/>
+              </DataTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource Accent}"/>
+      <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="b" Background="{DynamicResource Fill}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="MinWidth" Value="10"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb MinHeight="36">
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb"><Border Background="{DynamicResource Scroll}" CornerRadius="3" Margin="2,0"/></ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ContextMenu">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="FontFamily" Value="{x:Static l:AppFont.Main}"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="HasDropShadow" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContextMenu">
+            <Border Background="{DynamicResource Popup}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="16" Padding="6"><ItemsPresenter/></Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="MenuItem">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="MenuItem">
+            <Border x:Name="b" Background="Transparent" CornerRadius="10" Padding="10,8" MinWidth="190">
+              <DockPanel>
+                <l:LineIcon x:Name="arrow" DockPanel.Dock="Right" Kind="arrow" Width="12" Height="12" VerticalAlignment="Center" Visibility="Collapsed"/>
+                <l:LineIcon x:Name="check" DockPanel.Dock="Right" Kind="check" Width="15" Height="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Visibility="Collapsed"/>
+                <ContentPresenter ContentSource="Header"/>
+                <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="8" AllowsTransparency="True" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                  <Border Background="{DynamicResource Popup}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="16" Padding="6"><ItemsPresenter/></Border>
+                </Popup>
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource FillHover}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="check" Property="Visibility" Value="Visible"/></Trigger>
+              <Trigger Property="HasItems" Value="True"><Setter TargetName="arrow" Property="Visibility" Value="Visible"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Separator"><Rectangle Height="1" Fill="{DynamicResource Line}" Margin="8,5"/></ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Artwork: the real cover when there is one, otherwise the system's silhouette. -->
+    <DataTemplate x:Key="Art">
+      <Grid>
+        <Border x:Name="plain" CornerRadius="12" Background="{DynamicResource ArtFill}">
+          <l:RoundClip Radius="12"><Grid>
+            <l:LineIcon Icon="{Binding System.Icon}" Foreground="{DynamicResource ArtShape}" Line="2.4" Width="150" Height="150" Margin="0,0,-30,-22" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+            <TextBlock Text="{Binding Title}" Margin="14,12" FontSize="18" FontWeight="Black" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="82" VerticalAlignment="Top"/>
+          </Grid></l:RoundClip>
+        </Border>
+        <Grid x:Name="cover" Visibility="Collapsed">
+          <Border CornerRadius="12" Background="{DynamicResource ArtFill}"/>
+          <Border CornerRadius="12"><Border.Background><ImageBrush ImageSource="{Binding CoverImage}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/></Border.Background></Border>
+          <l:Shimmer Radius="12" Visibility="{Binding Busy, Converter={StaticResource Vis}}"/>
+        </Grid>
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding HasCover}" Value="True">
+          <Setter TargetName="plain" Property="Visibility" Value="Collapsed"/>
+          <Setter TargetName="cover" Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style x:Key="TileItem" TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}"/>
+      <Setter Property="Margin" Value="4,6,12,12"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Grid>
+              <Border x:Name="b" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="20"/>
+              <ContentPresenter x:Name="body" Margin="10"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Ink}"/></Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Ink}"/>
+                <Setter TargetName="b" Property="BorderThickness" Value="3"/>
+              </Trigger>
+              <DataTrigger Binding="{Binding Missing}" Value="True"><Setter TargetName="body" Property="Opacity" Value="0.45"/></DataTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <DataTemplate x:Key="TileTemplate">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="5,10,5,4">
+          <DockPanel>
+            <l:LineIcon DockPanel.Dock="Right" Kind="starred" Width="14" Height="14" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"
+                       Visibility="{Binding Favorite, Converter={StaticResource Vis}}"/>
+            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+          </DockPanel>
+          <DockPanel Margin="0,3,0,0">
+            <l:LineIcon Icon="{Binding System.Icon}" Foreground="{DynamicResource Soft}" Line="1.1" Width="14" Height="14" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource Soft}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </StackPanel>
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Art}" Focusable="False"/>
+      </DockPanel>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid x:Name="Root">
+    <!-- The clip sits on an inner grid: the glass maps the bounds of Backdrop onto the window, so nothing may stick out of it. -->
+    <Grid x:Name="Backdrop" IsHitTestVisible="False"><Grid ClipToBounds="True" Background="{DynamicResource Bg}">
+      <l:LiquidBackdrop x:Name="Liquid"/>
+      <!-- fades into the backdrop on its left side, so the artwork has no visible edge -->
+      <Grid x:Name="HeroArt" HorizontalAlignment="Right" Width="500"><Grid ClipToBounds="True" Opacity="0.82">
+        <Grid.OpacityMask>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Offset="0" Color="#00000000"/><GradientStop Offset="0.10" Color="#0A000000"/><GradientStop Offset="0.22" Color="#38000000"/>
+            <GradientStop Offset="0.36" Color="#8C000000"/><GradientStop Offset="0.50" Color="#D6000000"/><GradientStop Offset="0.62" Color="#F8000000"/><GradientStop Offset="0.72" Color="#FF000000"/>
+          </LinearGradientBrush>
+        </Grid.OpacityMask>
+        <l:LineIcon x:Name="HeroShape" Foreground="{DynamicResource ArtShape}" Line="5" Opacity="0.75" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="110,112,38,0">
+          <l:LineIcon.RenderTransform><TranslateTransform x:Name="ShapeDrift"/></l:LineIcon.RenderTransform>
+        </l:LineIcon>
+        <Image x:Name="HeroImage" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5">
+          <Image.RenderTransform><TransformGroup><ScaleTransform ScaleX="1.08" ScaleY="1.08"/><TranslateTransform x:Name="ImageDrift"/></TransformGroup></Image.RenderTransform>
+        </Image>
+      </Grid></Grid>
+    </Grid></Grid>
+    <Grid x:Name="Content" Margin="16">
+      <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition/></Grid.ColumnDefinitions>
+
+      <l:Glass Grid.ColumnSpan="2" Padding="22,0,10,0">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="AddFiles" Content="{l:Tr 'Add files'}" Margin="0,0,8,0" Padding="14,8"/>
+            <Button x:Name="AddFolder" Content="{l:Tr 'Add game folder'}" Style="{StaticResource Primary}" Margin="0,0,14,0" Padding="14,8"/>
+            <Button x:Name="Min" Style="{StaticResource Caption}" AutomationProperties.Name="{l:Tr 'Minimize'}"><l:LineIcon Kind="min" Width="13" Height="13"/></Button>
+            <Button x:Name="Full" Style="{StaticResource Caption}" FontSize="12"><l:LineIcon Kind="full" Width="14" Height="14"/></Button>
+            <Button x:Name="Max" Style="{StaticResource Caption}" AutomationProperties.Name="{l:Tr 'Maximize'}"><l:LineIcon Kind="max" Width="13" Height="13"/></Button>
+            <Button x:Name="Close" Style="{StaticResource Caption}" AutomationProperties.Name="{l:Tr 'Close'}"><l:LineIcon Kind="close" Width="13" Height="13"/></Button>
+          </StackPanel>
+          <TextBlock Text="{l:Tr 'Playlist', Upper=True}" FontSize="22" FontWeight="Black" Width="192" VerticalAlignment="Center"/>
+          <Rectangle Width="1" Height="26" Fill="{DynamicResource Line}" Margin="0,0,20,0"/>
+          <Grid HorizontalAlignment="Left" Width="290" WindowChrome.IsHitTestVisibleInChrome="True">
+            <l:LineIcon Kind="search" Width="18" Height="18" HorizontalAlignment="Left"/>
+            <TextBlock x:Name="SearchHint" Text="{l:Tr 'Search your games'}" Foreground="{DynamicResource Soft}" Margin="32,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <TextBox x:Name="Search" Margin="28,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{l:Tr 'Search your games'}">
+              <TextBox.Template>
+                <ControlTemplate TargetType="TextBox">
+                  <Border Background="Transparent" BorderThickness="0"><ScrollViewer x:Name="PART_ContentHost" Margin="2,10"/></Border>
+                </ControlTemplate>
+              </TextBox.Template>
+            </TextBox>
+          </Grid>
+        </DockPanel>
+      </l:Glass>
+
+      <l:Glass Grid.Row="1" Margin="0,14,0,0" Padding="14,20,14,14">
+        <Grid x:Name="NavArea" Background="Transparent">
+        <l:LiquidMarker x:Name="NavMarker" Radius="18" Fill="{DynamicResource Accent}"/>
+        <DockPanel>
+          <StackPanel x:Name="NavBottom" DockPanel.Dock="Bottom"/>
+          <Rectangle DockPanel.Dock="Bottom" Height="1" Fill="{DynamicResource Line}" Margin="0,10"/>
+          <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+              <TextBlock Text="{l:Tr 'Your space'}" Foreground="{DynamicResource Soft}" FontSize="12" Margin="14,0,0,10"/>
+              <StackPanel x:Name="NavTop"/>
+              <TextBlock Text="{l:Tr 'Systems'}" Foreground="{DynamicResource Soft}" FontSize="12" Margin="14,20,0,10"/>
+              <StackPanel x:Name="NavSystems"/>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+        </Grid>
+      </l:Glass>
+
+      <!-- Home -->
+      <Grid x:Name="HomeView" Grid.Row="1" Grid.Column="1" Margin="36,14,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="306"/></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel x:Name="HeroText" VerticalAlignment="Center" Margin="0,0,30,0">
+          <TextBlock x:Name="HeroKicker" Foreground="{DynamicResource Soft}" FontSize="14"/>
+          <TextBlock x:Name="HeroTitle" FontSize="64" FontWeight="Black" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineStackingStrategy="BlockLineHeight" Margin="0,10,0,8"/>
+          <DockPanel MaxWidth="520" HorizontalAlignment="Left">
+            <l:LineIcon x:Name="HeroSystem" Foreground="{DynamicResource Soft}" Width="18" Height="18" Margin="0,1,9,0" VerticalAlignment="Top"/>
+            <TextBlock x:Name="HeroInfo" Foreground="{DynamicResource Soft}" FontSize="14" TextWrapping="Wrap"/>
+          </DockPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
+            <Button x:Name="HeroPlay" Style="{StaticResource Primary}" FontSize="16" Padding="34,12"/>
+            <Button x:Name="HeroFav" Style="{StaticResource IconButton}" Width="48" Height="48" Margin="10,0,0,0"/>
+            <Button x:Name="HeroMore" Style="{StaticResource IconButton}" Width="48" Height="48" Margin="10,0,0,0" AutomationProperties.Name="{l:Tr 'More options'}" ToolTip="{l:Tr 'More options'}"><l:LineIcon Kind="more" Width="19" Height="19"/></Button>
+          </StackPanel>
+          <WrapPanel x:Name="HeroStats" Margin="0,20,0,0">
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,0"><TextBlock x:Name="StatTime" FontSize="22" FontWeight="Black"/>
+            <TextBlock Text="{l:Tr 'on this game'}" Foreground="{DynamicResource Soft}" Margin="10,0,24,3" VerticalAlignment="Bottom"/></StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,0"><TextBlock x:Name="StatGames" FontSize="22" FontWeight="Black"/>
+            <TextBlock x:Name="StatGamesText" Foreground="{DynamicResource Soft}" Margin="10,0,0,3" VerticalAlignment="Bottom"/></StackPanel>
+          </WrapPanel>
+        </StackPanel>
+
+        <StackPanel x:Name="Shelf" Grid.Row="1" Margin="0,0,24,0">
+          <DockPanel x:Name="ShelfHead" Margin="0,0,0,12">
+            <Button x:Name="SeeAll" DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="10,4" Content="{l:Tr 'See all'}" Foreground="{DynamicResource Accent}"/>
+            <TextBlock Text="{l:Tr 'Your games', Upper=True}" FontSize="24" FontWeight="Black"/>
+          </DockPanel>
+          <ItemsControl x:Name="ShelfList" Focusable="False" Height="150">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Margin="0,0,12,0" Cursor="Hand" Foreground="{DynamicResource Ink}" FocusVisualStyle="{StaticResource Focus}" AutomationProperties.Name="{Binding AccessibleName}">
+                  <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                      <Grid>
+                        <l:RoundClip Radius="18">
+                          <DockPanel Background="{DynamicResource ArtFill}">
+                            <Border DockPanel.Dock="Bottom" Background="{DynamicResource Card}" Padding="14,9,14,10">
+                              <StackPanel>
+                                <TextBlock Text="{Binding Title}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                <DockPanel Margin="0,2,0,0">
+                                  <l:LineIcon Icon="{Binding System.Icon}" Foreground="{DynamicResource Soft}" Line="1.1" Width="14" Height="14" Margin="0,0,6,0"/>
+                                  <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource Soft}" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                              </StackPanel>
+                            </Border>
+                            <Grid ClipToBounds="True">
+                              <l:LineIcon x:Name="shape" Icon="{Binding System.Icon}" Foreground="{DynamicResource ArtShape}" Line="2.4" Width="130" Height="130" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,-14,-70"/>
+                              <Border x:Name="img" Visibility="Collapsed"><Border.Background><ImageBrush ImageSource="{Binding CoverImage}" Stretch="UniformToFill" AlignmentY="Top"/></Border.Background></Border>
+                              <l:Shimmer Visibility="{Binding Busy, Converter={StaticResource Vis}}"/>
+                            </Grid>
+                          </DockPanel>
+                        </l:RoundClip>
+                        <Border CornerRadius="18" BorderThickness="1" x:Name="edge" BorderBrush="{DynamicResource Line}"/>
+                      </Grid>
+                      <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding HasCover}" Value="True"><Setter TargetName="img" Property="Visibility" Value="Visible"/><Setter TargetName="shape" Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="edge" Property="BorderBrush" Value="{DynamicResource Ink}"/></Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Button.Template>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel x:Name="SideCards" Grid.Column="1" Grid.RowSpan="2" VerticalAlignment="Bottom">
+          <l:Glass Padding="20,18" Margin="0,0,0,14" Tint="0.75">
+            <StackPanel>
+              <TextBlock Text="{l:Tr 'Emulators'}" Foreground="{DynamicResource Soft}" FontSize="12"/>
+              <TextBlock x:Name="EmuHead" FontSize="20" FontWeight="Black" Margin="0,6,0,12"/>
+              <Grid Height="4">
+                <Border Background="{DynamicResource Line}" CornerRadius="2"/>
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition x:Name="EmuDone"/><ColumnDefinition x:Name="EmuLeft"/></Grid.ColumnDefinitions>
+                  <Border CornerRadius="2" Background="{DynamicResource Ink}"/>
+                </Grid>
+              </Grid>
+              <DockPanel Margin="0,10,0,0">
+                <Button x:Name="Manage" DockPanel.Dock="Right" Style="{StaticResource Plain}" Content="{l:Tr 'Manage'}" Padding="8,3" Margin="0,0,-8,0" Foreground="{DynamicResource Accent}"/>
+                <TextBlock x:Name="EmuText" Foreground="{DynamicResource Soft}" FontSize="14" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+              </DockPanel>
+            </StackPanel>
+          </l:Glass>
+          <l:Glass Padding="20,18,20,14" Tint="0.75">
+            <StackPanel>
+              <TextBlock Text="{l:Tr 'Recently played', Upper=True}" FontSize="18" FontWeight="Black" Margin="0,0,0,8"/>
+              <TextBlock x:Name="NoRecent" Text="{l:Tr 'Games you play will show up here.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+              <ItemsControl x:Name="RecentList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource Plain}" Padding="8,7" Margin="-8,0" AutomationProperties.Name="{Binding AccessibleName}">
+                      <DockPanel>
+                        <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource Accent}" Margin="0,0,12,0"><l:LineIcon Icon="{Binding System.Icon}" Foreground="{DynamicResource OnAccent}" Width="21" Height="21"/></Border>
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding PlayedText}" FontSize="12" Foreground="{DynamicResource Soft}"/>
+                        </StackPanel>
+                      </DockPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </l:Glass>
+        </StackPanel>
+      </Grid>
+
+      <!-- Collection -->
+      <DockPanel x:Name="LibraryView" Grid.Row="1" Grid.Column="1" Margin="36,30,0,0" Visibility="Collapsed">
+        <StackPanel x:Name="LibraryHead" DockPanel.Dock="Top" Margin="0,0,0,14">
+          <TextBlock x:Name="Heading" FontSize="46" FontWeight="Black"/>
+          <TextBlock x:Name="HeadingInfo" Foreground="{DynamicResource Soft}" Margin="0,4,0,16"/>
+          <Grid x:Name="PillArea">
+          <l:LiquidMarker x:Name="PillMarker" Radius="16" Fill="{DynamicResource Accent}"/>
+          <DockPanel LastChildFill="False">
+            <RadioButton x:Name="PillAll" Style="{StaticResource Pill}" IsChecked="True"/>
+            <RadioButton x:Name="PillFav" Style="{StaticResource Pill}"/>
+            <RadioButton x:Name="PillPlayed" Style="{StaticResource Pill}"/>
+            <Button x:Name="Sort" DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="10,6" Margin="0,0,16,0"/>
+            <Button x:Name="AddSteam" DockPanel.Dock="Right" Content="{l:Tr 'Add Steam folder'}" Padding="14,6" Margin="0,0,8,0" Visibility="Collapsed"/>
+          </DockPanel>
+          </Grid>
+        </StackPanel>
+        <l:Glass x:Name="Detail" DockPanel.Dock="Bottom" Padding="22,14,16,14" Margin="0,8,0,0" Visibility="Collapsed">
+          <DockPanel>
+            <Button x:Name="Play" DockPanel.Dock="Right" Style="{StaticResource Primary}" FontSize="16" Padding="34,11" VerticalAlignment="Center"/>
+            <Button x:Name="More" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="0,0,10,0" AutomationProperties.Name="{l:Tr 'More options'}" ToolTip="{l:Tr 'More options'}"><l:LineIcon Kind="more" Width="19" Height="19"/></Button>
+            <Button x:Name="Fav" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="0,0,10,0"/>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+              <TextBlock x:Name="DetailTitle" FontSize="22" FontWeight="Black" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="DetailInfo" Foreground="{DynamicResource Soft}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </DockPanel>
+        </l:Glass>
+        <Grid>
+          <ListBox x:Name="Tiles" Margin="-5,0,0,0" Background="Transparent" BorderThickness="0" Padding="0" ItemContainerStyle="{StaticResource TileItem}"
+                   ItemTemplate="{StaticResource TileTemplate}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   ScrollViewer.CanContentScroll="True" AutomationProperties.Name="{l:Tr 'Games'}">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><l:TilePanel ItemWidth="212" ItemHeight="330"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+          </ListBox>
+          <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Margin="24" Visibility="Collapsed">
+            <TextBlock x:Name="EmptyTitle" FontSize="32" FontWeight="Black" TextAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock x:Name="EmptyText" Foreground="{DynamicResource Soft}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="21"/>
+          </StackPanel>
+        </Grid>
+      </DockPanel>
+
+      <!-- Settings -->
+      <ScrollViewer x:Name="SettingsView" Grid.Row="1" Grid.Column="1" Margin="36,14,0,0" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="0,16,16,10" MaxWidth="980" HorizontalAlignment="Stretch">
+          <TextBlock Text="{l:Tr 'Settings', Upper=True}" FontSize="46" FontWeight="Black" Margin="0,0,0,16"/>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+            <RadioButton x:Name="SetGeneral" GroupName="set" Style="{StaticResource Segment}" Content="{l:Tr 'General'}" IsChecked="True"/>
+            <RadioButton x:Name="SetControls" GroupName="set" Style="{StaticResource Segment}" Content="{l:Tr 'Controls'}"/>
+            <RadioButton x:Name="SetEmulators" GroupName="set" Style="{StaticResource Segment}" Content="{l:Tr 'Games and emulators'}"/>
+          </StackPanel>
+          <StackPanel x:Name="PaneEmulators" Visibility="Collapsed">
+          <l:Glass Padding="22,18">
+            <StackPanel>
+              <DockPanel LastChildFill="False">
+                <TextBlock Text="{l:Tr 'Emulators', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+                <Button x:Name="InstallAll" DockPanel.Dock="Right" Content="{l:Tr 'Install missing'}"/>
+                <Button x:Name="Detect" DockPanel.Dock="Right" Content="{l:Tr 'Detect again'}" Margin="0,0,8,0"/>
+              </DockPanel>
+              <CheckBox x:Name="Fullscreen" Content="{l:Tr 'Start games in fullscreen'}" Margin="0,14,0,16" HorizontalAlignment="Left"/>
+              <ItemsControl x:Name="EmuList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,14">
+                      <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="18,0,0,0">
+                          <Button Content="{l:Tr 'Install'}" Tag="install" Margin="0,0,8,0" Visibility="{Binding NotFound, Converter={StaticResource Vis}}"/>
+                          <Button Content="{l:Tr 'Open'}" Tag="open" Margin="0,0,8,0" Visibility="{Binding Found, Converter={StaticResource Vis}}"/>
+                          <Button Content="{l:Tr 'Browse'}" Tag="browse"/>
+                        </StackPanel>
+                        <StackPanel>
+                          <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="dot" Width="10" Height="10" Stroke="{DynamicResource Ink}" StrokeThickness="1.5" Fill="Transparent" Margin="0,2,10,0"/>
+                            <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding Systems}" Foreground="{DynamicResource Soft}" Margin="12,0,0,1" VerticalAlignment="Bottom"/>
+                          </StackPanel>
+                          <TextBlock Text="{Binding PathText}" Foreground="{DynamicResource Soft}" FontSize="12" Margin="0,5,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding PathText}"/>
+                          <TextBlock x:Name="note" Text="{Binding Note}" FontSize="14" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                          <DockPanel Margin="0,10,0,0">
+                            <TextBlock Text="{l:Tr 'Launch command'}" Foreground="{DynamicResource Soft}" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBox Text="{Binding Args, UpdateSourceTrigger=LostFocus}" FontSize="14" AutomationProperties.Name="{l:Tr 'Launch command'}"
+                                     ToolTip="{l:Tr '[rom] is the game file, [fs] is the fullscreen option. Clear the box to restore the default.'}"/>
+                          </DockPanel>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding Found}" Value="True"><Setter TargetName="dot" Property="Fill" Value="{DynamicResource Ink}"/></DataTrigger>
+                      <DataTrigger Binding="{Binding Note}" Value="{x:Null}"><Setter TargetName="note" Property="Visibility" Value="Collapsed"/></DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </l:Glass>
+          <l:Glass Padding="22,18" Margin="0,16,0,0">
+            <StackPanel>
+              <DockPanel LastChildFill="False" Margin="0,0,0,12">
+                <TextBlock Text="{l:Tr 'Game folders', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+                <Button x:Name="AddFolder2" DockPanel.Dock="Right" Content="{l:Tr 'Add folder'}"/>
+                <Button x:Name="Rescan" DockPanel.Dock="Right" Content="{l:Tr 'Scan again'}" Margin="0,0,8,0"/>
+              </DockPanel>
+              <TextBlock x:Name="NoFolders" Text="{l:Tr 'No folders yet. Folders you add are scanned for new games every time the app starts.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+              <ItemsControl x:Name="FolderList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{l:Tr 'Remove'}" Padding="12,6"/>
+                        <TextBlock Text="{Binding Path}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </l:Glass>
+          <l:Glass x:Name="SteamCard" Padding="22,18" Margin="0,16,0,0">
+            <StackPanel>
+              <DockPanel LastChildFill="False">
+                <l:LineIcon Kind="steam" Width="24" Height="24" Margin="0,0,12,0"/>
+                <TextBlock Text="STEAM" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+                <Button x:Name="AddSteam2" DockPanel.Dock="Right" Content="{l:Tr 'Add Steam folder'}"/>
+              </DockPanel>
+              <CheckBox x:Name="SteamGames" Content="{l:Tr 'Show installed Steam games'}" Margin="0,14,0,12" HorizontalAlignment="Left"/>
+              <TextBlock Text="{l:Tr 'Titles, covers and play time are read from Steam on this PC. Games open through Steam. Switching this off and on brings back games you removed from the collection.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+              <ItemsControl x:Name="SteamFolderList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                      <DockPanel MinHeight="32">
+                        <Button DockPanel.Dock="Right" Content="{l:Tr 'Remove'}" Padding="12,6" Visibility="{Binding Own, Converter={StaticResource Vis}}"/>
+                        <TextBlock DockPanel.Dock="Right" Text="{l:Tr 'Found automatically'}" Foreground="{DynamicResource Soft}" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding Auto, Converter={StaticResource Vis}}"/>
+                        <TextBlock Text="{Binding Path}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </l:Glass>
+          </StackPanel>
+          <StackPanel x:Name="PaneGeneral">
+          <l:Glass Padding="22,18">
+            <StackPanel>
+              <TextBlock Text="{l:Tr 'Appearance', Upper=True}" FontSize="24" FontWeight="Black"/>
+              <DockPanel LastChildFill="False" Margin="0,16,0,0">
+                <TextBlock Text="{l:Tr 'Language'}" VerticalAlignment="Center" Width="140"/>
+                <RadioButton x:Name="LangTh" GroupName="lang" Style="{StaticResource Segment}" Content="&#x0E44;&#x0E17;&#x0E22;"/>
+                <RadioButton x:Name="LangEn" GroupName="lang" Style="{StaticResource Segment}" Content="English"/>
+              </DockPanel>
+              <DockPanel LastChildFill="False" Margin="0,12,0,4">
+                <TextBlock Text="{l:Tr 'Theme'}" VerticalAlignment="Center" Width="140"/>
+                <RadioButton x:Name="ThemeDark" GroupName="theme" Style="{StaticResource Segment}" Content="{l:Tr 'Dark'}"/>
+                <RadioButton x:Name="ThemeLight" GroupName="theme" Style="{StaticResource Segment}" Content="{l:Tr 'Light'}"/>
+              </DockPanel>
+              <CheckBox x:Name="Animations" Content="{l:Tr 'Liquid Glass motion'}" Margin="0,14,0,12" HorizontalAlignment="Left"/>
+              <TextBlock Text="{l:Tr 'Moves the backdrop, light and controls while this window is in front. It pauses when you play or switch to another window.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </l:Glass>
+          <l:Glass Padding="22,18" Margin="0,16,0,0">
+            <StackPanel>
+              <TextBlock Text="{l:Tr 'Sound', Upper=True}" FontSize="24" FontWeight="Black"/>
+              <CheckBox x:Name="MusicOn" Content="{l:Tr 'Background music (BGM)'}" Margin="0,14,0,12" HorizontalAlignment="Left"/>
+              <DockPanel LastChildFill="False">
+                <TextBlock Text="{l:Tr 'Music volume'}" VerticalAlignment="Center" Width="140"/>
+                <Slider x:Name="MusicVolume" Width="260" Maximum="100" SmallChange="5" LargeChange="10" IsMoveToPointEnabled="True" AutomationProperties.Name="{l:Tr 'Music volume'}"/>
+                <TextBlock x:Name="MusicVolumeText" Margin="16,0,0,0" VerticalAlignment="Center"/>
+              </DockPanel>
+              <CheckBox x:Name="SoundOn" Content="{l:Tr 'Interface sounds (SFX)'}" Margin="0,20,0,12" HorizontalAlignment="Left"/>
+              <DockPanel LastChildFill="False">
+                <TextBlock Text="{l:Tr 'Effects volume'}" VerticalAlignment="Center" Width="140"/>
+                <Slider x:Name="Volume" Width="260" Maximum="100" SmallChange="5" LargeChange="10" IsMoveToPointEnabled="True" AutomationProperties.Name="{l:Tr 'Effects volume'}"/>
+                <TextBlock x:Name="VolumeText" Margin="16,0,0,0" VerticalAlignment="Center"/>
+              </DockPanel>
+              <TextBlock Text="{l:Tr 'The music fades out when a game starts and comes back when it closes. It also pauses while you use another window.'}" Margin="0,14,0,0" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </l:Glass>
+          <l:Glass Padding="22,18" Margin="0,16,0,0">
+            <StackPanel>
+              <DockPanel LastChildFill="False">
+                <TextBlock Text="{l:Tr 'Cover art', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+                <Button x:Name="FindCovers" DockPanel.Dock="Right" Content="{l:Tr 'Find missing covers'}"/>
+              </DockPanel>
+              <CheckBox x:Name="AutoCovers" Content="{l:Tr 'Download missing and HD covers automatically'}" Margin="0,14,0,0" HorizontalAlignment="Left"/>
+              <CheckBox x:Name="UpscaleCovers" Content="{l:Tr 'Auto-Upscale Covers'}" Margin="0,12,0,0" HorizontalAlignment="Left"/>
+              <TextBlock Text="{l:Tr 'Covers come from the public libretro thumbnail collection on GitHub. Titles are matched on this PC; only the matching cover is requested. Full-size artwork for Steam games comes from Steam. Enlarging happens on this PC and keeps the original cover.'}" Margin="0,12,0,0" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </l:Glass>
+          </StackPanel>
+          <StackPanel x:Name="PaneControls" Visibility="Collapsed">
+          <l:Glass Padding="22,18">
+            <StackPanel>
+              <DockPanel LastChildFill="False">
+                <TextBlock Text="{l:Tr 'Controls', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+                <Button x:Name="ResetBinds" DockPanel.Dock="Right" Content="{l:Tr 'Reset all'}"/>
+              </DockPanel>
+              <TextBlock Text="{l:Tr 'These control Playlist. Buttons inside a game are set in its emulator. In the list on the left, up and down choose a section and right opens its page; left comes back. Select a box, then press the new button. Esc always goes back or leaves fullscreen.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,12,0,4"/>
+              <TextBlock x:Name="PadKind" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+              <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.35*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                <TextBlock Text="{l:Tr 'Action'}" Foreground="{DynamicResource Soft}" FontSize="12"/>
+                <TextBlock Grid.Column="1" Text="{l:Tr 'Keyboard'}" Foreground="{DynamicResource Soft}" FontSize="12"/>
+                <TextBlock Grid.Column="2" Text="{l:Tr 'Mouse'}" Foreground="{DynamicResource Soft}" FontSize="12"/>
+                <TextBlock Grid.Column="3" Text="{l:Tr 'Controller'}" Foreground="{DynamicResource Soft}" FontSize="12"/>
+              </Grid>
+              <ItemsControl x:Name="BindList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,8">
+                      <StackPanel>
+                        <Grid>
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="1.35*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                          <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                          <Button Grid.Column="1" DataContext="{Binding Key}" Style="{StaticResource Chip}"/>
+                          <Button Grid.Column="2" DataContext="{Binding Mouse}" Style="{StaticResource Chip}"/>
+                          <Button Grid.Column="3" DataContext="{Binding Pad}" Style="{StaticResource Chip}"/>
+                          <Button Grid.Column="4" Style="{StaticResource IconButton}" Width="34" Height="34" FontSize="13" HorizontalAlignment="Right"
+                                  Visibility="{Binding IsChanged, Converter={StaticResource Vis}}" ToolTip="{l:Tr 'Reset to default'}" AutomationProperties.Name="{l:Tr 'Reset to default'}"><l:LineIcon Kind="undo" Width="16" Height="16"/></Button>
+                        </Grid>
+                        <TextBlock x:Name="note" Text="{Binding Message}" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+                      </StackPanel>
+                    </Border>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding Message}" Value="{x:Null}"><Setter TargetName="note" Property="Visibility" Value="Collapsed"/></DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </l:Glass>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <l:Glass x:Name="Toast" Radius="24" Padding="22,14" MaxWidth="720"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="256,0,0,112" Visibility="Collapsed">
+      <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    </l:Glass>
+  </Grid>
+</Window>

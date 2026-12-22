@@ -1,0 +1,9 @@
+# personal data, games, BIOS files, emulators and built programs never go into the repository
+/data/
+/games/
+/emulators/
+/tools/
+/covers/
+/dist/
+*.exe
+*.dll

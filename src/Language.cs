@@ -1,0 +1,218 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows.Data;
+using System.Windows.Markup;
+
+namespace EmuLauncher
+{
+    // The English text is the key; Thai is looked up here. A missing entry simply shows in English.
+    public class L : INotifyPropertyChanged
+    {
+        public static readonly L Current = new L();
+        public string Lang { get; private set; }
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        L() { Lang = "th"; }
+
+        public static bool Thai { get { return Current.Lang == "th"; } }
+
+        public static void Set(string lang)
+        {
+            Current.Lang = lang == "en" ? "en" : "th";
+            var h = Current.PropertyChanged;
+            if (h != null) h(Current, new PropertyChangedEventArgs("Lang"));
+        }
+
+        public static string T(string text)
+        {
+            string thai;
+            return Thai && text != null && Table.TryGetValue(text, out thai) ? thai : text;
+        }
+
+        public static string F(string text, params object[] args) { return string.Format(T(text), args); }
+
+        // A number with its noun: "3 games" or the Thai classifier.
+        public static string N(int n, string noun) { return n + " " + (Thai ? T(noun) : noun + (n == 1 ? "" : "s")); }
+
+        static readonly Dictionary<string, string> Table = new Dictionary<string, string>
+        {
+            // nouns used with a number
+            { "game", "เกม" }, { "system", "เครื่อง" }, { "file", "ไฟล์" }, { "item", "รายการ" }, { "cover", "ปก" }, { "download", "รายการ" },
+
+            // window and navigation
+            { "Playlist", "เพลย์ลิสต์" },
+            { "Add files", "เพิ่มไฟล์" },
+            { "Add game folder", "เพิ่มโฟลเดอร์เกม" },
+            { "Minimize", "ย่อหน้าต่าง" }, { "Maximize", "ขยายเต็มจอ" }, { "Restore", "คืนขนาดเดิม" }, { "Close", "ปิด" },
+            { "Language", "ภาษา" }, { "Theme", "ธีม" }, { "Dark", "มืด" }, { "Light", "สว่าง" },
+            { "Search your games", "ค้นหาเกมของคุณ" },
+            { "Your space", "พื้นที่ของคุณ" },
+            { "Systems", "เครื่องเกม" },
+            { "Home", "หน้าแรก" }, { "Collection", "คลังเกม" }, { "Settings", "การตั้งค่า" },
+            { "{0} is already open.", "{0} เปิดอยู่แล้ว" },
+            { "{0} ran into a problem", "{0} พบปัญหา" },
+
+            // home
+            { "Welcome", "ยินดีต้อนรับ" },
+            { "Add your first games", "เพิ่มเกมแรกของคุณ" },
+            { "Drop a folder or game files anywhere in this window. Each game is sorted by system automatically.", "ลากโฟลเดอร์หรือไฟล์เกมมาวางในหน้าต่างนี้ได้เลย ระบบจะแยกตามเครื่องให้อัตโนมัติ" },
+            { "Choose a folder", "เลือกโฟลเดอร์" },
+            { "Now playing", "กำลังเล่น" }, { "Continue playing", "เล่นต่อ" }, { "Ready to play", "พร้อมเล่น" },
+            { "Playing", "กำลังเล่น" }, { "Continue", "เล่นต่อ" }, { "Play", "เล่น" },
+            { "on this game", "ที่เล่นเกมนี้" }, { "in your collection", "เกมในคลัง" },
+            { "Your games", "เกมของคุณ" }, { "See all", "ดูทั้งหมด" },
+            { "Emulators", "อีมูเลเตอร์" }, { "{0} of {1} ready", "พร้อมใช้ {0} จาก {1}" },
+            { "All systems can play", "เล่นได้ครบทุกเครื่อง" }, { "Missing: {0}", "ยังไม่มี: {0}" }, { "Manage", "จัดการ" },
+            { "Recently played", "เล่นล่าสุด" }, { "Games you play will show up here.", "เกมที่คุณเล่นจะแสดงที่นี่" },
+
+            // collection
+            { "Games", "เกม" }, { "All games", "ทั้งหมด" }, { "Favorites", "รายการโปรด" }, { "Played", "เคยเล่น" },
+            { "Sort: last played", "เรียงตาม: เล่นล่าสุด" }, { "Sort: title", "เรียงตาม: ชื่อเกม" },
+            { "{0} across {1}", "{0} จาก {1}" }, { "{0} · runs on {1}", "{0} · เล่นด้วย {1}" },
+            { "No games match \"{0}\"", "ไม่พบเกมที่ตรงกับ \"{0}\"" },
+            { "Try fewer letters, or search the whole Collection.", "ลองพิมพ์ให้สั้นลง หรือค้นหาจากคลังเกมทั้งหมด" },
+            { "No favorites here yet", "ยังไม่มีเกมโปรด" }, { "Select a game and press the star to keep it close.", "เลือกเกมแล้วกดรูปดาวเพื่อเก็บไว้ที่นี่" },
+            { "Nothing played here yet", "ยังไม่มีเกมที่เคยเล่น" }, { "Games you start will be listed here.", "เกมที่คุณเปิดเล่นจะแสดงที่นี่" },
+            { "Your collection is empty", "คลังเกมยังว่างอยู่" }, { "No {0} games yet", "ยังไม่มีเกม {0}" },
+            { "File not found", "ไม่พบไฟล์" }, { "{0} in total", "รวม {0}" },
+            { "Not played yet", "ยังไม่เคยเล่น" }, { "Played {0}", "เล่นล่าสุด {0}" },
+
+            // times
+            { "under 1 min", "ไม่ถึง 1 นาที" }, { "{0} min", "{0} นาที" }, { "{0} h {1} min", "{0} ชม. {1} นาที" },
+            { "just now", "เมื่อสักครู่" }, { "{0} min ago", "{0} นาทีที่แล้ว" }, { "today at {0}", "วันนี้ {0}" },
+            { "yesterday", "เมื่อวาน" }, { "{0} days ago", "{0} วันที่แล้ว" },
+
+            // game actions
+            { "More options", "ตัวเลือกเพิ่มเติม" }, { "Remove from favorites", "นำออกจากรายการโปรด" }, { "Add to favorites", "เพิ่มในรายการโปรด" },
+            { "Rename", "เปลี่ยนชื่อ" }, { "Rename game", "เปลี่ยนชื่อเกม" }, { "Cancel", "ยกเลิก" }, { "OK", "ตกลง" },
+            { "Find cover online", "ค้นหาปกออนไลน์" }, { "Choose cover image", "เลือกภาพปก" }, { "Remove cover", "ลบภาพปก" },
+            { "Change system", "เปลี่ยนเครื่องเกม" }, { "Show file in folder", "เปิดตำแหน่งไฟล์" }, { "Remove from collection", "นำออกจากคลังเกม" },
+            { "File not found: {0}", "ไม่พบไฟล์: {0}" },
+            { "{0} was removed from the collection. The file is still on your PC.", "นำ {0} ออกจากคลังเกมแล้ว ไฟล์ยังอยู่ในเครื่องของคุณ" },
+            { "Images", "รูปภาพ" }, { "This image could not be used: {0}", "ใช้ภาพนี้ไม่ได้: {0}" },
+            { "File not found: {0}. If you moved it, add its new folder.", "ไม่พบไฟล์: {0} ถ้าย้ายไฟล์ไปแล้ว ให้เพิ่มโฟลเดอร์ใหม่" },
+            { "{0} is not installed", "ยังไม่ได้ติดตั้ง {0}" },
+            { "{0} games run on {1}. Install it or choose its program file in Settings.", "เกม {0} ต้องเล่นด้วย {1} ติดตั้งหรือเลือกไฟล์โปรแกรมได้ในการตั้งค่า" },
+            { "Open Settings", "เปิดการตั้งค่า" },
+            { "{0} closed very quickly. If the game did not start, open {0} from Settings to see what is missing.", "{0} ปิดตัวเร็วผิดปกติ ถ้าเกมไม่เปิด ให้เปิด {0} จากการตั้งค่าเพื่อดูว่าขาดอะไร" },
+            { "{0} closed very quickly. If the game did not start, check that the BIOS is set up, then open {0} from Settings to see what is missing.", "{0} ปิดตัวเร็วผิดปกติ ถ้าเกมไม่เปิด ให้ตรวจว่าตั้งค่า BIOS แล้ว จากนั้นเปิด {0} จากการตั้งค่าเพื่อดูว่าขาดอะไร" },
+            { " (code {0})", " (รหัส {0})" },
+            { "{0} could not be opened: {1}", "เปิด {0} ไม่ได้: {1}" },
+
+            // library
+            { "The library could not be saved: {0}", "บันทึกคลังเกมไม่ได้: {0}" },
+            { "Library reset", "เริ่มคลังเกมใหม่" },
+            { "The game library could not be read, so a new one was started. The old file is kept at:\n{0}\n\n{1}", "อ่านคลังเกมเดิมไม่ได้ จึงเริ่มคลังใหม่ ไฟล์เดิมเก็บไว้ที่:\n{0}\n\n{1}" },
+            { "Choose the folder that holds your games", "เลือกโฟลเดอร์ที่เก็บเกมของคุณ" },
+            { "Choose game files", "เลือกไฟล์เกม" }, { "Game files", "ไฟล์เกม" }, { "All files", "ไฟล์ทั้งหมด" },
+            { "A scan is still running. Try again when it finishes.", "กำลังสแกนอยู่ รอให้เสร็จแล้วลองอีกครั้ง" },
+            { "Looking for games...", "กำลังค้นหาเกม..." },
+            { "{0} added.", "เพิ่มแล้ว {0}" }, { "No new games found.", "ไม่พบเกมใหม่" },
+            { " Skipped {0} with no recognizable system. Put them in a folder named PS1, PS2 or PSP and scan again.", " ข้าม {0} เพราะระบุเครื่องไม่ได้ ให้ย้ายไปไว้ในโฟลเดอร์ชื่อ PS1, PS2 หรือ PSP แล้วสแกนอีกครั้ง" },
+            { " Could not read {0}: {1}", " อ่านไม่ได้ {0}: {1}" },
+            { "The scan failed: {0}", "สแกนไม่สำเร็จ: {0}" },
+            { "unzip this 3DS game first", "แตกไฟล์ zip ของเกม 3DS ก่อนเพิ่ม" },
+            { "Not found: {0}", "ไม่พบ: {0}" }, { "No permission to open {0}", "ไม่มีสิทธิ์เปิด {0}" },
+
+            // covers
+            { "Covers are already being downloaded.", "กำลังดาวน์โหลดภาพปกอยู่" },
+            { "Every game already has a cover.", "ทุกเกมมีภาพปกแล้ว" },
+            { "Add some games first, then covers can be found for them.", "เพิ่มเกมก่อน แล้วระบบจะค้นหาภาพปกให้" },
+            { "Looking for {0}...", "กำลังค้นหา {0}..." },
+            { "Cover found for {0}.", "พบภาพปกของ {0} แล้ว" },
+            { "No cover matches \"{0}\". Rename the game to its full official title, or choose an image yourself.", "ไม่พบภาพปกที่ตรงกับ \"{0}\" ลองเปลี่ยนเป็นชื่อเต็มภาษาอังกฤษ หรือเลือกภาพเอง" },
+            { "The cover could not be downloaded: {0}", "ดาวน์โหลดภาพปกไม่ได้: {0}" },
+            { " No match for {0}.", " ไม่พบปกของ {0}" }, { " {0} failed: {1}", " ไม่สำเร็จ {0}: {1}" },
+            { "Covers could not be downloaded: {0}", "ดาวน์โหลดภาพปกไม่ได้: {0}" },
+            { "No connection to the cover collection.", "เชื่อมต่อคลังภาพปกไม่ได้" },
+            { "The cover list was empty.", "รายชื่อภาพปกว่างเปล่า" }, { "The cover image is too large.", "ไฟล์ภาพปกใหญ่เกินไป" },
+            { "The server did not return an image.", "เซิร์ฟเวอร์ไม่ได้ส่งรูปภาพกลับมา" },
+
+            // settings
+            { "General", "ทั่วไป" }, { "Controls", "การควบคุม" }, { "Games and emulators", "เกมและอีมูเลเตอร์" },
+            { "Fullscreen", "เต็มจอ" }, { "Exit fullscreen (Esc)", "ออกจากเต็มจอ (Esc)" },
+            { "Sound", "เสียง" }, { "Interface sounds (SFX)", "เสียงตอบสนองของปุ่ม (SFX)" }, { "Effects volume", "ระดับเสียง SFX" },
+            { "Background music (BGM)", "เพลงประกอบ (BGM)" }, { "Music volume", "ระดับเสียง BGM" },
+            { "The music fades out when a game starts and comes back when it closes. It also pauses while you use another window.", "เพลงจะค่อยๆ เงียบเมื่อเปิดเกม และกลับมาเมื่อเกมปิด รวมถึงหยุดชั่วคราวเมื่อคุณสลับไปหน้าต่างอื่น" },
+            { "Reset all", "คืนค่าทั้งหมด" }, { "Reset", "คืนค่า" }, { "Reset to default", "คืนค่าเริ่มต้น" },
+            { "Reset all controls?", "คืนค่าการควบคุมทั้งหมดไหม?" },
+            { "Every keyboard, mouse and controller setting on this page goes back to its default.", "ปุ่มคีย์บอร์ด เมาส์ และจอยทั้งหมดในหน้านี้จะกลับเป็นค่าเริ่มต้น" },
+            { "All controls are back to their defaults.", "คืนค่าการควบคุมทั้งหมดแล้ว" },
+            { "These control Playlist. Buttons inside a game are set in its emulator. In the list on the left, up and down choose a section and right opens its page; left comes back. Select a box, then press the new button. Esc always goes back or leaves fullscreen.", "ปุ่มเหล่านี้ใช้ควบคุมเพลย์ลิสต์ ส่วนปุ่มในเกมตั้งที่อีมูเลเตอร์ของเกมนั้น ในแถบซ้าย กดขึ้น/ลงเพื่อเลือกหมวด กดขวาเพื่อเข้าหน้านั้น กดซ้ายเพื่อกลับมา กดช่องที่ต้องการแล้วกดปุ่มใหม่ ปุ่ม Esc ใช้ย้อนกลับหรือออกจากเต็มจอเสมอ" },
+            { "No controller detected yet. Connect one and press any button.", "ยังไม่พบจอย เชื่อมต่อจอยแล้วกดปุ่มใดก็ได้" }, { "Controller: {0}", "จอย: {0}" },
+            { "Action", "คำสั่ง" }, { "Keyboard", "คีย์บอร์ด" }, { "Mouse", "เมาส์" }, { "Controller", "จอย" }, { "Not set", "ยังไม่ตั้ง" },
+            { "Press a key...", "กดปุ่ม..." }, { "Press a mouse button...", "กดปุ่มเมาส์..." }, { "Press a button...", "กดปุ่มจอย..." },
+            { "Move up", "เลื่อนขึ้น" }, { "Move down", "เลื่อนลง" }, { "Move left", "เลื่อนซ้าย" }, { "Move right", "เลื่อนขวา" },
+            { "Select or play", "เลือกหรือเล่น" }, { "Go back", "ย้อนกลับ" }, { "Add or remove favorite", "เพิ่มหรือนำออกจากรายการโปรด" }, { "Game options", "ตัวเลือกของเกม" },
+            { "Previous section", "หมวดก่อนหน้า" }, { "Next section", "หมวดถัดไป" }, { "Search", "ค้นหา" }, { "Fullscreen on or off", "เปิดหรือปิดเต็มจอ" },
+            { "Wheel click", "คลิกล้อเมาส์" }, { "Side button 1", "ปุ่มข้าง 1" }, { "Side button 2", "ปุ่มข้าง 2" },
+            { "Press the new key, with Ctrl, Alt or Shift if you like. Esc cancels, Delete clears.", "กดปุ่มใหม่ ใช้ร่วมกับ Ctrl, Alt หรือ Shift ได้ กด Esc เพื่อยกเลิก Delete เพื่อล้าง" },
+            { "Press the wheel or a side button. Esc cancels, Delete clears.", "กดล้อเมาส์หรือปุ่มข้าง กด Esc เพื่อยกเลิก Delete เพื่อล้าง" },
+            { "Press a button on the controller. Esc cancels, Delete clears.", "กดปุ่มบนจอย กด Esc เพื่อยกเลิก Delete เพื่อล้าง" },
+            { "Left and right click are reserved. Press the wheel or a side button.", "คลิกซ้ายและขวาใช้ไม่ได้ ให้กดล้อเมาส์หรือปุ่มข้าง" },
+            { "That key is reserved. Press another one.", "ปุ่มนี้ใช้ไม่ได้ กดปุ่มอื่น" },
+            { "{0} is already used for \"{1}\". Press it again to move it here, or press something else.", "{0} ใช้กับ \"{1}\" อยู่แล้ว กดซ้ำเพื่อย้ายมาที่นี่ หรือกดปุ่มอื่น" },
+            { "Saved: {0}", "บันทึกแล้ว: {0}" }, { "Cleared.", "ล้างแล้ว" }, { "Back to default.", "คืนค่าเริ่มต้นแล้ว" },
+            { "Not set any more: {0} now belongs to \"{1}\".", "ช่องนี้ว่างแล้ว เพราะ {0} ย้ายไปใช้กับ \"{1}\"" },
+            { "Install missing", "ติดตั้งตัวที่ขาด" }, { "Detect again", "ค้นหาอีกครั้ง" }, { "Start games in fullscreen", "เปิดเกมแบบเต็มจอ" },
+            { "Install", "ติดตั้ง" }, { "Open", "เปิด" }, { "Browse", "เลือกไฟล์" }, { "Launch command", "คำสั่งเปิดเกม" },
+            { "[rom] is the game file, [fs] is the fullscreen option. Clear the box to restore the default.", "[rom] คือไฟล์เกม [fs] คือตัวเลือกเต็มจอ ลบข้อความทั้งหมดเพื่อกลับไปใช้ค่าเริ่มต้น" },
+            { "Plays decrypted .3ds, .cci, .cxi and .3dsx files. A .cia file has to be installed inside Azahar.", "เล่นไฟล์ .3ds, .cci, .cxi และ .3dsx ที่ถอดรหัสแล้ว ส่วนไฟล์ .cia ต้องติดตั้งในโปรแกรม Azahar ก่อน" },
+            { "Show installed Steam games", "แสดงเกม Steam ที่ติดตั้งไว้" },
+            { "Titles, covers and play time are read from Steam on this PC. Games open through Steam. Switching this off and on brings back games you removed from the collection.", "ชื่อเกม ภาพปก และเวลาเล่นอ่านจาก Steam ในเครื่องนี้ เกมจะเปิดผ่าน Steam ถ้าปิดแล้วเปิดใหม่ เกม Steam ที่เคยนำออกจากคลังจะกลับมา" },
+            { "Use the Steam cover", "ใช้ภาพปกจาก Steam" },
+            { "Add Steam folder", "เพิ่มโฟลเดอร์ Steam" }, { "Found automatically", "พบอัตโนมัติ" },
+            { "Choose a Steam library folder, for example D:\\SteamLibrary", "เลือกโฟลเดอร์คลัง Steam เช่น D:\\SteamLibrary" },
+            { "That is not a Steam library. Choose the folder that contains \"steamapps\".", "โฟลเดอร์นี้ไม่ใช่คลัง Steam ให้เลือกโฟลเดอร์ที่มี \"steamapps\" อยู่ข้างใน" },
+            { "Steam itself was not found on this PC. Its games need Steam to open.", "ไม่พบโปรแกรม Steam ในเครื่องนี้ เกม Steam ต้องเปิดผ่าน Steam" },
+            { "{0} is already in use. No new games found.", "ใช้โฟลเดอร์ {0} อยู่แล้ว ไม่พบเกมใหม่" },
+            { "{0} was added. No new games found.", "เพิ่ม {0} แล้ว ไม่พบเกมใหม่" },
+            { "Install a game in Steam, or add the Steam folder that holds your games.", "ติดตั้งเกมใน Steam หรือเพิ่มโฟลเดอร์ Steam ที่เก็บเกมของคุณ" },
+            { "{0} was removed from the collection. It is still installed in Steam.", "นำ {0} ออกจากคลังเกมแล้ว เกมยังติดตั้งอยู่ใน Steam" },
+            { "Starting {0} through Steam...", "กำลังเปิด {0} ผ่าน Steam..." },
+            { "{0} has not started yet. Steam may be updating it or waiting for an answer in its own window.", "{0} ยังไม่เปิด Steam อาจกำลังอัปเดตเกมหรือรอคำตอบอยู่ในหน้าต่างของ Steam" },
+            { "The Steam games could not be read: {0}", "อ่านเกม Steam ไม่ได้: {0}" },
+            { "Not found on this PC", "ไม่พบในเครื่องนี้" },
+            { "RMG also works: choose RMG.exe with Browse. Project64 keeps its own fullscreen setting.", "ใช้ RMG แทนได้ โดยกดเลือกไฟล์แล้วเลือก RMG.exe ส่วน Project64 ตั้งเต็มจอในโปรแกรมเอง" },
+            { "Needs a PS1 BIOS from your own console, placed in {0}", "ต้องมี BIOS PS1 จากเครื่องของคุณเอง วางไว้ที่ {0}" },
+            { "Needs a PS2 BIOS from your own console, placed in {0}", "ต้องมี BIOS PS2 จากเครื่องของคุณเอง วางไว้ที่ {0}" },
+            { "Choose the program file for {0}", "เลือกไฟล์โปรแกรมของ {0}" }, { "Programs", "โปรแกรม" },
+            { "Install with winget?", "ติดตั้งด้วย winget ไหม?" },
+            { "Windows will download and install:\n{0}\n\nA command window opens. If it asks about license terms, read and answer there.", "Windows จะดาวน์โหลดและติดตั้ง:\n{0}\n\nจะมีหน้าต่างคำสั่งเปิดขึ้น ถ้าถามเรื่องข้อตกลงการใช้งาน ให้อ่านและตอบในหน้าต่างนั้น" },
+            { "The install could not start: {0}", "เริ่มติดตั้งไม่ได้: {0}" },
+            { "Game folders", "โฟลเดอร์เกม" }, { "Add folder", "เพิ่มโฟลเดอร์" }, { "Scan again", "สแกนอีกครั้ง" }, { "Remove", "นำออก" },
+            { "No folders yet. Folders you add are scanned for new games every time the app starts.", "ยังไม่มีโฟลเดอร์ โฟลเดอร์ที่เพิ่มจะถูกสแกนหาเกมใหม่ทุกครั้งที่เปิดแอป" },
+            { "Appearance", "การแสดงผล" }, { "Liquid Glass motion", "ภาพเคลื่อนไหว Liquid Glass" },
+            { "Moves the backdrop, light and controls while this window is in front. It pauses when you play or switch to another window.", "พื้นหลัง แสง และปุ่มจะเคลื่อนไหวเมื่อหน้าต่างนี้อยู่ด้านหน้า และหยุดเมื่อคุณเล่นเกมหรือสลับไปหน้าต่างอื่น" },
+            { "Cover art", "ภาพปก" }, { "Find missing covers", "ค้นหาปกที่ขาด" }, { "Auto-Upscale Covers", "อัพสเกลรูปปกอัตโนมัติ (Auto-Upscale Covers)" }, { "Download missing and HD covers automatically", "ดาวน์โหลดปกที่ขาดและปก HD อัตโนมัติ" },
+            { "Covers come from the public libretro thumbnail collection on GitHub. Titles are matched on this PC; only the matching cover is requested. Full-size artwork for Steam games comes from Steam. Enlarging happens on this PC and keeps the original cover.", "ภาพปกมาจากคลังสาธารณะ libretro บน GitHub การจับคู่ชื่อเกมทำในเครื่องนี้ และขอเฉพาะภาพปกที่ตรงกันเท่านั้น ส่วนภาพ HD ของเกม Steam มาจาก Steam โดยตรง การขยายภาพทำในเครื่องนี้และเก็บปกเดิมไว้" },
+        };
+    }
+
+    // {l:Tr 'English text'} in XAML: follows the language while the app runs.
+    [MarkupExtensionReturnType(typeof(object))]
+    public class Tr : MarkupExtension, IValueConverter
+    {
+        [ConstructorArgument("key")]
+        public string Key { get; set; }
+        public bool Upper { get; set; }
+
+        public Tr() { }
+        public Tr(string key) { Key = key; }
+
+        public override object ProvideValue(IServiceProvider services)
+        {
+            return new Binding("Lang") { Source = L.Current, Converter = this, Mode = BindingMode.OneWay }.ProvideValue(services);
+        }
+
+        // braces have a meaning in XAML, so they are written as square brackets there
+        public object Convert(object value, Type type, object parameter, CultureInfo culture) 
+        {
+            var text = L.T(Key).Replace("[", "{").Replace("]", "}");
+            return Upper ? text.ToUpperInvariant() : text;
+        }
+        public object ConvertBack(object value, Type type, object parameter, CultureInfo culture) { throw new NotSupportedException(); }
+    }
+}

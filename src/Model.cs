@@ -1,0 +1,254 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace EmuLauncher
+{
+    public class GameSystem
+    {
+        public string Id, EmulatorId;
+        public string Name { get; set; }
+        public Icon Icon { get; set; }
+        public string[] Extensions;   // extensions that identify the system on their own
+        public string[] FolderHints;  // folder names used when the file itself is ambiguous
+
+        static GameSystem Make(string id, string name, string emu, string exts, string hints)
+        {
+            return new GameSystem
+            {
+                Id = id, Name = name, EmulatorId = emu, Icon = Icon.Get(id),
+                Extensions = exts.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries),
+                FolderHints = hints.Split('|')
+            };
+        }
+
+        public static readonly GameSystem[] All =
+        {
+            Make("gb",  "Game Boy",         "mgba", ".gb .sgb",       "gb|game boy|gameboy"),
+            Make("gbc", "Game Boy Color",   "mgba", ".gbc .cgb",      "gbc|game boy color|gameboy color"),
+            Make("gba", "Game Boy Advance", "mgba", ".gba .agb",      "gba|game boy advance|gameboy advance"),
+            Make("nds", "Nintendo DS",      "melonds", ".nds .dsi .srl", "nds|ds|nintendo ds"),
+            Make("3ds", "Nintendo 3DS",     "azahar", ".3ds .cci .cxi .3dsx .zcci .zcxi .z3dsx", "3ds|nintendo 3ds"),
+            Make("nes", "NES",              "mesen", ".nes .fds .unf .unif", "nes|famicom|fc|nintendo entertainment system"),
+            Make("n64", "Nintendo 64",      "n64", ".n64 .z64 .v64", "n64|nintendo 64|nintendo64"),
+            Make("ps1", "PlayStation",      "duckstation", "",               "ps1|psx|psone|playstation|playstation 1|sony playstation"),
+            Make("ps2", "PlayStation 2",    "pcsx2", "",               "ps2|playstation 2|playstation2|sony playstation 2"),
+            Make("psp", "PSP",              "ppsspp", "",               "psp|playstation portable|sony psp"),
+            Make("steam", "Steam",          "steam", "",               "steam"),
+        };
+
+        public static GameSystem Get(string id) { return All.FirstOrDefault(s => s.Id == id); }
+    }
+
+    public class Game : INotifyPropertyChanged
+    {
+        public string Path { get; set; }
+        public string Title { get; set; }
+        public string SystemId { get; set; }
+        public bool Favorite { get; set; }
+        public bool Hidden { get; set; }
+        public string CoverPath { get; set; }
+        public bool NoAutoCover { get; set; } // the user removed the cover, so do not fetch one again
+        public DateTime? LastPlayed { get; set; }
+        public double PlaySeconds { get; set; }
+
+        [ScriptIgnore] public bool Missing { get; set; }
+        [ScriptIgnore] public bool Busy { get; set; } // the cover is being enlarged right now
+        [ScriptIgnore] public string Folder { get; set; } // where Steam installed the game
+        [ScriptIgnore] public bool IsSteam { get { return SystemId == "steam"; } }
+        [ScriptIgnore] public GameSystem System { get { return GameSystem.Get(SystemId); } }
+        string hd, hdFor;
+        // the enlarged copy of an emulator game's cover when there is one, otherwise the cover itself
+        [ScriptIgnore]
+        public string ShownCover
+        {
+            get
+            {
+                if (CoverPath == null || IsSteam || !Upscale.Enabled) return CoverPath;
+                if (hd == null || hdFor != CoverPath) { hdFor = CoverPath; hd = Upscale.Existing(CoverPath); }
+                return hd ?? CoverPath;
+            }
+        }
+        // extra-wide artwork that goes with the automatic cover
+        [ScriptIgnore] public string WidePath { get { return IsSteam && Steam.OwnsCover(CoverPath) ? SteamArt.WidePath(Path.Substring(Steam.Scheme.Length)) : null; } }
+        [ScriptIgnore] public bool HasCover { get { return CoverPath != null; } }
+        [ScriptIgnore] public string Subtitle { get { return Missing ? L.T("File not found") : System.Name + (LastPlayed == null ? "" : " · " + Format.Duration(PlaySeconds)); } }
+        [ScriptIgnore] public string PlayedText { get { return LastPlayed == null ? L.T("Not played yet") : L.F("Played {0}", Format.Ago(LastPlayed.Value)); } }
+        [ScriptIgnore] public string AccessibleName { get { return Title + ", " + System.Name; } }
+
+        BitmapImage image;
+        string imagePath;
+
+        [ScriptIgnore]
+        public ImageSource CoverImage
+        {
+            get
+            {
+                var path = ShownCover;
+                if (path == null) return null;
+                if (image != null && imagePath == path) return image;
+                try
+                {
+                    var b = new BitmapImage();
+                    b.BeginInit();
+                    b.CacheOption = BitmapCacheOption.OnLoad;
+                    b.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                    b.DecodePixelWidth = 480;
+                    b.UriSource = new Uri(path);
+                    b.EndInit();
+                    b.Freeze();
+                    image = b;
+                    imagePath = path;
+                    return b;
+                }
+                catch (Exception) { return null; } // unreadable image: the tile stays empty rather than crashing
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        public void Refresh()
+        {
+            var h = PropertyChanged;
+            if (h != null) h(this, new PropertyChangedEventArgs(null));
+        }
+    }
+
+    public class RomFolder
+    {
+        public string Path { get; set; }
+    }
+
+    public class EmulatorSetting
+    {
+        public string Path { get; set; }
+        public string Args { get; set; }
+    }
+
+    public class LibraryData
+    {
+        public LibraryData()
+        {
+            Games = new List<Game>();
+            Folders = new List<RomFolder>();
+            SteamFolders = new List<string>();
+            Emulators = new Dictionary<string, EmulatorSetting>();
+            Fullscreen = true;
+            AutoCovers = true;
+            UpscaleCovers = true;
+            Animations = true;
+            SteamGames = true;
+            Sounds = true;
+            Volume = 35;
+            Music = true;
+            MusicVolume = 40;
+            Bindings = new Dictionary<string, string>();
+            Language = "th";
+            Theme = "dark";
+        }
+        public List<Game> Games { get; set; }
+        public List<RomFolder> Folders { get; set; }
+        public List<string> SteamFolders { get; set; } // Steam libraries added by hand
+        public Dictionary<string, EmulatorSetting> Emulators { get; set; }
+        public bool Fullscreen { get; set; }
+        public bool AutoCovers { get; set; }
+        public bool UpscaleCovers { get; set; }
+        public bool Animations { get; set; }
+        public bool SteamGames { get; set; }
+        public bool Sounds { get; set; }
+        public int Volume { get; set; } // 0 to 100
+        public bool Music { get; set; }
+        public int MusicVolume { get; set; } // 0 to 100
+        public Dictionary<string, string> Bindings { get; set; } // launcher controls that differ from the defaults
+        public string Language { get; set; } // th or en
+        public string Theme { get; set; } // dark or light
+    }
+
+    public static class Store
+    {
+        public static readonly string AppDir = AppDomain.CurrentDomain.BaseDirectory;
+        public static readonly string DataDir = Path.Combine(AppDir, "data");
+        static readonly string FilePath = Path.Combine(DataDir, "library.json");
+
+        static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }; }
+
+        // warning is set when the saved library could not be read
+        public static LibraryData Load(out string warning)
+        {
+            warning = null;
+            if (!File.Exists(FilePath)) return new LibraryData();
+            try
+            {
+                var data = Json().Deserialize<LibraryData>(File.ReadAllText(FilePath, Encoding.UTF8));
+                if (data == null) throw new InvalidDataException("empty file");
+                data.Games.RemoveAll(g => g.Path == null || g.System == null);
+                foreach (var g in data.Games)
+                    if (g.LastPlayed != null) g.LastPlayed = g.LastPlayed.Value.ToLocalTime();
+                return data;
+            }
+            catch (Exception ex)
+            {
+                var backup = FilePath + "." + DateTime.Now.ToString("yyyyMMddHHmmss") + ".bad";
+                File.Copy(FilePath, backup, true);
+                warning = L.F("The game library could not be read, so a new one was started. The old file is kept at:\n{0}\n\n{1}", backup, ex.Message);
+                return new LibraryData();
+            }
+        }
+
+        public static void Save(LibraryData data)
+        {
+            Directory.CreateDirectory(DataDir);
+            var tmp = FilePath + ".tmp";
+            File.WriteAllText(tmp, Json().Serialize(data), new UTF8Encoding(false));
+            if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);
+            else File.Move(tmp, FilePath);
+        }
+    }
+
+    public static class Format
+    {
+        public static string Duration(double seconds)
+        {
+            var t = TimeSpan.FromSeconds(seconds);
+            if (t.TotalMinutes < 1) return L.T("under 1 min");
+            return t.TotalHours < 1 ? L.F("{0} min", t.Minutes) : L.F("{0} h {1} min", (int)t.TotalHours, t.Minutes);
+        }
+
+        public static string Ago(DateTime when)
+        {
+            var now = DateTime.Now;
+            var t = now - when;
+            if (t.TotalMinutes < 2) return L.T("just now");
+            if (t.TotalHours < 1) return L.F("{0} min ago", (int)t.TotalMinutes);
+            if (when.Date == now.Date) return L.F("today at {0}", when.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+            if (when.Date == now.Date.AddDays(-1)) return L.T("yesterday");
+            if (t.TotalDays < 7) return L.F("{0} days ago", (int)Math.Ceiling(t.TotalDays));
+            return when.ToString("d MMM yyyy", L.Thai ? new System.Globalization.CultureInfo("th-TH") : System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    public static class Titles
+    {
+        public static string FromPath(string path)
+        {
+            var name = Path.GetFileNameWithoutExtension(path);
+            if (name.Equals("EBOOT", StringComparison.OrdinalIgnoreCase))
+                name = Path.GetFileName(Path.GetDirectoryName(path));
+            var original = name;
+            var disc = Regex.Match(name, @"\((?:Disc|Disk|CD)\s*(\w+)[^)]*\)", RegexOptions.IgnoreCase);
+            name = Regex.Replace(name, @"^[A-Z]{4}[_-]\d{3}\.?\d{2}[. _-]+", "");
+            name = Regex.Replace(name, @"\([^)]*\)|\[[^\]]*\]", " ").Replace('_', ' ');
+            name = Regex.Replace(name, @"^(.+?), (The|A|An)\b(.*)$", "$2 $1$3");
+            name = Regex.Replace(name, @"\s+", " ").Trim();
+            if (name.Length == 0) name = original;
+            if (disc.Success) name += " (Disc " + disc.Groups[1].Value + ")";
+            return name;
+        }
+    }
+}

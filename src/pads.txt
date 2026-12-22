@@ -1,0 +1,873 @@
+# Which button is which on game controllers, by USB vendor and product number: vendor+product,name,button:number
+# Extract of SDL_GameControllerDB (https://github.com/mdqinc/SDL_GameControllerDB), zlib license.
+0f30010a,3 In 1 Conversion Box,a:2,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+19fa8d91,3 In 1 Conversion Box,a:2,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+16d00d04,4Play Adapter,a:1,b:3,back:4,dpdown:11,dpleft:12,dpright:13,dpup:10,leftshoulder:6,leftstick:14,lefttrigger:8,rightshoulder:7,rightstick:15,righttrigger:9,start:5,x:0,y:2
+16d00d05,4Play Adapter,a:1,b:3,back:4,dpdown:11,dpleft:12,dpright:13,dpup:10,leftshoulder:6,leftstick:14,lefttrigger:8,rightshoulder:7,rightstick:15,righttrigger:9,start:5,x:0,y:2
+16d00d06,4Play Adapter,a:1,b:3,back:4,dpdown:11,dpleft:12,dpright:13,dpup:10,leftshoulder:6,leftstick:14,lefttrigger:8,rightshoulder:7,rightstick:15,righttrigger:9,start:5,x:0,y:2
+16d00d07,4Play Adapter,a:1,b:3,back:4,dpdown:11,dpleft:12,dpright:13,dpup:10,leftshoulder:6,leftstick:14,lefttrigger:8,rightshoulder:7,rightstick:15,righttrigger:9,start:5,x:0,y:2
+16d00a60,4Play Adapter,a:1,b:3,back:4,dpdown:11,dpleft:12,dpright:13,dpup:10,leftshoulder:6,leftstick:14,lefttrigger:8,rightshoulder:7,rightstick:15,righttrigger:9,start:5,x:0,y:2
+2dc83019,8BitDo 64,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11
+2dc83100,8BitDo Adapter,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc83105,8BitDo Adapter 2,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc85109,8BitDo Dogbone,a:1,b:0,back:10,start:11
+80001002,8BitDo F30,a:0,b:1,back:10,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11,x:3,y:4
+1235ab11,8BitDo F30 Arcade Joystick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+2dc82810,8BitDo F30 Arcade Joystick,a:0,b:1,back:10,leftshoulder:6,rightshoulder:7,start:11,x:3,y:4
+2dc8ab11,8BitDo F30 Arcade Joystick,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+10800009,8BitDo F30 Arcade Stick,a:0,b:1,back:10,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11,x:3,y:4
+2dc83810,8BitDo F30 Pro,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc89000,8BitDo FC30 Pro,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc8286a,8BitDo GameCube,a:0,b:3,leftstick:13,rightshoulder:10,rightstick:14,start:11,x:1,y:4
+2dc85112,8BitDo Lite 2,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc85111,8BitDo Lite SE,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc85001,8BitDo M30,a:1,b:0,back:10,rightshoulder:6,righttrigger:7,start:11,x:4,y:3
+2dc85101,8BitDo M30,a:0,b:1,back:10,rightshoulder:6,righttrigger:7,start:11,x:3,y:4
+2dc85006,8BitDo M30,a:0,b:1,back:10,leftshoulder:8,lefttrigger:9,rightshoulder:6,righttrigger:7,start:11,x:3,y:4
+2dc80651,8BitDo M30,a:0,b:1,back:10,leftshoulder:8,lefttrigger:9,rightshoulder:6,righttrigger:7,start:11,x:3,y:4
+2dc89020,8BitDo Micro,a:1,b:0,back:10,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11,x:4,y:3
+2dc81003,8BitDo N30,a:0,b:1,back:10,leftshoulder:6,rightshoulder:7,start:11,x:3,y:4
+2dc85104,8BitDo N30,a:1,b:0,back:10,start:11
+2dc82820,8BitDo N30,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc81080,8BitDo N30,a:0,b:1,back:10,leftshoulder:6,rightshoulder:7,start:11,x:3,y:4
+2dc802e0,8BitDo N30,a:0,b:1,back:7,start:6
+2dc89001,8BitDo N30 Pro,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc89015,8BitDo N30 Pro 2,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc82865,8BitDo N30 Pro 2,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc89002,8BitDo N64,a:0,b:1,leftshoulder:6,lefttrigger:10,rightshoulder:7,start:11
+2dc83830,8BitDo N64,a:0,b:1,leftshoulder:6,lefttrigger:10,rightshoulder:7,start:11
+2dc82869,8BitDo N64,a:0,b:1,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11
+2dc89025,8BitDo NEOGEO,a:0,b:1,back:10,leftshoulder:6,rightshoulder:7,start:11,x:3,y:4
+1235ab12,8BitDo NES30,a:2,b:1,back:6,leftshoulder:4,rightshoulder:5,start:7,x:3,y:0
+2dc8ab12,8BitDo NES30,a:1,b:0,back:10,leftshoulder:6,rightshoulder:7,start:11,x:4,y:3
+20029000,8BitDo NES30 Pro,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+38200009,8BitDo NES30 Pro,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc83820,8BitDo NES30 Pro,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc85107,8BitDo P30,a:0,b:1,back:10,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11,x:3,y:4
+2dc85108,8BitDo P30,a:0,b:1,back:10,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11,x:3,y:4
+2dc86003,8BitDo Pro 2,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc86103,8BitDo Pro 2,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc86006,8BitDo Pro 2,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc86009,8BitDo Pro 3,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc83101,8BitDo Receiver,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc83102,8BitDo Receiver,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc83103,8BitDo Receiver,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc83104,8BitDo Receiver,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc86728,8BitDo S30,a:0,b:1,leftshoulder:8,lefttrigger:9,rightshoulder:6,righttrigger:7,start:10,x:3,y:4
+2dc83001,8BitDo SF30,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc86000,8BitDo SF30 Pro,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc86100,8BitDo SF30 Pro,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+28100009,8BitDo SFC30,a:1,b:0,back:10,leftshoulder:6,rightshoulder:7,start:11,x:4,y:3
+2dc8ab21,8BitDo SFC30,a:1,b:0,back:10,leftshoulder:6,rightshoulder:7,start:11,x:4,y:3
+2dc82830,8BitDo SFC30,a:1,b:0,back:10,leftshoulder:6,rightshoulder:7,start:11,x:4,y:3
+1235ab20,8BitDo SN30,a:0,b:1,back:10,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:11,x:4,y:3
+2dc83000,8BitDo SN30,a:1,b:0,back:10,leftshoulder:6,rightshoulder:7,start:11,x:4,y:3
+2dc85103,8BitDo SN30,a:1,b:0,back:10,leftshoulder:6,rightshoulder:7,start:11,x:4,y:3
+2dc89012,8BitDo SN30,a:1,b:0,back:10,leftshoulder:6,rightshoulder:7,start:11,x:4,y:3
+2dc8ab20,8BitDo SN30,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc82840,8BitDo SN30,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc82862,8BitDo SN30,a:1,b:0,back:10,leftshoulder:6,rightshoulder:7,start:11,x:4,y:3
+2dc82100,8BitDo SN30 Pro,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc86001,8BitDo SN30 Pro,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc86101,8BitDo SN30 Pro,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc86002,8BitDo SN30 Pro Plus,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc86102,8BitDo SN30 Pro Plus,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:4,y:3
+2dc83011,8BitDo Ultimate,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc83012,8BitDo Ultimate,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc83013,8BitDo Ultimate,a:0,b:1,back:10,leftshoulder:6,leftstick:13,rightshoulder:7,rightstick:14,start:11,x:3,y:4
+2dc86012,8BitDo Ultimate 2,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc8310a,8BitDo Ultimate 2C,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc8301b,8BitDo Ultimate 2C,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc8301c,8BitDo Ultimate 2C,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc8301d,8BitDo Ultimate 2C,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc83015,8BitDo Ultimate C,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc83016,8BitDo Ultimate C,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc83017,8BitDo Ultimate C,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+2dc82101,8BitDo Xbox One SN30 Pro,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+05a03232,8BitDo Zero,a:0,b:1,back:10,leftshoulder:6,rightshoulder:7,start:11,x:3,y:4
+2dc89018,8BitDo Zero 2,a:1,b:0,back:10,leftshoulder:6,rightshoulder:7,start:11,x:4,y:3
+2dc83230,8BitDo Zero 2,a:1,b:0,back:10,leftshoulder:6,rightshoulder:7,start:11,x:4,y:3
+0e8f0012,Acme GA02,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:2,y:3
+11c05503,Acrux,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+19fafff0,Acteck AGJ 3200,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+18d12c40,ADT1,a:0,b:1,leftshoulder:6,leftstick:13,rightshoulder:7,rightstick:14,x:3,y:4
+0e6f0188,Afterglow Deluxe Nintendo Switch Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+1a340836,Afterglow PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f6302,Afterglow PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f0111,Afterglow PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f0114,Afterglow PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f0214,Afterglow PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f0119,Afterglow PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f011a,Afterglow PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f0113,Afterglow Xbox Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0e6f0213,Afterglow Xbox Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0e6f0413,Afterglow Xbox Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0e6f1314,Afterglow Xbox Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f0139,Afterglow Xbox Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+12ab0301,Afterglow Xbox Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+1badf900,Afterglow Xbox Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:7,x:2,y:3
+00100082,Akishop Customs PS360 Fightstick,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+187c0600,Alienware Dual Compatible PlayStation Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+19490419,Amazon Luna Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:7,x:2,y:3
+01710419,Amazon Luna Controller,a:1,b:0,back:10,leftshoulder:5,leftstick:8,rightshoulder:4,rightstick:7,start:6,x:3,y:2
+100801e5,Anbernic Game Pad,a:1,b:0,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+05021309,Anbernic RG P01,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+35371007,Anbernic RG P01,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+35371046,Anbernic RG P01,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+0e191001,Aquaplus Piece,a:1,b:0,back:3,start:2
+05836001,Arcade,a:0,b:1,leftshoulder:6,lefttrigger:7,rightshoulder:2,righttrigger:3,x:4,y:4
+0c120e10,Armor 3,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0b490644,ASCII Seamic Controller,a:0,b:1,back:8,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:9,x:3,y:4
+98860025,Astro C40 TR PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0ca30027,Astro City Mini,a:2,b:1,back:8,rightshoulder:4,righttrigger:5,start:9,x:3,y:0
+0ca30028,Astro City Mini,a:2,b:1,back:8,rightshoulder:4,righttrigger:5,start:9,x:3,y:0
+0b057905,ASUS ROG Kunai 3,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+0b057906,ASUS ROG Kunai 3,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+32501001,Atari VCS Classic Controller,a:0,b:1,back:4,start:3
+32501002,Atari VCS Modern Controller,a:0,b:1,back:10,leftshoulder:4,leftstick:6,rightshoulder:5,rightstick:7,start:9,x:2,y:3
+08388918,AtGames Legends Gamer Pro,a:1,b:2,leftshoulder:13,lefttrigger:14,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+358a0201,Backbone One,a:4,b:5,back:14,leftshoulder:10,leftstick:17,lefttrigger:12,rightshoulder:11,rightstick:18,righttrigger:13,start:15,x:7,y:8
+358a0102,Backbone One,a:4,b:5,back:14,leftshoulder:10,leftstick:17,lefttrigger:12,rightshoulder:11,rightstick:18,righttrigger:13,start:15,x:7,y:8
+358a0203,Backbone One,a:4,b:5,back:14,leftshoulder:10,leftstick:17,lefttrigger:12,rightshoulder:11,rightstick:18,righttrigger:13,start:15,x:7,y:8
+358a0204,Backbone One,a:4,b:5,back:14,leftshoulder:10,leftstick:17,lefttrigger:12,rightshoulder:11,rightstick:18,righttrigger:13,start:15,x:7,y:8
+15e43f10,Batarang,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:7,x:2,y:3
+20d657e5,Batarang PlayStation Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+11c05213,Battalife Joystick,a:6,b:7,back:2,leftshoulder:0,rightshoulder:1,start:3,x:4,y:5
+0e6f0132,Battlefield 4 PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+1badf901,BB 070,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+20d6792a,BDA PS4 Fightpad,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+20bc5052,Beitong G3,a:0,b:1,back:2,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:5,righttrigger:9,start:15,x:3,y:4
+050d0802,Belkin Nostromo N40,a:0,b:1,back:8,leftshoulder:4,lefttrigger:5,rightshoulder:6,righttrigger:7,start:9,x:2,y:3
+050d0803,Belkin Nostromo N45,a:0,b:1,back:8,leftshoulder:4,leftstick:12,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:10,x:2,y:3
+20bc1260,Betop 2126F,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+20bc5500,Betop BFM,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+00790007,Betop Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+83800003,Betop Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+20bc1263,Betop Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+20bc2163,Betop Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+20bc1264,Betop Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+11c05505,Betop Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+11c05506,Betop Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+0e6f0164,BF One,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0f300202,Bigben,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+146b0902,Bigben,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+146b5500,Bigben PS3 Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+146b0301,Bigben PS3 Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:2
+0c120e20,Brook Mars PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0c120e21,Brook Mars PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0c120ef1,Brook PS2 Adapter,a:1,b:2,back:13,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c120c31,Brook Super Converter,a:2,b:1,back:8,leftshoulder:6,lefttrigger:4,rightshoulder:7,righttrigger:5,start:9,x:3,y:0
+25630676,BSP Y04,a:0,b:1,back:10,leftshoulder:6,leftstick:13,rightshoulder:7,rightstick:14,start:11,x:3,y:4
+1dd8000b,Buffalo BSGP1601 Series,a:5,b:3,back:12,leftshoulder:8,leftstick:10,lefttrigger:6,rightshoulder:9,rightstick:11,righttrigger:7,start:13,x:4,y:2
+1c5a0024,Capcom Home Arcade Controller,a:3,b:4,back:7,leftshoulder:2,rightshoulder:5,start:6,x:0,y:1
+1c5b0024,Capcom Home Arcade Controller,a:3,b:4,back:7,leftshoulder:2,rightshoulder:5,start:6,x:0,y:1
+1c5b0025,Capcom Home Arcade Controller,a:3,b:4,back:7,leftshoulder:2,rightshoulder:5,start:6,x:0,y:1
+046dc242,ChillStream,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+20e85860,Cideko AK08b,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+75450104,Cobra,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+040b6533,Competition Pro,a:0,b:1,back:2,start:3
+054c05c5,CronusMax Adapter,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+14d8cd07,Cthulhu,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+14d8face,Cthulhu,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+09268888,Cyber Gadget GameCube Controller,a:0,b:1,rightshoulder:6,start:7,x:2,y:3
+0738cb02,Cyborg,a:0,b:1,back:6,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:7,x:2,y:3
+06a3f622,Cyborg V.3 Rumble,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+06f8a300,DA Leader,a:7,b:6,back:10,leftshoulder:0,leftstick:8,lefttrigger:1,rightshoulder:2,rightstick:9,righttrigger:3,start:12,x:4,y:5
+1c1a0100,Datel Arcade Joystick,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+13453008,Defender Game Racer X7,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+1d790301,Dual Box Wii,a:2,b:1,back:8,leftshoulder:6,lefttrigger:4,rightshoulder:7,righttrigger:5,start:9,x:3,y:0
+1a152262,Dual Plus PlayStation Adapter,a:2,b:1,back:9,dpdown:14,dpleft:15,dpright:13,dpup:12,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+044f0f07,Dual Power,a:8,b:9,back:4,dpdown:1,dpleft:2,dpright:3,dpup:0,leftshoulder:13,leftstick:6,lefttrigger:14,rightshoulder:12,rightstick:7,righttrigger:15,start:5,x:10,y:11
+044fb312,Dual Power 3,a:0,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:1,y:3
+044fb320,Dual Trigger,a:0,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:1,y:3
+12bde002,Dual Vibration Joystick,a:2,b:1,back:8,leftshoulder:6,leftstick:9,lefttrigger:4,rightshoulder:7,rightstick:10,righttrigger:5,start:11,x:3,y:0
+11ff3331,DualForce,a:2,b:3,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:1
+0e6f0130,EA Sports PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+04fc5002,Easy Grip,a:0,b:1,back:8,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:9,x:3,y:4
+20bc9100,EasySMX Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+056e200a,Elecom DUX60 MMO,a:2,b:3,back:17,leftshoulder:8,leftstick:14,lefttrigger:12,rightshoulder:11,rightstick:15,righttrigger:13,start:20,x:0,y:1
+05b81004,Elecom Gamepad,a:2,b:3,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:1
+05b81006,Elecom Gamepad,a:2,b:3,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:1
+00090000,Elecom JC-U609,a:0,b:1,leftshoulder:6,lefttrigger:7,rightshoulder:2,righttrigger:5,start:8,x:3,y:4
+001200e5,Elecom JC-U909Z,a:0,b:1,leftshoulder:7,lefttrigger:6,rightshoulder:2,righttrigger:5,start:8,x:3,y:4
+00125010,Elecom JC-U911,a:1,b:2,back:3,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:0,x:4,y:5
+056e2005,Elecom P301U PlayStation Adapter,a:2,b:3,back:10,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:11,x:0,y:1
+09251802,Elecom PlayStation Adapter,a:2,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+12415044,Elecom U1012,a:2,b:3,back:10,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:11,x:0,y:1
+056e2003,Elecom U3613M,a:2,b:3,back:10,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:11,x:0,y:1
+056e200e,Elecom U3912T,a:2,b:3,back:10,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:11,x:0,y:1
+056e200f,Elecom U4013S,a:2,b:3,back:10,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:11,x:0,y:1
+056e2013,Elecom U4113,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+056e2010,Elecom U4113S,a:2,b:3,back:10,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:11,x:0,y:1
+056e2007,Elecom W01U,a:2,b:3,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:1
+047d4006,Eliminator AfterShock,a:1,b:2,back:9,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:8,x:0,y:3
+0c121cf6,Elite,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0b430003,EMS Production PS2 Adapter,a:2,b:1,back:8,dpdown:14,dpleft:15,dpright:13,dpup:12,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:3,y:0
+20060118,EMS TrioLinker Plus II,a:0,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:2,y:3
+2f24b700,ESM 9110,a:0,b:1,back:7,leftshoulder:4,leftstick:8,lefttrigger:4,rightshoulder:5,rightstick:9,righttrigger:5,start:6,x:2,y:3
+1c101c18,Essential,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:4,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+0e8f310f,EXEQ,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:2
+1a340801,EXEQ RF Gamepad,a:0,b:1,back:8,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:7,start:9,x:2,y:3
+0e6f0184,Faceoff Deluxe Nintendo Switch Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f0181,Faceoff Deluxe Pro Nintendo Switch Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f0180,Faceoff Pro Nintendo Switch Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+10029000,FC30 Pro,a:1,b:0,back:10,leftshoulder:8,leftstick:13,lefttrigger:6,rightshoulder:9,rightstick:14,righttrigger:7,start:11,x:4,y:3
+041100c6,FC801,a:0,b:1,back:6,leftshoulder:4,rightshoulder:5,start:7,x:2,y:3
+21850102,FF GP1,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+1badf028,Fightpad,a:0,b:1,back:6,leftshoulder:4,lefttrigger:10,rightshoulder:5,righttrigger:11,start:7,x:2,y:3
+1badf02e,Fightpad,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:7,x:2,y:3
+1badf038,Fightpad TE,a:0,b:1,back:6,leftshoulder:4,lefttrigger:8,rightshoulder:5,righttrigger:9,start:7,x:2,y:3
+21850000,Final Fantasy XIV Online Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+06f8a301,Firestorm,a:9,b:7,leftshoulder:0,leftstick:10,lefttrigger:1,rightshoulder:2,rightstick:11,righttrigger:3,start:12,x:8,y:4
+07b59903,Firestorm 2,a:2,b:4,back:10,leftshoulder:6,lefttrigger:7,rightshoulder:8,righttrigger:9,start:11,x:3,y:5
+07b50213,Firestorm D3,a:0,b:2,leftshoulder:4,lefttrigger:5,rightshoulder:6,righttrigger:7,x:1,y:3
+04b42410,Flydigi Apex,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+19150040,Flydigi Vader 2,a:27,b:26,back:19,leftshoulder:23,leftstick:17,lefttrigger:21,rightshoulder:22,rightstick:16,righttrigger:20,start:18,x:25,y:24
+04b42411,Flydigi Vader 2,a:0,b:1,back:10,leftshoulder:6,leftstick:12,lefttrigger:8,rightshoulder:7,rightstick:13,righttrigger:9,start:11,x:2,y:3
+04b42412,Flydigi Vader 2,a:0,b:1,back:10,leftshoulder:6,leftstick:12,lefttrigger:8,rightshoulder:7,rightstick:13,righttrigger:9,start:11,x:3,y:4
+37d72816,Flydigi Vader 5S Pro,a:11,b:10,back:3,leftshoulder:7,leftstick:1,lefttrigger:5,rightshoulder:6,rightstick:0,righttrigger:4,start:2,x:9,y:8
+f7660001,Game VIB Joystick,a:2,b:3,back:10,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:11,x:0,y:1
+00791846,GameCube Adapter,a:1,b:0,rightshoulder:7,start:9,x:2,y:3
+09262526,GameCube Controller,a:0,b:1,start:7,x:2,y:3
+1a34f705,GameCube Controller,a:2,b:3,dpdown:14,dpleft:15,dpright:13,dpup:12,rightshoulder:7,start:9,x:1,y:0
+0b430005,GameCube Controller,a:0,b:2,dpdown:10,dpleft:8,dpright:9,dpup:11,rightshoulder:6,start:7,x:1,y:3
+00791847,GameCube Controller,a:1,b:0,dpdown:14,dpleft:15,dpright:13,dpup:12,rightshoulder:7,start:9,x:2,y:3
+0e8f310d,Gamepad 3 Turbo,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+05ac033d,GameSir G3,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+05ac055b,GameSir G3w,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+05ac022d,GameSir G4,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+05ac044d,GameSir G4,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+05ac057a,Gamesir G5,a:16,b:19,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11,x:17,y:18
+35371022,GameSir G7 Pro,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+05ac061a,GameSir T3 2.02,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+35371004,GameSir T4 Kaleid,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+35371094,GameSir Tegenaria Lite,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+35371116,GameSir X5 Lite,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+0e4c3510,Gamester,a:0,b:1,back:7,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:6,x:2,y:3
+0f0d1011,GameStick Controller,a:0,b:1,leftshoulder:6,leftstick:13,rightshoulder:7,rightstick:14,start:11,x:3,y:4
+53476d61,GameStop,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+11c04001,GameStop PS4 Fun Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+25b60001,Gametel GT004 01,a:3,b:0,dpdown:10,dpleft:9,dpright:8,dpup:11,leftshoulder:4,rightshoulder:5,start:7,x:1,y:2
+0e8f1114,Gamo2 Divaller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0c1257a8,Gator Claw,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0583a009,Genius,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+0583b031,Genius Maxfire Blaze 3,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+13451000,Genius Maxfire Grandias 12,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+1a5c3033,Genius MaxFire Grandias 12V,a:0,b:1,back:8,leftshoulder:6,leftstick:10,lefttrigger:7,rightshoulder:4,rightstick:11,righttrigger:5,start:9,x:2,y:3
+0f30010b,GGE909 Recoil,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+25f083c2,Gioteck PlayStation Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+25f0c121,Gioteck PS3 Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+25f0c131,Gioteck PS3 Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+25f083c3,Gioteck VX2 PlayStation Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+25f083c4,Gioteck VX2 PlayStation Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+18d19400,Google Stadia Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:6,lefttrigger:12,rightshoulder:5,rightstick:7,righttrigger:11,start:9,x:2,y:3
+044fb326,GP XID,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+007918d4,GPD Win,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+24c65b02,GPX,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+047d4008,Gravis Destroyer Tilt,a:1,b:2,leftshoulder:4,rightshoulder:5,x:0,y:3
+047d4005,Gravis Eliminator Pro,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+04284001,Gravis GamePad Pro,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0e8f1006,GreenAsia,a:2,b:1,back:8,leftshoulder:6,leftstick:9,lefttrigger:4,rightshoulder:7,rightstick:10,righttrigger:5,start:11,x:3,y:0
+05ac056b,GT2a,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+1a340203,Hama Scorpad,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+2e8a10dd,Hand Held Legend GC Ultimate,a:0,b:2,back:17,dpdown:5,dpleft:6,dpright:7,dpup:4,leftshoulder:10,leftstick:8,rightshoulder:11,rightstick:9,start:16,x:1,y:3
+2e8a10df,Hand Held Legend ProGCC,a:1,b:0,back:17,dpdown:5,dpleft:6,dpright:7,dpup:4,leftshoulder:10,leftstick:8,rightshoulder:11,rightstick:9,start:16,x:3,y:2
+0f0d0049,Hatsune Miku Sho PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0810e101,Havit HV G60,a:2,b:1,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:3,y:0
+0f0d000c,HEXT,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:7,x:2,y:3
+14d86208,HitBox Edition Cthulhu,a:1,b:2,back:8,leftshoulder:5,lefttrigger:4,rightshoulder:7,righttrigger:6,start:9,x:0,y:3
+25630526,HJD X,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+0f0d000a,Hori DOA,a:0,b:1,back:6,leftshoulder:4,lefttrigger:8,rightshoulder:5,righttrigger:9,start:7,x:2,y:3
+0f0d0085,Hori Fighting Commander 2016 PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0025,Hori Fighting Commander 3,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0f0d002d,Hori Fighting Commander 3 Pro,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0f0d005f,Hori Fighting Commander 4 PS3 Controller,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0f0d005e,Hori Fighting Commander 4 PS4 Controller,a:1,b:2,back:8,leftshoulder:4,rightshoulder:5,start:9,x:0,y:3
+0f0d0084,Hori Fighting Commander 5,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0162,Hori Fighting Commander Octa,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0164,Hori Fighting Commander Octa,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0f0d0051,Hori Fighting Commander PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0086,Hori Fighting Commander Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0f0d00ba,Hori Fighting Commander Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0f0d0088,Hori Fighting Stick mini 4 PS3 Controller,a:1,b:2,back:9,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:8,x:0,y:3
+0f0d0087,Hori Fighting Stick mini 4 PS4 Controller,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0f0d0010,Hori Fightstick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0032,Hori Fightstick 3W,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d00c0,Hori Fightstick 4,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0f0d000d,Hori Fightstick EX2,a:0,b:1,back:7,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:6,x:2,y:3
+0f0d0137,Hori Fightstick Mini,a:1,b:0,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:3,y:2
+0f0d0040,Hori Fightstick Mini 3,a:1,b:2,back:8,leftshoulder:5,lefttrigger:4,rightshoulder:7,righttrigger:6,start:9,x:0,y:3
+0f0d0021,Hori Fightstick V3,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0027,Hori Fightstick V3,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0f0d00a0,Hori Grip TAC4,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:13,x:0,y:3
+0f0d00a5,Hori Miku Project Diva X HD PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d00a6,Hori Miku Project Diva X HD PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0101,Hori Mini Hatsune Miku FT,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0054,Hori Pad 3,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0009,Hori Pad 3 Turbo,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d004d,Hori Pad A,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0138,Hori PC Engine Mini Controller,a:1,b:2,back:8,start:9
+0f0d0092,Hori Pokken Tournament DX Pro,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0f0d0123,Hori PS4 Controller Light,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+0f0d0011,Hori Real Arcade Pro 3,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0026,Hori Real Arcade Pro 3P,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d004b,Hori Real Arcade Pro 3W,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d006a,Hori Real Arcade Pro 4,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0f0d006b,Hori Real Arcade Pro 4,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d008a,Hori Real Arcade Pro 4,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0f0d008b,Hori Real Arcade Pro 4,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d006f,Hori Real Arcade Pro 4 VLX,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0f0d0070,Hori Real Arcade Pro 4 VLX,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d003d,Hori Real Arcade Pro N3,a:1,b:2,back:8,leftshoulder:10,leftstick:4,lefttrigger:11,rightshoulder:5,rightstick:6,righttrigger:7,start:9,x:0,y:3
+0f0d00ae,Hori Real Arcade Pro N4,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0f0d008c,Hori Real Arcade Pro P4,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0f0d00aa,Hori Real Arcade Pro S,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d00d8,Hori Real Arcade Pro S,a:0,b:1,back:4,dpdown:12,dpleft:13,dpright:14,dpup:11,leftshoulder:9,leftstick:7,rightshoulder:10,rightstick:8,start:6,x:2,y:3
+0f0d0022,Hori Real Arcade Pro V3,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0f0d005b,Hori Real Arcade Pro V4,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d005c,Hori Real Arcade Pro V4,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d00af,Hori Real Arcade Pro VHS,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0f0d001b,Hori Real Arcade Pro VX,a:0,b:1,back:6,leftshoulder:4,lefttrigger:8,rightshoulder:5,righttrigger:9,start:7,x:2,y:3
+1badf502,Hori Real Arcade Pro VX,a:0,b:1,back:7,leftshoulder:4,lefttrigger:10,rightshoulder:5,righttrigger:11,start:6,x:2,y:3
+0f0d009c,Hori TAC Pro,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0f0d00c9,Hori Taiko Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0064,Horipad 3TP,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0013,Horipad 3W,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0055,Horipad 4 FPS,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0f0d006e,Horipad 4 PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d0066,Horipad 4 PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0f0d0042,Horipad A,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+1badf501,Horipad EXT2,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:7,x:2,y:3
+0f0d00ee,Horipad Mini 4,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d00c1,Horipad Nintendo Switch Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f0d00f6,Horipad Nintendo Switch Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+0f0d0202,Horipad O Nintendo Switch 2 Controller,a:1,b:0,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:2
+0f0d0067,Horipad One,a:0,b:1,back:6,leftshoulder:4,leftstick:9,rightshoulder:5,rightstick:10,start:7,x:2,y:3
+0f0d0196,Horipad Steam,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+0f0d00dc,Horipad Switch,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+2e24200b,Hyperkin Admiral N64 Controller,a:1,b:0,leftshoulder:4,lefttrigger:14,rightshoulder:5,start:9
+2e240bff,Hyperkin N64 Adapter,a:1,b:2,leftshoulder:4,lefttrigger:6,rightshoulder:5,start:9
+0079954e,Hyperkin N64 Adapter,a:1,b:2,leftshoulder:7,lefttrigger:4,rightshoulder:5,start:9
+2e24486a,Hyperkin RetroN Sq,a:3,b:7,back:5,leftshoulder:0,rightshoulder:1,start:4,x:2,y:6
+2f24200a,Hyperkin Scout,a:0,b:1,back:8,leftshoulder:4,rightshoulder:5,start:9,x:2,y:3
+2e24200a,Hyperkin Scout Premium SNES Controller,a:0,b:1,back:8,leftshoulder:4,rightshoulder:5,start:9,x:2,y:3
+2e24386a,Hyperkin Trooper 2,a:0,b:1,back:4,leftshoulder:2,rightshoulder:3,start:5
+03f0048d,HyperX Clutch,a:0,b:1,back:10,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11,x:3,y:4
+1dd8000e,iBuffalo AC02 Arcade Joystick,a:0,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:7,rightshoulder:2,rightstick:11,righttrigger:3,start:8,x:4,y:5
+1dd8000f,iBuffalo BSGP1204 Series,a:2,b:1,back:8,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:3,y:0
+1dd80010,iBuffalo BSGP1204P Series,a:2,b:1,back:8,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:3,y:0
+0a5c8502,iDroidCon,a:0,b:1,back:10,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11,x:4,y:6
+64696469,iDroidCon Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+1d513002,iGUGU Gamecore,leftshoulder:1,leftstick:4,lefttrigger:3,rightshoulder:0,righttrigger:2
+07b50314,Impact Black,a:2,b:3,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:0,y:1
+0e6f0124,Injustice PS3 Fightstick,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+05833051,InterAct ActionPad,a:0,b:1,back:8,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:9,x:3,y:4
+05ef0003,InterAct AxisPad,a:2,b:3,back:10,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:11,x:0,y:1
+05fd3002,InterAct AxisPad,a:2,b:3,back:10,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:11,x:0,y:1
+05fd3000,Interact GoPad,a:3,b:4,leftshoulder:6,lefttrigger:7,rightshoulder:2,righttrigger:5,x:0,y:1
+05fd0239,InterAct Hammerhead,a:3,b:4,leftshoulder:6,leftstick:2,lefttrigger:8,rightshoulder:7,rightstick:5,righttrigger:9,start:10,x:0,y:1
+05fd262a,InterAct Hammerhead FX,a:3,b:4,back:10,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11,x:0,y:1
+05fd262f,InterAct Hammerhead FX,a:4,b:5,back:10,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:11,x:1,y:2
+05fd0253,InterAct ProPad,a:3,b:4,leftshoulder:6,lefttrigger:7,rightshoulder:2,righttrigger:5,x:0,y:1
+05ac022c,Ipega Controller,a:0,b:1,back:10,leftshoulder:8,leftstick:13,lefttrigger:6,rightshoulder:9,rightstick:14,righttrigger:7,start:11,x:3,y:4
+19490402,Ipega PG9023,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+19490403,Ipega PG9087,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+09251700,Joypad Adapter,a:2,b:1,back:9,leftshoulder:5,lefttrigger:4,rightshoulder:7,righttrigger:6,start:8,x:3,y:0
+12bdc003,Joypad Alpha Shock,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+018b0123,Joytech JS-112,a:2,b:3,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:1
+11ff3340,JPD FFB,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:15,x:3,y:0
+2f24002d,JYS Adapter,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+2f24008a,JYS Adapter,a:1,b:4,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:0,y:3
+10c482c0,KADE,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+82828001,Keio,a:4,b:5,back:8,leftshoulder:2,lefttrigger:3,rightshoulder:6,righttrigger:7,start:9,x:0,y:1
+acc4801c,KidzPlay Adventure PlayStation Controller,a:1,b:2,back:8,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:0,y:3
+00790002,King PS3 Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+12bde001,Leadership,a:2,b:1,back:8,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:3,y:0
+0e6f0301,Logic3,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0e6f0401,Logic3,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0e8f0013,Logic3,a:2,b:1,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:3,y:0
+046dcad1,Logitech ChillStream,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+046dcad2,Logitech Cordless Precision,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+046dc216,Logitech Dual Action,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+046dc21d,Logitech F310,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+046dc218,Logitech F510,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+046dc21e,Logitech F510,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+046dc219,Logitech F710,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+046dc21f,Logitech F710,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+046dc21a,Logitech Precision,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+046dc209,Logitech WingMan,a:0,b:1,back:10,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:8,x:3,y:4
+046dc20b,Logitech WingMan Action Pad,a:0,b:1,back:2,leftshoulder:6,leftstick:8,rightshoulder:7,rightstick:5,start:8,x:3,y:4
+046dc211,Logitech WingMan Cordless,a:0,b:1,back:8,leftshoulder:9,leftstick:5,lefttrigger:6,rightshoulder:10,rightstick:2,righttrigger:7,x:4
+046dc20a,Logitech WingMan RumblePad,a:0,b:1,back:8,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,x:3,y:4
+07384556,Lynx,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+374e0111,M64 Pro Controller,a:0,leftshoulder:3,lefttrigger:2,rightshoulder:4,start:9,x:1
+22220060,Macally,a:1,b:2,back:7,leftshoulder:33,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+07383180,Mad Catz Alpha PS3 Fightstick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+07388838,Mad Catz Arcade TES Plus PS3 Fightstick,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+07383285,Mad Catz Arcade TES PS3 Fightstick,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+07385263,Mad Catz CTRLR,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+07385266,Mad Catz CTRLR,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+07383250,Mad Catz Fightpad Pro PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+07388250,Mad Catz Fightpad Pro PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0738b738,Mad Catz Fightstick TE,a:0,b:1,back:6,leftshoulder:4,lefttrigger:8,rightshoulder:5,righttrigger:9,start:7,x:2,y:3
+07385262,Mad Catz Micro CTRLR,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+07383282,Mad Catz PlayStation Brawlpad,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+07383187,Mad Catz PlayStation Fightstick,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0738a856,Mad Catz PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+07388818,Mad Catz SFIV PS3 Fightstick,a:0,b:1,back:8,leftshoulder:5,lefttrigger:7,rightshoulder:4,righttrigger:6,start:9,x:2,y:3
+07388180,Mad Catz SFV Arcade Alpha PS4 Fightstick,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+07384718,Mad Catz Street Fighter 4 Xbox 360 Fightstick,a:0,b:1,back:6,leftshoulder:4,lefttrigger:8,rightshoulder:5,righttrigger:9,start:7,x:2,y:3
+07383480,Mad Catz TE2 PS3 Fightstick,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+07383481,Mad Catz TE2 PS3 Fightstick,a:1,b:2,back:8,leftshoulder:7,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:4,start:9,x:0,y:3
+07388480,Mad Catz TE2 PS4 Fightstick,a:1,b:2,back:8,leftshoulder:4,rightshoulder:5,start:9,x:0,y:3
+07388481,Mad Catz TE2 PS4 Fightstick,a:1,b:2,back:8,leftshoulder:5,leftstick:10,rightshoulder:4,rightstick:11,righttrigger:7,start:9,x:0,y:3
+07383384,Mad Catz TES PS3 Fightstick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+07388384,Mad Catz TES PS4 Fightstick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+062a2410,Matricom,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+009fbbad,MaxJoypad Virtual Gamepad,a:1,b:2,back:9,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:8,x:3,y:0
+09252801,Mayflash Arcade Stick,a:1,b:2,back:8,leftshoulder:0,lefttrigger:4,rightshoulder:3,righttrigger:7,start:9,x:5,y:6
+2f240037,Mayflash F101,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+00791830,Mayflash F300 Arcade Joystick,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+2f240039,Mayflash F300 Elite Arcade Joystick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+00791843,Mayflash GameCube Adapter,a:1,b:2,leftshoulder:4,rightshoulder:7,start:9,x:0,y:3
+00791844,Mayflash GameCube Controller,a:1,b:2,rightshoulder:7,start:9,x:0,y:3
+2f240073,Mayflash Magic NS,a:1,b:4,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:0,y:3
+007918d2,Mayflash Magic NS,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+20d6a710,Mayflash Magic NS,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+2f2400f4,Mayflash N64 Adapter,a:1,b:2,leftshoulder:4,lefttrigger:6,rightshoulder:5,start:9
+2f2400f5,Mayflash N64 Adapter,a:2,b:1,leftshoulder:4,lefttrigger:6,rightshoulder:5,start:9
+00791879,Mayflash N64 Adapter,a:1,b:2,leftshoulder:6,lefttrigger:9,righttrigger:7,start:8
+0e8f3013,Mayflash N64 Adapter,a:1,b:2,back:8,leftshoulder:6,lefttrigger:8,rightshoulder:7,start:9,x:0,y:3
+0e8f3010,Mayflash Saturn Adapter,a:0,b:1,leftshoulder:5,lefttrigger:7,rightshoulder:6,righttrigger:2,start:9,x:3,y:4
+092503e8,Mayflash Wii Classic Adapter,a:1,b:0,back:8,lefttrigger:6,righttrigger:7,start:9,x:3,y:2
+00791803,Mayflash Wii DolphinBar,a:2,b:3,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:1
+00791800,Mayflash Wii U Pro Adapter,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+00791824,Mega Drive Controller,a:0,b:1,leftshoulder:6,rightshoulder:2,start:9,x:3,y:4
+007918ae,Mega Drive Controller,a:0,b:1,back:7,dpdown:14,dpleft:15,dpright:13,dpup:2,rightshoulder:6,righttrigger:2,start:9,x:3,y:4
+16c00a99,Mega Drive Controller,a:0,b:1,righttrigger:2,start:3
+045e0028,Microsoft Dual Strike,a:3,b:2,back:4,leftshoulder:6,lefttrigger:8,rightshoulder:7,start:5,x:1,y:0
+045e0003,Microsoft SideWinder,a:0,b:1,back:9,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:8,x:3,y:4
+045e0007,Microsoft SideWinder,a:0,b:1,back:8,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:9,x:3,y:4
+045e000e,Microsoft SideWinder Freestyle Pro,a:0,b:1,back:9,leftshoulder:6,lefttrigger:7,rightshoulder:2,righttrigger:5,start:8,x:3,y:4
+045e0027,Microsoft SideWinder Plug and Play,a:0,b:1,lefttrigger:4,righttrigger:5,x:2,y:3
+0d280202,Miller Lite Cantroller,a:0,b:1,back:4,start:5,x:2,y:3
+1badf023,MLG,a:0,b:1,back:7,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:6,x:2,y:3
+1badf03e,MLG Fightstick TE,a:0,b:1,back:6,leftshoulder:4,lefttrigger:8,rightshoulder:5,righttrigger:9,start:7,x:2,y:3
+07388263,MLG PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+2345e015,Mobapad Chitu HD,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+19490409,Mobapad Chitu HD,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+ffff0000,Mocute M053,a:3,b:2,back:9,leftshoulder:11,leftstick:7,lefttrigger:5,rightshoulder:10,rightstick:6,righttrigger:4,start:8,x:1,y:0
+20d689e5,Moga 2,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+20d66271,Moga Pro,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+20d60dad,Moga Pro,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+24c6892a,Moga XP5A Plus,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+24c6892b,Moga XP5A Plus,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+24c6891a,Moga XP5X Plus,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+24c6891b,Moga XP5X Plus,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+09258866,MP 8866 Super Dual Box,a:2,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+12098844,MUSIA PlayStation 2 Input Display,a:0,b:2,back:4,leftshoulder:8,leftstick:6,lefttrigger:10,rightshoulder:9,rightstick:7,righttrigger:11,start:5,x:1,y:3
+06f70001,N64 Adaptoid,a:0,b:3,dpdown:11,dpleft:12,dpright:13,dpup:10,leftshoulder:6,lefttrigger:9,rightshoulder:7,start:8
+11c955f0,Nacon GC100XF,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+11c29107,Nacon GC101 1.03,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+146b0c01,Nacon GC400ES,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+146b0611,Nacon Revolution 3 PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+32850d17,Nacon Revolution 5 Pro,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+32850d19,Nacon Revolution 5 Pro,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+146b0d10,Nacon Revolution Infinity PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+146b0d08,Nacon Revolution Unlimited Pro Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+12bdc001,Nebular,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+03eb0000,NeGcon Adapter,b:13,dpdown:6,dpleft:7,dpright:5,dpup:4,righttrigger:11,start:3,y:12
+0738beef,NEO SE,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+12924e47,NeoGeo X Arcade Stick,a:0,b:1,back:8,start:9,x:3,y:2
+1292464b,NES Adapter,a:1,b:0,back:10,start:11
+0f000001,NES Controller,a:1,b:0,back:2,start:3
+12924643,NES Controller,a:0,b:1,back:2,start:3
+00791845,NEXiLUX GameCube Adapter,a:1,b:0,rightshoulder:7,start:9,x:2,y:3
+0810e501,NEXT SNES Controller,a:2,b:1,back:8,leftshoulder:4,rightshoulder:5,righttrigger:6,start:9,x:3,y:0
+0b054500,Nexus,a:0,b:1,back:9,leftshoulder:4,leftstick:7,rightshoulder:5,rightstick:8,start:10,x:2,y:3
+20158201,NGDS,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+11eca7e1,Nintendo Switch,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+057e2069,Nintendo Switch 2 Pro Controller,a:0,b:1,back:14,dpdown:8,dpleft:10,dpright:9,dpup:11,leftshoulder:12,leftstick:15,lefttrigger:13,rightshoulder:4,rightstick:7,righttrigger:5,start:6,x:2,y:3
+057e2006,Nintendo Switch Joy-Con (L),a:0,b:1,back:13,leftshoulder:4,leftstick:10,rightshoulder:5,start:8,x:2,y:3
+057e2007,Nintendo Switch Joy-Con (R),a:0,b:1,back:12,leftshoulder:4,leftstick:11,rightshoulder:5,start:9,x:2,y:3
+057e2009,Nintendo Switch Pro Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+057e2073,NSO GameCube Controller,a:1,b:3,dpdown:8,dpleft:10,dpright:9,dpup:11,leftshoulder:13,lefttrigger:12,rightshoulder:5,righttrigger:4,start:6,x:0,y:2
+057e2019,NSO N64 Controller,a:1,b:0,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:10,start:9
+057e2017,NSO SNES Controller,a:0,b:1,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:15,start:9,x:2,y:3
+09557214,NVIDIA Controller,a:11,b:10,back:13,leftshoulder:7,leftstick:5,rightshoulder:6,rightstick:4,start:3,x:9,y:8
+09557210,NVIDIA Shield,a:9,b:8,back:11,leftshoulder:5,leftstick:3,rightshoulder:4,rightstick:2,start:0,x:7,y:6
+0955b400,NVIDIA Virtual,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+124b4d01,Nyko Airflo EX,a:0,b:1,back:8,leftshoulder:4,leftstick:11,lefttrigger:6,rightshoulder:5,rightstick:12,righttrigger:7,start:9,x:2,y:3
+20d6571d,Nyko Airflo PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0c128802,Nyko Airflo Xbox Controller,a:0,b:1,back:7,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:6,x:2,y:3
+1d790009,Nyko Playpad,a:0,b:1,leftshoulder:6,leftstick:13,rightshoulder:7,rightstick:14,start:11,x:3,y:4
+2378100a,Onlive Controller,a:15,b:14,back:7,leftshoulder:11,leftstick:9,rightshoulder:10,rightstick:8,start:6,x:13,y:12
+0f0d0104,Onyx,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+1689fd01,Onza CE,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+1689fd00,Onza TE,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+20d6576d,OPP PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+146ba101,Orange Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:6,rightshoulder:5,rightstick:7,start:9,x:2,y:3
+12092f07,OrangeFox86 DreamPicoPort,a:0,b:1,start:11,x:3,y:4
+28360001,OUYA Controller,a:0,b:3,dpdown:9,dpleft:10,dpright:11,dpup:8,leftshoulder:4,leftstick:6,rightshoulder:5,rightstick:7,x:1,y:2
+0c120ef6,P4 Gamepad,a:1,b:2,back:12,leftshoulder:5,lefttrigger:7,rightshoulder:4,righttrigger:6,start:9,x:0,y:3
+00790122,PC Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+10f5018f,PDP Afterglow Wave Nintendo Switch Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+0e6f0185,PDP Fightpad Pro GameCube Controller,a:1,b:0,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+0e6f0109,PDP PS3 Versus Fighting,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0e6f0189,PDP Realmz Nintendo Switch Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e8f0041,PlaySega,a:1,b:0,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:8,x:4,y:3
+20d6a720,PowerA Advantage Nintendo Switch 2 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+20d6a711,PowerA Core Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+62dda715,PowerA Fusion Nintendo Switch Arcade Stick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+20d6a712,PowerA Fusion Nintendo Switch Fight Pad,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+62dda716,PowerA Fusion Pro Nintendo Switch Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+20d6a713,PowerA Nintendo Switch Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+20d64026,PowerA OPS Controller,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+20d64033,PowerA OPS Pro Controller,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+20d6ca6d,PowerA Pro Ex,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+066270d5,PowerA PS3 Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+20d6a714,PowerA Spectra Nintendo Switch Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+046dca84,Precision,a:0,b:1,back:7,leftshoulder:5,leftstick:8,lefttrigger:10,rightshoulder:4,rightstick:9,righttrigger:11,start:6,x:2,y:3
+20d65795,Pro Elite PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+24c6531a,Pro Ex Mini,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:7,x:2,y:3
+20d6319f,Pro Ex mini PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+20d657c7,Pro Ex mini PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0c120e11,Pro5,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+08100001,PS1 Controller,a:2,b:1,back:8,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:3,y:0
+0e8f3075,PS1 Controller,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:1,start:9,x:0,y:3
+08100003,PS2 Controller,a:2,b:1,back:8,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:3,y:0
+09258800,PS2 Controller,a:2,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+09258868,PS2 Controller,a:2,b:1,back:9,leftshoulder:5,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:6,start:8,x:3,y:0
+09258888,PS2 Controller,a:2,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+146b0303,PS2 Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+0d9d3013,PS2 Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:2,y:3
+0a120001,PS3 Controller,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+0c120713,PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c12f11c,PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c120ef9,PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+09251801,PS3 Controller,a:2,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+09250005,PS3 Controller,a:2,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:0,y:3
+054c0268,PS3 Controller,a:2,b:1,back:9,leftshoulder:6,leftstick:10,rightshoulder:7,rightstick:11,start:8,x:3,y:0
+1f4f0008,PS3 Controller,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+25630575,PS3 Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+88880308,PS3 Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:9,lefttrigger:6,rightshoulder:5,rightstick:10,righttrigger:7,start:11,x:3,y:0
+88880408,PS3 Controller,a:14,b:13,back:0,dpdown:6,dpleft:7,dpright:5,dpup:4,leftshoulder:10,leftstick:1,lefttrigger:8,rightshoulder:11,rightstick:2,righttrigger:9,start:3,x:15,y:12
+0e8f0003,PS3 Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+0e8f3114,PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+22ba1020,PS3 Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:2
+0c120708,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c121e11,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c121e12,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c120e13,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c120e15,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c120e18,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c121e18,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c121e19,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c120e1e,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c1257a9,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c1257aa,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c121cf2,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c121cf3,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c121cf4,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c121cf5,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0c120ef7,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0e120c12,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0e160c12,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+1e1a0c12,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+054c0ba0,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+054c05c4,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+054c09cc,PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+054c0e5f,PS5 Access Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+054c0ce6,PS5 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+054c0df2,PS5 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+05832050,PSX,a:0,b:1,back:10,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:11,x:2,y:3
+0f301101,Qanba 2,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0f301102,Qanba 2P,a:1,b:0,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+0f301100,Qanba Arcade Stick 1008,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:10,x:0,y:3
+0f301116,Qanba Arcade Stick 4018,a:1,b:2,back:10,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:8,x:0,y:3
+2c222500,Qanba Dragon Arcade Joystick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+2c222000,Qanba Drone Arcade Stick,a:1,b:2,back:8,leftshoulder:4,rightshoulder:5,start:9,x:0,y:3
+0f301112,Qanba Joystick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f301012,Qanba Joystick Plus,a:0,b:1,leftshoulder:4,rightshoulder:5,start:9,x:2,y:3
+1a340401,Qanba Joystick Q4RAF,a:5,b:6,back:8,leftshoulder:0,lefttrigger:4,rightshoulder:3,righttrigger:7,start:9,x:1,y:2
+2c222302,Qanba Obsidian Arcade Stick PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+2c222300,Qanba Obsidian Arcade Stick PS4 Controller,a:1,b:2,back:13,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+248a8266,R1 Mobile Controller,a:3,b:1,back:7,start:6,x:4,y:0
+67082666,RadioShack,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+11ff3347,Ramox FPS Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:3,y:0
+289b0023,Raphnet 3DO Adapter,a:0,b:1,back:4,leftshoulder:6,lefttrigger:5,rightshoulder:2,start:3
+289b0069,Raphnet 3DO Adapter,a:0,b:1,back:4,leftshoulder:6,lefttrigger:5,rightshoulder:2,start:3
+289b0008,Raphnet Dreamcast Adapter,a:2,b:1,dpdown:5,dpleft:6,dpright:7,dpup:4,start:3,x:10,y:9
+289b00d0,Raphnet Dreamcast Adapter,a:1,b:0,dpdown:13,dpleft:14,dpright:15,dpup:12,start:3,x:5,y:4
+289b0062,Raphnet GameCube Adapter,a:0,b:7,dpdown:11,dpleft:12,dpright:13,dpup:10,lefttrigger:4,rightshoulder:2,righttrigger:5,start:3,x:1,y:8
+289b0032,Raphnet GC and N64 Adapter,a:0,b:7,dpdown:11,dpleft:12,dpright:13,dpup:10,rightshoulder:2,start:3,x:1,y:8
+289b0060,Raphnet GC and N64 Adapter,a:0,b:7,dpdown:11,dpleft:12,dpright:13,dpup:10,rightshoulder:2,start:3,x:1,y:8
+289b0018,Raphnet Jaguar Adapter,a:2,b:1,back:4,leftshoulder:13,lefttrigger:8,rightshoulder:0,righttrigger:10,start:3,x:11,y:12
+289b003c,Raphnet N64 Adapter,a:0,b:1,dpdown:11,dpleft:12,dpright:13,dpup:10,leftshoulder:4,lefttrigger:2,rightshoulder:5,start:3
+289b0061,Raphnet N64 Adapter,a:0,b:1,dpdown:11,dpleft:12,dpright:13,dpup:10,leftshoulder:4,lefttrigger:2,rightshoulder:5,start:3
+289b0063,Raphnet N64 Adapter,a:0,b:1,dpdown:11,dpleft:12,dpright:13,dpup:10,leftshoulder:4,lefttrigger:2,rightshoulder:5,start:3
+289b0064,Raphnet N64 Adapter,a:0,b:1,dpdown:11,dpleft:12,dpright:13,dpup:10,leftshoulder:4,lefttrigger:2,rightshoulder:5,start:3
+289b0002,Raphnet NES Adapter,a:7,b:6,back:5,start:4
+289b0044,Raphnet PlayStation Adapter,a:1,b:2,back:5,dpdown:13,dpleft:14,dpright:15,dpup:12,leftshoulder:6,leftstick:10,lefttrigger:8,rightshoulder:7,rightstick:11,righttrigger:9,start:4,x:0,y:3
+289b0043,Raphnet Saturn,a:0,b:1,dpdown:13,dpleft:14,dpright:15,dpup:12,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:8,x:3,y:4
+289b0005,Raphnet Saturn Adapter 2.0,a:1,b:2,leftshoulder:6,lefttrigger:4,rightshoulder:7,righttrigger:5,start:9,x:0,y:3
+289b0003,Raphnet SNES Adapter,a:0,b:4,back:2,leftshoulder:6,rightshoulder:7,start:3,x:1,y:5
+289b0026,Raphnet SNES Adapter,a:1,b:4,leftshoulder:6,rightshoulder:7,start:3,x:0,y:5
+289b002e,Raphnet SNES Adapter,a:1,b:4,leftshoulder:6,rightshoulder:7,start:3,x:0,y:5
+289b002f,Raphnet SNES Adapter,a:1,b:4,leftshoulder:6,rightshoulder:7,start:3,x:0,y:5
+289b0056,Raphnet SNES Adapter,a:1,b:4,back:2,leftshoulder:6,rightshoulder:7,start:3,x:0,y:5
+289b0057,Raphnet SNES Adapter,a:1,b:4,back:2,leftshoulder:6,rightshoulder:7,start:3,x:0,y:5
+289b001e,Raphnet Vectrex Adapter,a:0,b:1,x:2,y:3
+289b002b,Raphnet Wii Classic Adapter,a:1,b:4,back:2,dpdown:13,dpleft:14,dpright:15,dpup:12,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:3,x:0,y:5
+289b002c,Raphnet Wii Classic Adapter,a:1,b:4,back:2,dpdown:13,dpleft:14,dpright:15,dpup:12,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:3,x:0,y:5
+289b0080,Raphnet Wii Classic Adapter,a:1,b:4,back:2,dpdown:13,dpleft:14,dpright:15,dpup:12,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:3,x:0,y:5
+0079188f,Rapoo Gamepad,a:2,b:1,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:3,y:0
+153202a6,Razer Huntsman V3 Pro,a:0,b:1,back:6,dpdown:14,dpleft:12,dpright:13,dpup:11,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+15320300,Razer Hydra,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+27f80bbf,Razer Kishi,a:6,b:7,back:16,leftshoulder:12,leftstick:19,lefttrigger:14,rightshoulder:13,rightstick:20,righttrigger:15,start:17,x:9,y:10
+15320402,Razer Panthera PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+15320401,Razer Panthera PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+15321000,Razer Raiju,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+15320705,Razer Raiju Mobile,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+15320707,Razer Raiju Mobile,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+15321007,Razer Raiju TE,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+1532100a,Razer Raiju TE,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+15321004,Razer Raiju UE,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+15321009,Razer Raiju UE,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+15321100,Razer Raion PS4 Fightpad,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+15320900,Razer Serval,a:0,b:1,back:12,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+12924745,Retro Bit Sega Genesis Adapter,a:0,b:1,lefttrigger:7,rightshoulder:5,righttrigger:2,start:6,x:3,y:4
+00790011,Retro Controller,a:1,b:2,back:8,leftshoulder:6,lefttrigger:7,rightshoulder:4,righttrigger:5,start:9,x:0,y:3
+05832060,Retro Controller,a:0,b:1,back:6,leftshoulder:4,lefttrigger:5,rightshoulder:8,righttrigger:9,start:7,x:2,y:3
+25630578,Retro Fighters D6,a:2,b:1,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+00790016,Retro Fighters D6,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+040397c1,Retrode Adapter,a:0,b:4,back:2,leftshoulder:6,rightshoulder:7,start:3,x:1,y:5
+0e601110,RetroFighters Brawler64 Pro,a:2,b:1,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9
+25600570,RetroFighters Brawler64 Pro,a:2,b:1,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9
+12bdd013,Retrolink Sega Saturn Classic Controller,a:0,b:1,leftshoulder:5,lefttrigger:6,rightshoulder:2,righttrigger:7,start:8,x:3,y:4
+12bdd015,Retrolink SNES Controller,a:2,b:1,back:8,leftshoulder:4,rightshoulder:5,start:9,x:3,y:0
+12340004,RetroUSB N64 RetroPort,a:7,b:6,dpdown:2,dpleft:1,dpright:0,dpup:3,leftshoulder:13,lefttrigger:5,rightshoulder:12,start:4
+f0000003,RetroUSB RetroPad,a:1,b:5,back:2,leftshoulder:6,rightshoulder:7,start:3,x:0,y:4
+f00000f1,RetroUSB Super RetroPort,a:1,b:5,back:2,leftshoulder:6,rightshoulder:7,start:3,x:0,y:4
+05836009,Revenger,a:0,b:1,leftshoulder:6,lefttrigger:7,rightshoulder:2,righttrigger:3,x:4,y:5
+146b0d01,Revolution Pro Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+146b0d02,Revolution Pro Controller 2,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+146b0d13,Revolution Pro Controller 3,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0e6f011f,Rock Candy,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0e6f0146,Rock Candy,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+24c6fafe,Rock Candy Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:9,rightshoulder:5,rightstick:10,start:7,x:2,y:3
+0e6f0187,Rock Candy Nintendo Switch Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f011e,Rock Candy PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f0128,Rock Candy PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f012f,Rock Candy PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+05835200,Rockfire CosmoVoyager,a:0,b:1,back:8,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:9,x:3,y:4
+0583a000,Rockfire MaxFire G08XU,a:0,b:1,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,x:2,y:3
+05833070,Rockfire Space Ranger,a:0,b:1,back:5,leftshoulder:6,lefttrigger:7,rightshoulder:9,righttrigger:8,start:2,x:3,y:4
+0b0518e3,ROG Chakram,a:1,b:0,x:2,y:3
+0b0518e5,ROG Chakram,a:1,b:0,x:2,y:3
+0b051958,ROG Chakram Core,a:1,b:0,x:2,y:3
+0b051a18,ROG Chakram X,a:1,b:0,x:2,y:3
+0b051a1a,ROG Chakram X,a:1,b:0,x:2,y:3
+0b051a1c,ROG Chakram X,a:1,b:0,x:2,y:3
+044fd001,Rumble Force,a:0,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:1,y:3
+0f0d00ad,RX Gamepad,a:0,b:4,back:11,leftshoulder:3,rightshoulder:6,start:9,x:2,y:1
+1689fe00,Sabertooth,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+24c65d04,Sabertooth,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0e6f1113,Saffun Controller,a:2,b:3,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:1,y:0
+06a3f51a,Saitek Cyborg,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+06a3f623,Saitek Cyborg,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f300112,Saitek Dual Analog,a:2,b:3,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:0,y:1
+06a30107,Saitek P220,a:2,b:3,leftshoulder:6,lefttrigger:7,rightshoulder:4,righttrigger:5,x:0,y:1
+06a3ff0c,Saitek P2500 Force Rumble,a:2,b:3,back:11,leftshoulder:4,leftstick:8,lefttrigger:6,rightshoulder:5,rightstick:9,righttrigger:7,start:10,x:0,y:1
+06a35f0d,Saitek P2600,a:1,b:2,back:9,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:8,x:0,y:3
+06a3ff0d,Saitek P2600,a:1,b:2,back:9,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:8,x:0,y:3
+06a3040c,Saitek P2900,a:1,b:2,back:12,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+06a3f518,Saitek P3200,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f300110,Saitek P480 Rumble,a:2,b:3,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:0,y:1
+06a30109,Saitek P880,a:2,b:3,leftshoulder:6,leftstick:8,lefttrigger:7,rightshoulder:4,rightstick:9,righttrigger:5,x:0,y:1
+06a3040b,Saitek P990,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+06a30621,Saitek PS1000 PlayStation Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+06a3f620,Saitek PS2700 PlayStation Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0f300111,Saitek Rumble,a:2,b:3,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:0,y:1
+04e8a000,Samsung EIGP20,a:0,b:1,back:10,leftshoulder:6,rightshoulder:7,start:11,x:3,y:4
+12bdd110,Sanwa 4Button,a:0,b:1,x:2,y:3
+11c05202,Sanwa Easy Grip,a:0,b:1,back:8,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:9,x:3,y:4
+11c05043,Sanwa Micro Grip P3,a:1,b:0,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,x:3,y:2
+12415045,Sanwa Micro Grip Pro,a:0,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:1,y:3
+11c05041,Sanwa Micro Grip Pro,a:0,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:1,y:3
+11c05044,Sanwa Online Grip,a:0,b:1,back:12,leftshoulder:6,leftstick:10,lefttrigger:7,rightshoulder:8,rightstick:11,righttrigger:9,start:14,x:3,y:4
+07730104,Sanwa PlayOnline Mobile,a:0,b:1,back:2,start:3
+0d9d3011,Sanwa PlayStation Adapter,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:2,y:3
+05832061,Sanwa Smart Grip II,a:0,b:2,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,x:1,y:3
+06630102,Sanwa Virtua Grip,a:2,b:3,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,x:0,y:1
+11c05100,Satechi Controller,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+044fb328,Score A,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+2e957725,Scuf PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+0ca30025,Sega Genesis Mini 3B Controller,a:2,b:1,righttrigger:5,start:9
+0ca30024,Sega Mega Drive Mini 6B Controller,a:2,b:1,back:8,leftshoulder:6,lefttrigger:7,rightshoulder:4,righttrigger:5,start:9,x:3,y:0
+04d8e686,Sega Multi Controller,a:0,b:1,rightshoulder:5,righttrigger:2,start:8,x:3,y:4
+05009b28,Sega Saturn Adapter,a:1,b:2,leftshoulder:6,lefttrigger:4,rightshoulder:7,righttrigger:5,start:9,x:0,y:3
+f0000008,Sega Saturn Controller,a:1,b:2,rightshoulder:7,righttrigger:3,start:0,x:5,y:6
+07730106,Sega Saturn Controller,a:0,b:1,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:9,x:3,y:4
+04b4010a,Sega Saturn Controller,a:0,b:1,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,start:8,x:3,y:4
+073ba104,SFX,a:0,b:2,back:7,leftshoulder:6,lefttrigger:4,rightshoulder:9,righttrigger:5,start:8,x:1,y:3
+25630527,ShanWan Gamepad,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+21f80019,Shogun Bros Chameleon X1,a:2,b:1,back:9,leftshoulder:6,lefttrigger:4,rightshoulder:7,righttrigger:5,start:8,x:3,y:0
+0c121e1c,SnakeByte 4S PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+03141809,SNES Controller,a:0,b:1,back:6,leftshoulder:4,rightshoulder:5,start:7,x:2,y:3
+17810a96,SNES Controller,a:4,b:0,back:2,leftshoulder:6,rightshoulder:7,start:3,x:5,y:1
+17810a9d,SNES Controller,a:0,b:4,back:2,leftshoulder:6,rightshoulder:7,start:3,x:1,y:5
+288b0003,SNES Controller,a:0,b:4,back:2,leftshoulder:6,rightshoulder:7,start:3,x:1,y:5
+12925346,SNES Controller,a:0,b:4,back:2,leftshoulder:6,rightshoulder:7,start:3,x:1,y:5
+0e8f1009,Sony DualShock 2,a:2,b:1,back:8,leftshoulder:6,leftstick:9,lefttrigger:4,rightshoulder:7,rightstick:10,righttrigger:5,start:11,x:3,y:0
+73310001,Sony DualShock 3,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+66660667,Sony PlayStation Adapter,a:2,b:1,back:8,dpdown:14,dpleft:15,dpright:13,dpup:12,leftshoulder:6,leftstick:9,lefttrigger:4,rightshoulder:7,rightstick:10,righttrigger:5,start:11,x:3,y:0
+04d90f16,Sony PlayStation Adapter,a:2,b:1,back:8,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:3,y:0
+05e30596,Sony PlayStation Adapter,a:2,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+14fe232a,Sony PlayStation Adapter,a:0,b:1,dpdown:14,dpleft:15,dpright:13,dpup:12,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,x:2,y:3
+054c0cda,Sony PlayStation Classic Controller,a:2,b:1,back:8,leftshoulder:6,lefttrigger:4,rightshoulder:7,righttrigger:5,start:9,x:3,y:0
+25630623,Sony PlayStation Controller,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+25f083c1,Sony PlayStation Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+00ff01cb,Sony PlayStation Portable,a:0,b:1,back:6,leftshoulder:4,rightshoulder:5,start:7,x:2,y:3
+054c1337,Sony PlayStation Vita,a:1,b:2,back:8,dpdown:13,dpleft:15,dpright:14,dpup:12,leftshoulder:4,rightshoulder:5,start:9,x:0,y:3
+1a340802,Speedlink 6555,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+1a340809,Speedlink 6566,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+07382217,Speedlink Competition Pro,a:0,b:1,x:2,y:3
+0e8f0008,Speedlink Strike FX,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+11c09105,Speedlink Torid,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+28de11fc,Steam Virtual Gamepad,a:0,b:1,back:6,leftshoulder:4,leftstick:9,rightshoulder:5,rightstick:10,start:7,x:2,y:3
+28de11ff,Steam Virtual Gamepad,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0c120e16,Steel Play Metaltech PS4 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+01111419,SteelSeries,a:0,b:1,leftstick:13,lefttrigger:6,rightstick:14,righttrigger:7,start:11,x:3,y:4
+10381412,SteelSeries Free,a:0,b:1,back:12,leftshoulder:6,rightshoulder:7,start:11,x:3,y:4
+10381441,SteelSeries Nimbus Cloud,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+01111431,SteelSeries Stratus Duo,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+10381430,SteelSeries Stratus Duo,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+10381431,SteelSeries Stratus Duo,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+10381418,SteelSeries Stratus XL,a:0,b:1,back:18,dpdown:13,dpleft:14,dpright:15,dpup:12,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:2,y:3
+07384738,Street Fighter Fightstick TE,a:0,b:1,back:6,leftshoulder:4,lefttrigger:10,rightshoulder:5,righttrigger:11,start:7,x:2,y:3
+081fe401,Super Famicom Controller,a:2,b:1,back:8,leftshoulder:4,rightshoulder:5,start:9,x:3,y:0
+00791804,Super Famicom Controller,a:0,b:1,back:6,leftshoulder:33,rightshoulder:5,start:7,x:2,y:3
+12340013,Super Racer,a:2,b:3,back:8,leftshoulder:5,lefttrigger:6,rightshoulder:4,righttrigger:7,x:0,y:1
+75451122,Szmy Power PC Gamepad,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+044fb10a,T16000M,a:0,b:1,back:12,leftshoulder:4,lefttrigger:9,rightshoulder:6,righttrigger:7,start:10,x:2,y:3
+0f0d007b,TAC GEAR,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0ae40703,Taito Egret II Mini Control Panel,a:4,b:2,back:6,rightshoulder:0,righttrigger:1,start:7,x:8,y:3
+0ae40702,Taito Egret II Mini Controller,a:4,b:2,back:6,rightshoulder:0,righttrigger:1,start:7,x:8,y:3
+14d8a001,TE Kitty,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+19fa0607,Team 5,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+07b50312,Techmobility X6-38V,a:2,b:3,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:0,y:1
+22ba0107,Technology Innovation PS2 Adapter,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:2
+00e0410e,Technosaurus Magic Gamepad,a:0,b:1,back:6,leftshoulder:4,leftstick:9,rightshoulder:5,rightstick:8,start:7,x:2,y:3
+11c60010,Tencent Xianyou Gamepad,a:0,b:1,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,x:3,y:4
+0079181c,TGZ Controller,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+00790126,TGZ Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+1c590024,THEC64 Joystick,a:0,b:1,back:6,leftshoulder:4,rightshoulder:5,start:7,x:2,y:3
+1c590026,THEGamepad,a:2,b:1,back:6,start:7,x:3,y:0
+044fb315,Thrustmaster Dual Analog 4,a:0,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:1,y:3
+044fb323,Thrustmaster Dual Trigger PlayStation Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+044fd00e,Thrustmaster eSwap Pro Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+044fb300,Thrustmaster Firestorm Dual Power,a:0,b:2,back:9,leftshoulder:4,leftstick:11,lefttrigger:5,rightshoulder:6,rightstick:12,righttrigger:7,start:10,x:1,y:3
+044fb304,Thrustmaster Firestorm Dual Power,a:0,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:1,y:3
+044fd003,Thrustmaster Run N Drive PlayStation Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+044fd008,Thrustmaster Run N Drive PlayStation Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+044fd009,Thrustmaster Run N Drive PlayStation Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+10010002,ThundeRobot G30,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+046dca88,Thunderpad,a:0,b:1,back:7,leftshoulder:5,leftstick:8,lefttrigger:10,rightshoulder:4,rightstick:9,righttrigger:11,start:6,x:2,y:3
+66668802,TigerGame PlayStation Adapter,a:2,b:1,back:9,dpdown:14,dpleft:15,dpright:13,dpup:12,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+66668804,TigerGame PlayStation Adapter,a:2,b:1,back:9,dpdown:14,dpleft:15,dpright:13,dpup:12,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+044fd007,TMini,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+1d570021,Tomee NES Adapter,a:1,b:0,back:2,start:3
+1d570020,Tomee SNES Adapter,a:0,b:1,back:6,leftshoulder:4,rightshoulder:5,start:7,x:2,y:3
+20d60060,Tournament PS3 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+11c05500,Tronsmart,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+06d6002a,Trust 850F,a:0,b:1,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,x:3,y:4
+145f01c5,Trust Gamepad,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+05b81002,Trust Gamepad,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+145f012a,Trust Predator GM1200,a:0,b:1,leftshoulder:6,lefttrigger:7,rightshoulder:5,righttrigger:2,x:3,y:4
+0458100a,Trust Sight Fighter,a:0,b:1,back:5,leftshoulder:6,lefttrigger:8,rightshoulder:7,righttrigger:9,start:2,x:3,y:4
+044fb687,TWCS Throttle,dpdown:8,dpleft:9,dpright:7,dpup:6,leftstick:5
+12415004,Twin Shock,a:2,b:1,back:8,leftshoulder:6,leftstick:9,lefttrigger:4,rightshoulder:7,rightstick:10,righttrigger:5,start:11,x:3,y:0
+04d90002,TwinShock PS2 Controller,a:2,b:1,back:8,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:3,y:0
+19157856,Uniplay U6,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+1c101c17,uRage Gamepad,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+040b6530,USB Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+2f24006e,USB Controller,a:1,b:4,back:10,leftshoulder:8,lefttrigger:6,rightshoulder:9,righttrigger:7,start:11,x:0,y:3
+0f300107,USB Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+1a340823,USB Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+66668801,USB Controller,a:2,b:1,back:9,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:8,x:3,y:0
+146b0302,USB Controller,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+0079000a,USB Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+04b4c681,USB Controller,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+07b50315,USB Controller,a:2,b:3,back:8,leftshoulder:4,leftstick:10,lefttrigger:5,rightshoulder:6,rightstick:11,righttrigger:7,start:9,x:0,y:1
+12bdd012,USB Controller,a:0,b:1,back:6,leftshoulder:4,rightshoulder:5,start:7,x:2,y:3
+11ff3341,USB Controller,a:2,b:1,back:8,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:3,y:0
+25630523,USB Vibration Joystick,a:2,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:3,y:0
+28880503,V5 Game Pad,a:0,b:1,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,x:2,y:3
+0079181a,Venom PS4 Arcade Joystick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0079181b,Venom PS4 Arcade Joystick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0e6f0203,Victrix PS4 Pro Fightstick,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+0e6f0207,Victrix PS4 Pro Fightstick,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+1234bead,vJoy Device,a:0,b:1,back:15,dpdown:6,dpleft:7,dpright:8,dpup:5,leftshoulder:9,leftstick:13,lefttrigger:11,rightshoulder:10,rightstick:14,righttrigger:12,start:4,x:2,y:3
+38d21010,Void Genesis,a:0,b:1,back:16,leftshoulder:2,leftstick:9,rightshoulder:5,rightstick:10,start:19,x:3,y:4
+38d21012,Void Genesis,a:0,b:1,back:16,leftshoulder:2,leftstick:9,rightshoulder:5,rightstick:10,start:19,x:3,y:4
+0c1257ab,Warrior Joypad JS083,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
+057e0330,Wii U Pro,a:0,b:1,back:8,dpdown:14,dpleft:15,dpright:16,dpup:13,leftshoulder:6,leftstick:11,lefttrigger:4,rightshoulder:7,rightstick:12,righttrigger:5,start:9,x:3,y:2
+15320a03,Wildcat,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+15320a14,Wolverine,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+162ebeef,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,lefttrigger:10,rightshoulder:5,righttrigger:11,start:7,x:2,y:3
+07384716,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+07384520,Xbox 360 Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+07384426,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:7,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:8,x:2,y:3
+07384726,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:7,x:2,y:3
+0738b726,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+07384736,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:7,x:2,y:3
+045e0719,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e028e,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e0291,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+1badfd00,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:7,x:2,y:3
+1badfd01,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+1badf016,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+1bad028e,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+24c65300,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:7,x:2,y:3
+24c6fafd,Xbox 360 Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+07384728,Xbox 360 Fightpad,a:0,b:1,back:6,leftshoulder:4,lefttrigger:10,rightshoulder:5,righttrigger:11,start:7,x:2,y:3
+045e02a1,Xbox 360 Receiver,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e0b0a,Xbox Adaptive Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0c12880a,Xbox Controller,a:0,b:1,back:7,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:6,x:2,y:3
+0c128810,Xbox Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+062a0020,Xbox Controller,a:0,b:1,back:13,dpdown:9,dpleft:10,dpright:11,dpup:8,leftshoulder:5,leftstick:14,lefttrigger:6,rightshoulder:4,rightstick:15,righttrigger:7,start:12,x:2,y:3
+07384516,Xbox Controller,a:0,b:1,back:7,leftshoulder:5,leftstick:8,lefttrigger:10,rightshoulder:4,rightstick:9,righttrigger:11,start:6,x:2,y:3
+07384526,Xbox Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,lefttrigger:10,rightshoulder:5,rightstick:9,righttrigger:11,start:7,x:2,y:3
+07384536,Xbox Controller,a:0,b:1,back:7,leftshoulder:5,leftstick:8,lefttrigger:10,rightshoulder:4,rightstick:9,righttrigger:11,start:6,x:2,y:3
+07384586,Xbox Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e0202,Xbox Controller,a:0,b:1,back:7,leftshoulder:5,leftstick:8,lefttrigger:10,rightshoulder:4,rightstick:9,righttrigger:11,start:6,x:2,y:3
+045e0285,Xbox Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e0287,Xbox Controller,a:0,b:1,back:7,leftshoulder:5,leftstick:8,lefttrigger:10,rightshoulder:4,rightstick:9,righttrigger:7,start:6,x:2,y:3
+045e0289,Xbox Controller,a:0,b:1,back:7,leftshoulder:10,leftstick:8,lefttrigger:5,rightshoulder:11,rightstick:9,righttrigger:4,start:6,x:2,y:3
+045e0b0c,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e02d1,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e02dd,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e02e0,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e02e3,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e02ea,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e02fd,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e02ff,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0e6f02a8,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+0e6f02c8,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:9,rightshoulder:5,rightstick:10,start:7,x:2,y:3
+24c6543a,Xbox One Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+045e0b13,Xbox Series Controller,a:0,b:1,back:6,leftshoulder:4,leftstick:8,rightshoulder:5,rightstick:9,start:7,x:2,y:3
+1a340806,Xeox,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+0c454320,Xeox SL6556BK,a:0,b:1,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:2,y:3
+0e6f0003,XGear,a:2,b:1,back:8,leftshoulder:6,leftstick:10,lefttrigger:4,rightshoulder:7,rightstick:11,righttrigger:5,start:9,x:3,y:0
+ffe00102,Xiaomi Black Shark (L),back:0,dpdown:11,dpleft:9,dpright:10,dpup:8,leftshoulder:5,lefttrigger:7
+27173144,Xiaomi Controller,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,start:11,x:3,y:4
+27175033,Xiaomi XMGP01YM,a:0,b:1,back:10,leftshoulder:6,leftstick:13,rightshoulder:7,rightstick:14,start:11,x:3,y:4
+20bc6050,Xiaomi XMGP01YM,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+16c005e1,XinMo Dual Arcade,a:1,b:2,back:8,leftshoulder:4,lefttrigger:6,rightshoulder:5,righttrigger:7,start:9,x:0,y:3
+047d4003,Xterminator Digital Gamepad,a:0,b:1,back:10,rightshoulder:5,rightstick:9,righttrigger:2,start:8,x:3,y:4
+362c0001,Yawman Arrow,a:4,b:5,back:6,dpdown:15,dpleft:14,dpright:16,dpup:13,leftshoulder:10,leftstick:0,rightshoulder:8,rightstick:9,start:3,x:1,y:2
+0079184f,ZDT Android Controller,a:0,b:1,back:10,leftshoulder:6,leftstick:13,lefttrigger:8,rightshoulder:7,rightstick:14,righttrigger:9,start:11,x:3,y:4
+35070004,Zenaim Arcade Controller,a:1,b:2,back:8,leftshoulder:4,leftstick:10,lefttrigger:6,rightshoulder:5,rightstick:11,righttrigger:7,start:9,x:0,y:3
+0c120005,Zeroplus Adapter,a:2,b:1,back:11,leftshoulder:6,leftstick:9,lefttrigger:4,rightshoulder:7,rightstick:0,righttrigger:5,start:8,x:3,y:0
+0c121e10,Zeroplus P4 Gamepad,a:1,b:2,back:8,leftshoulder:4,leftstick:10,rightshoulder:5,rightstick:11,start:9,x:0,y:3
