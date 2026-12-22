@@ -5,35 +5,7 @@ $root = $PSScriptRoot
 $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $ico = "$root\src\app.ico"
 
-if (-not (Test-Path $ico)) {
-    Add-Type -AssemblyName System.Drawing
-    $s = 64
-    $bmp = New-Object Drawing.Bitmap $s, $s
-    $g = [Drawing.Graphics]::FromImage($bmp)
-    $g.SmoothingMode = 'AntiAlias'
-    $fill = { param($c, $x, $y, $w, $h) $b = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml($c)); $g.FillRectangle($b, $x, $y, $w, $h); $b.Dispose() }
-    & $fill '#FFFFFF' 10 2 44 60
-    & $fill '#000000' 15 8 34 26
-    & $fill '#FFFFFF' 20 12 24 18
-    & $fill '#000000' 15 44 15 5
-    & $fill '#000000' 20 39 5 15
-    $b = New-Object Drawing.SolidBrush ([Drawing.ColorTranslator]::FromHtml('#000000'))
-    $g.FillEllipse($b, 34, 46, 8, 8); $g.FillEllipse($b, 43, 40, 8, 8)
-    $g.Dispose()
-    # 32-bit BMP icon entry: header, bottom-up BGRA pixels, empty AND mask
-    $ms = New-Object IO.MemoryStream
-    $w = New-Object IO.BinaryWriter $ms
-    $size = 40 + $s * $s * 4 + $s * 8
-    0, 1, 1 | ForEach-Object { $w.Write([uint16]$_) }
-    $w.Write([byte]$s); $w.Write([byte]$s); $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]32)
-    $w.Write([uint32]$size); $w.Write([uint32]22)
-    $w.Write([uint32]40); $w.Write([int]$s); $w.Write([int]($s * 2)); $w.Write([uint16]1); $w.Write([uint16]32)
-    0, 0, 0, 0, 0, 0 | ForEach-Object { $w.Write([uint32]$_) }
-    for ($y = $s - 1; $y -ge 0; $y--) { for ($x = 0; $x -lt $s; $x++) { $w.Write([int]$bmp.GetPixel($x, $y).ToArgb()) } }
-    $w.Write((New-Object byte[] ($s * 8)))
-    [IO.File]::WriteAllBytes($ico, $ms.ToArray())
-    $bmp.Dispose()
-}
+if (-not (Test-Path $ico)) { & "$root\src\make-icon.ps1" -Out $ico }
 
 # The glass shader, compiled with the Direct3D compiler that ships with Windows
 Add-Type -Namespace Native -Name D3D -MemberDefinition @"

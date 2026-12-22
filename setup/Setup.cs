@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Playlist Setup")]
 [assembly: AssemblyProduct("Playlist")]
-[assembly: AssemblyVersion("2.4.1.0")]
+[assembly: AssemblyVersion("2.4.2.0")]
 
 // One source for two programs: with a payload inside it installs, without one it is the uninstaller.
 // Installs for the current user only, so it never needs administrator rights.
@@ -94,6 +94,9 @@ static class Setup
         catch (IOException) { throw new Exception(T("Playlist is open. Close it and try again.", "เพลย์ลิสต์เปิดอยู่ ปิดโปรแกรมก่อนแล้วลองอีกครั้ง")); }
     }
 
+    [DllImport("shell32.dll")]
+    static extern void SHChangeNotify(int what, uint flags, IntPtr a, IntPtr b);
+
     static void Install(string dir, bool desktop, bool register, Action<int> progress)
     {
         CheckClosed(dir);
@@ -118,6 +121,7 @@ static class Setup
         }
         File.WriteAllLines(root + ListFile, files, Encoding.UTF8);
         if (register) Register(dir, desktop);
+        SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); // Windows keeps showing the old icon otherwise
     }
 
     // start menu, desktop and the list of installed apps
