@@ -30,6 +30,8 @@ namespace EmuLauncher
             { "ps2", new[] { "Sony_-_PlayStation_2" } },
             { "psp", new[] { "Sony_-_PlayStation_Portable" } },
         };
+        public static bool Has(string system) { return Repos.ContainsKey(system); } // no collection is known for systems the user added
+
         const int MaxBytes = 15 * 1024 * 1024;
 
         public class Outcome
@@ -62,7 +64,7 @@ namespace EmuLauncher
             var result = new Outcome();
             var jobs = new List<KeyValuePair<Game, Entry>>();
             bool offline = false;
-            foreach (var group in games.GroupBy(g => g.SystemId))
+            foreach (var group in games.Where(g => Has(g.SystemId)).GroupBy(g => g.SystemId))
             {
                 var indexes = new List<Index>();
                 foreach (var repo in Repos[group.Key])

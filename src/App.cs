@@ -21,7 +21,7 @@ using System.Windows.Threading;
 using Path = System.IO.Path;
 
 [assembly: AssemblyTitle("Playlist")]
-[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.4.1.0")]
 
 namespace EmuLauncher
 {
@@ -66,6 +66,7 @@ namespace EmuLauncher
         LibraryData data;
         Emulator[] emulators;
         ListBox tiles;
+        CoverFlow flow; // the other way to look at the games in tiles, which stays in charge of the selection
         TextBox search;
         string view = "home"; // home, all, settings or a system id
         bool scanning, fetching, fetchAgain, reportCovers, sortByRecent, snapshotQueued;
@@ -99,7 +100,7 @@ namespace EmuLauncher
 
             AddNav("NavTop", "home", "Home");
             AddNav("NavTop", "all", "Collection");
-            foreach (var s in GameSystem.All) AddNav("NavSystems", s.Id, s.Name);
+            BuildNav();
             AddNav("NavBottom", "settings", "Settings");
 
             SetUpWindow();
@@ -126,7 +127,14 @@ namespace EmuLauncher
             foreach (var p in new[] { "PillAll", "PillFav", "PillPlayed" }) Get<RadioButton>(p).Checked += (s, e) => ShowGames();
             Click("Sort", () => { sortByRecent = !sortByRecent; ShowGames(); });
 
-            tiles.SelectionChanged += (s, e) => ShowDetail();
+            flow = Get<CoverFlow>("Flow");
+            flow.Picked += i => { Sounds.Play(Sfx.Hover); tiles.SelectedIndex = i; };
+            flow.Opened += () => Launch(Selected);
+            flow.ContextMenu = new ContextMenu();
+            flow.ContextMenuOpening += (s, e) => { e.Handled = true; if (Selected != null) OpenMenu(Selected, null); };
+            Click("Layout", () => { data.CoverFlow = !data.CoverFlow; Save(); ShowGames(); });
+
+            tiles.SelectionChanged += (s, e) => { if (!listing) ShowDetail(); };
             tiles.MouseDoubleClick += (s, e) =>
             {
                 if (e.ChangedButton != MouseButton.Left || TileAt(e.OriginalSource) == null) return;
@@ -159,7 +167,8 @@ namespace EmuLauncher
             Click("AddFiles", AddFiles);
             Click("Rescan", () => { RunScan(data.Folders.Select(f => f.Path).ToArray(), true); SyncSteam(); });
             Click("Detect", Detect);
-            Click("InstallAll", () => Install(emulators.Where(x => x.NotFound).ToList()));
+            Click("InstallAll", () => Install(emulators.Where(x => x.NotFound && NeededEmulators().Contains(x)).ToList()));
+            SetUpSystems();
             foreach (var list in new[] { "ShelfList", "RecentList" })
                 Get<ItemsControl>(list).AddHandler(Button.ClickEvent, new RoutedEventHandler((s, e) =>
                 {
@@ -320,11 +329,11 @@ namespace EmuLauncher
                 Get<Grid>("HeroArt").Width = 500 + (e.NewSize.Width - 1300) * (e.NewSize.Width > 1300 ? 0.42 : 0.35);
                 Get<LineIcon>("HeroShape").MaxHeight = Math.Max(120, e.NewSize.Height * 0.46);
                 QueueSnapshot();
-                if (view == "home") ShowShelf();
                 SizeTitle();
                 artTimer.Stop();
                 if (view == "home") artTimer.Start(); // a sharper picture once the size settles
             };
+            Get<FrameworkElement>("HomeView").SizeChanged += (s, e) => ShowShelf();
             artTimer.Tick += (s, e) => ShowHeroArt();
             Get<FrameworkElement>("HeroText").SizeChanged += (s, e) => { if (e.WidthChanged) SizeTitle(); };
             Get<FrameworkElement>("Shelf").SizeChanged += (s, e) => { if (e.HeightChanged) SizeTitle(); };
@@ -395,11 +404,11 @@ namespace EmuLauncher
             }));
         }
 
-        void AddNav(string panel, string key, string name)
+        void AddNav(string panel, string key, string name, Icon icon = null)
         {
             var b = new RadioButton
             {
-                Tag = name, DataContext = new NavEntry { Name = L.T(name), Icon = Icon.Get(key) }, Style = (Style)win.FindResource("Nav")
+                Tag = name, DataContext = new NavEntry { Name = L.T(name), Icon = icon ?? Icon.Get(key) }, Style = (Style)win.FindResource("Nav")
             };
             AutomationProperties.SetName(b, L.T(name));
             AutomationProperties.SetAutomationId(b, "nav-" + key);
@@ -441,7 +450,7 @@ namespace EmuLauncher
 
         // ---------- views ----------
 
-        IEnumerable<Game> Visible { get { return data.Games.Where(g => !g.Hidden && (!g.IsSteam || (data.SteamGames && !g.Missing))); } }
+        IEnumerable<Game> Visible { get { return data.Games.Where(g => !g.Hidden && !g.System.Removed && (!g.IsSteam || (data.SteamGames && !g.Missing))); } }
 
         void LanguageChanged()
         {
@@ -470,8 +479,15 @@ namespace EmuLauncher
                     CountText = n.Key == "home" || n.Key == "settings" || count == 0 ? "" : count.ToString()
                 };
             }
-            nav["steam"].Visibility = Steam.Found && data.SteamGames ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var s in GameSystem.All) nav[s.Id].Visibility = Shown(s) ? Visibility.Visible : Visibility.Collapsed;
+            ShowSystems();
             ShowView();
+        }
+
+        void KeepCalm()
+        {
+            bool home = view == "home";
+            Get<LiquidBackdrop>("Liquid").KeepCalmBehind(Get<FrameworkElement>(home ? "HeroText" : "LibraryHead"), home ? Get<FrameworkElement>("ShelfHead") : flow.IsVisible ? flow.Words : Get<FrameworkElement>("Empty"));
         }
 
         void ShowView()
@@ -481,7 +497,7 @@ namespace EmuLauncher
             Show("SettingsView", settings);
             Show("LibraryView", !home && !settings);
             Show("HeroArt", home);
-            Get<LiquidBackdrop>("Liquid").KeepCalmBehind(Get<FrameworkElement>(home ? "HeroText" : "LibraryHead"), Get<FrameworkElement>(home ? "ShelfHead" : "Empty"));
+            KeepCalm();
             if (home) ShowHome();
             else if (!settings) ShowGames();
             QueueSnapshot();
@@ -611,18 +627,35 @@ namespace EmuLauncher
 
         void ShowHeroShape() { Get<LineIcon>("HeroShape").Visibility = Get<Image>("HeroImage").Source == null ? Visibility.Visible : Visibility.Collapsed; }
 
+        List<Game> shelf;
+
         void ShowShelf()
         {
-            int fit = Math.Max(2, (int)((Get<Grid>("Backdrop").ActualWidth - 660) / 200));
-            Get<ItemsControl>("ShelfList").ItemsSource = Visible.Where(g => g != hero)
+            var home = Get<FrameworkElement>("HomeView");
+            if (home.ActualWidth < 400) return; // not laid out yet; its first size brings us back
+            // The window height sets how big the cards are, then they share the row.
+            // Upright covers when the app fills the screen, square ones in a window, where there is less room.
+            bool wide = full || win.WindowState == WindowState.Maximized;
+            const double caption = 54, gap = 12;
+            double height = Math.Round(Math.Max(190, Math.Min(360, home.ActualHeight * 0.47 - 75))), row = home.ActualWidth - 306 - 24 + 12;
+            double cards = row / ((height - caption) / (wide ? 1.5 : 1) + gap);
+            int fit = (int)(wide ? Math.Round(cards) : Math.Ceiling(cards - 0.1));
+            fit = Math.Max(2, Math.Min(fit, (int)(row / 130)));
+            var list = Get<ItemsControl>("ShelfList");
+            var games = Visible.Where(g => g != hero)
                 .OrderByDescending(g => g.Favorite).ThenByDescending(g => g.LastPlayed).ThenBy(g => g.Title).Take(fit).ToList();
+            double each = Math.Floor(row / fit);
+            list.Height = wide ? height : each - gap + caption;
+            list.Width = each * games.Count;
+            if (shelf == null || !shelf.SequenceEqual(games)) list.ItemsSource = shelf = games;
         }
 
         void ShowEmulatorSummary()
         {
-            var missing = emulators.Where(e => e.NotFound).Select(e => e.Name).ToList();
-            int ready = emulators.Length - missing.Count;
-            Text("EmuHead", L.F("{0} of {1} ready", ready, emulators.Length));
+            var needed = NeededEmulators();
+            var missing = needed.Where(e => e.NotFound).Select(e => e.Name).ToList();
+            int ready = needed.Count - missing.Count;
+            Text("EmuHead", L.F("{0} of {1} ready", ready, needed.Count));
             Text("EmuText", missing.Count == 0 ? L.T("All systems can play") : L.F("Missing: {0}", string.Join(", ", missing)));
             Get<ColumnDefinition>("EmuDone").Width = new GridLength(ready, GridUnitType.Star);
             Get<ColumnDefinition>("EmuLeft").Width = new GridLength(missing.Count, GridUnitType.Star);
@@ -655,7 +688,7 @@ namespace EmuLauncher
             Text("Heading", (system == null ? L.T("Collection") : system.Name).ToUpperInvariant());
             Text("HeadingInfo", system == null
                 ? L.F("{0} across {1}", L.N(scope.Count, "game"), L.N(scope.Select(g => g.SystemId).Distinct().Count(), "system"))
-                : L.F("{0} · runs on {1}", L.N(scope.Count, "game"), system.Id == "steam" ? "Steam" : emulators.First(e => e.Id == system.EmulatorId).Name));
+                : L.F("{0} · runs on {1}", L.N(scope.Count, "game"), system.Id == "steam" ? "Steam" : EmulatorOf(system).Name));
 
             var words = search.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             var q = scope.Where(g => (!fav || g.Favorite) && (!played || g.LastPlayed != null))
@@ -672,6 +705,8 @@ namespace EmuLauncher
                 sections = groups.Select(g => new TileSection { Name = g.System.Name, Icon = g.System.Icon, Count = g.Games.Count, Info = L.N(g.Games.Count, "game") }).ToArray();
             }
             var keep = Selected;
+            int was = tiles.SelectedIndex;
+            listing = true;
             tiles.SetValue(TilePanel.SectionsProperty, sections);
             tiles.ItemsSource = list;
             var query = string.Join("|", view, search.Text, fav, played, sortByRecent);
@@ -682,6 +717,15 @@ namespace EmuLauncher
                 if (panel != null) panel.SetVerticalOffset(0);
             }
             if (keep != null && list.Contains(keep)) tiles.SelectedItem = keep;
+            else if (data.CoverFlow && list.Count > 0) tiles.SelectedIndex = keep != null && keep.SystemId == list[0].SystemId ? Math.Min(Math.Max(was, 0), list.Count - 1) : 0; // one is always in front
+            listing = false;
+            Get<Button>("Layout").Content = L.T(data.CoverFlow ? "View: covers" : "View: grid");
+            Show("Tiles", !data.CoverFlow);
+            Show("Flow", data.CoverFlow && list.Count > 0);
+            Show("DetailWords", !data.CoverFlow); // written under the cover instead
+            Get<FrameworkElement>("Detail").HorizontalAlignment = data.CoverFlow ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
+            Get<FrameworkElement>("Detail").Margin = new Thickness(0, 8, data.CoverFlow ? 16 : 0, 0);
+            KeepCalm();
 
             string title = null, text = null;
             if (list.Count == 0)
@@ -701,9 +745,12 @@ namespace EmuLauncher
             ShowDetail();
         }
 
+        bool listing;
+
         void ShowDetail()
         {
             var g = Selected;
+            if (data.CoverFlow) flow.Show(tiles.Items.Cast<Game>().ToList(), tiles.SelectedIndex);
             bool fresh = !Get<UIElement>("Detail").IsVisible;
             Show("Detail", g != null);
             if (fresh && g != null) Motion.Enter(Get<FrameworkElement>("Detail"), 0, 34, true);
@@ -753,9 +800,19 @@ namespace EmuLauncher
             var yes = new Button { Content = ok, IsDefault = true, IsCancel = cancel == null, Style = (Style)win.FindResource("Primary") };
             row.Children.Add(yes);
             panel.Children.Add(row);
+            var dlg = Dialog(title, panel, 480);
+            yes.Click += (s, e) => dlg.DialogResult = true;
+            dlg.Loaded += (s, e) => { if (box != null) { box.Focus(); box.SelectAll(); } else yes.Focus(); };
+            bool result = dlg.ShowDialog() == true;
+            if (result && box != null) input = box.Text.Trim();
+            return result;
+        }
+
+        Window Dialog(string title, UIElement panel, double width)
+        {
             var dlg = new Window
             {
-                Title = title, Owner = win, Width = 480, SizeToContent = SizeToContent.Height, WindowStyle = WindowStyle.None, AllowsTransparency = true,
+                Title = title, Owner = win, Width = width, SizeToContent = SizeToContent.Height, WindowStyle = WindowStyle.None, AllowsTransparency = true,
                 Background = Brushes.Transparent, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false,
                 Foreground = win.Foreground, FontFamily = win.FontFamily, FontSize = win.FontSize,
                 Content = new Border
@@ -766,12 +823,8 @@ namespace EmuLauncher
                 }
             };
             dlg.Loaded += (s, e) => Motion.Enter((FrameworkElement)dlg.Content, 0, 18, true);
-            yes.Click += (s, e) => dlg.DialogResult = true;
             dlg.MouseLeftButtonDown += (s, e) => dlg.DragMove();
-            dlg.Loaded += (s, e) => { if (box != null) { box.Focus(); box.SelectAll(); } else yes.Focus(); };
-            bool result = dlg.ShowDialog() == true;
-            if (result && box != null) input = box.Text.Trim();
-            return result;
+            return dlg;
         }
 
         // ---------- game actions ----------
@@ -799,7 +852,8 @@ namespace EmuLauncher
             add(g.Favorite ? "Remove from favorites" : "Add to favorites", () => ToggleFavorite(g));
             menu.Items.Add(new Separator());
             add("Rename", () => Rename(g));
-            if (!g.IsSteam) add("Find cover online", () => FetchCovers(g, true));
+            if (!g.IsSteam && !Covers.Has(g.SystemId)) { } // nowhere to look
+            else if (!g.IsSteam) add("Find cover online", () => FetchCovers(g, true));
             else if (!Steam.OwnsCover(g.CoverPath)) add("Use the Steam cover", () => { g.CoverPath = null; g.NoAutoCover = false; SyncSteam(); });
             add("Choose cover image", () => ChooseCover(g));
             if (g.HasCover) add("Remove cover", () =>
@@ -811,7 +865,7 @@ namespace EmuLauncher
                 ShowView();
             });
             var sys = new MenuItem { Header = L.T("Change system") };
-            foreach (var s in GameSystem.All.Where(s => s.Id != "steam"))
+            foreach (var s in GameSystem.All.Where(s => s.Id != "steam" && Shown(s)))
             {
                 var target = s;
                 var m = new MenuItem { Header = s.Name, IsChecked = s.Id == g.SystemId };
@@ -883,10 +937,15 @@ namespace EmuLauncher
                 SetStatus(L.F("File not found: {0}. If you moved it, add its new folder.", g.Path));
                 return;
             }
-            var emu = emulators.First(x => x.Id == g.System.EmulatorId);
+            var emu = EmulatorOf(g.System);
             if (emu.NotFound)
             {
                 Sounds.Play(Sfx.Warn);
+                if (g.System.Own)
+                {
+                    if (Ask(L.F("Choose an emulator for {0}", g.System.Name), L.T("Its emulator program has not been chosen, or is no longer there."), L.T("Choose"), L.T("Cancel"))) EditSystem(g.System);
+                    return;
+                }
                 if (Ask(L.F("{0} is not installed", emu.Name), L.F("{0} games run on {1}. Install it or choose its program file in Settings.", g.System.Name, emu.Name), L.T("Open Settings"), L.T("Cancel")))
                 {
                     Get<RadioButton>("SetEmulators").IsChecked = true;
@@ -1139,7 +1198,7 @@ namespace EmuLauncher
             var d = new Microsoft.Win32.OpenFileDialog
             {
                 Title = L.T("Choose game files"), Multiselect = true,
-                Filter = L.T("Game files") + "|*.gb;*.sgb;*.gbc;*.cgb;*.gba;*.agb;*.nds;*.dsi;*.srl;*.3ds;*.cci;*.cxi;*.3dsx;*.zcci;*.zcxi;*.z3dsx;*.nes;*.fds;*.unf;*.unif;*.n64;*.z64;*.v64;*.zip;*.iso;*.bin;*.img;*.mdf;*.cue;*.chd;*.cso;*.pbp;*.m3u|" + L.T("All files") + "|*.*"
+                Filter = L.T("Game files") + "|*.gb;*.sgb;*.gbc;*.cgb;*.gba;*.agb;*.nds;*.dsi;*.srl;*.3ds;*.cci;*.cxi;*.3dsx;*.zcci;*.zcxi;*.z3dsx;*.nes;*.fds;*.unf;*.unif;*.n64;*.z64;*.v64;*.zip;*.iso;*.bin;*.img;*.mdf;*.cue;*.chd;*.cso;*.pbp;*.m3u" + string.Concat(GameSystem.All.Where(s => s.Own && Shown(s)).SelectMany(s => s.Extensions).Select(x => ";*" + x)) + "|" + L.T("All files") + "|*.*"
             };
             if (d.ShowDialog(win) == true) Import(d.FileNames);
         }
@@ -1169,6 +1228,7 @@ namespace EmuLauncher
                     Game old;
                     if (!known.TryGetValue(g.Path, out old))
                     {
+                        if (g.System == null || g.System.Removed) continue; // found again when the system is added back
                         data.Games.Add(g);
                         known[g.Path] = g;
                         added++;
@@ -1206,7 +1266,7 @@ namespace EmuLauncher
                 return;
             }
             var todo = only != null ? new List<Game> { only }
-                : Visible.Where(g => !g.IsSteam && !g.NoAutoCover && (g.CoverPath == null || !File.Exists(g.CoverPath))).ToList();
+                : Visible.Where(g => !g.IsSteam && Covers.Has(g.SystemId) && !g.NoAutoCover && (g.CoverPath == null || !File.Exists(g.CoverPath))).ToList();
             if (todo.Count == 0)
             {
                 if (report) SetStatus(L.T(Visible.Any() ? "Every game already has a cover." : "Add some games first, then covers can be found for them."));
@@ -1277,7 +1337,8 @@ namespace EmuLauncher
         void EmulatorsChanged()
         {
             foreach (var e in emulators) e.Refresh();
-            Show("InstallAll", emulators.Any(e => e.NotFound));
+            Show("InstallAll", NeededEmulators().Any(e => e.NotFound && emulators.Contains(e)));
+            ShowSystems();
             ShowEmulatorSummary();
             Save();
         }

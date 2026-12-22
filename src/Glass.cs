@@ -324,6 +324,29 @@ namespace EmuLauncher
         }
     }
 
+    // Fills its space, trimming up to a third off the top and bottom. The sides are never cut: box art has its title there.
+    public class FitImage : FrameworkElement
+    {
+        public static readonly DependencyProperty SourceProperty = DependencyProperty.Register("Source", typeof(ImageSource), typeof(FitImage),
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        public ImageSource Source { get { return (ImageSource)GetValue(SourceProperty); } set { SetValue(SourceProperty, value); } }
+
+        public FitImage()
+        {
+            RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
+            ClipToBounds = true;
+        }
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            if (Source == null || Source.Width <= 0 || Source.Height <= 0 || ActualWidth <= 0 || ActualHeight <= 0) return;
+            double x = ActualWidth / Source.Width, y = ActualHeight / Source.Height, scale = Math.Min(x, y);
+            if (Math.Max(x, y) / scale < (y > x ? 1.03 : 1.55)) scale = Math.Max(x, y);
+            double w = Source.Width * scale, h = Source.Height * scale;
+            dc.DrawImage(Source, new Rect((ActualWidth - w) / 2, (ActualHeight - h) / 2, w, h));
+        }
+    }
+
     // Clips its child to a rounded rectangle, which ClipToBounds and CornerRadius do not do.
     public class RoundClip : Decorator
     {

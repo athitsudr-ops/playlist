@@ -43,6 +43,7 @@ namespace EmuLauncher
 
             // window and navigation
             { "Playlist", "เพลย์ลิสต์" },
+            { "View: covers", "มุมมอง: ปกเรียง" }, { "View: grid", "มุมมอง: ตาราง" },
             { "Updates", "อัปเดต" }, { "Check for updates", "ตรวจหาอัปเดต" }, { "Update now", "อัปเดตเลย" }, { "This version", "เวอร์ชันนี้" }, { "Download page", "หน้าดาวน์โหลด" },
             { "Looking for a new version...", "กำลังตรวจหาเวอร์ชันใหม่..." }, { "You have the latest version.", "คุณใช้เวอร์ชันล่าสุดอยู่แล้ว" },
             { "Version {0} is available ({1} MB). Updating closes the app and opens it again. Your library, games and emulators stay as they are.", "มีเวอร์ชัน {0} ({1} MB) แอปจะปิดแล้วเปิดใหม่เองเมื่ออัปเดต คลังเกม ไฟล์เกม และอีมูเลเตอร์ยังอยู่เหมือนเดิม" },
@@ -135,6 +136,27 @@ namespace EmuLauncher
             { "No connection to the cover collection.", "เชื่อมต่อคลังภาพปกไม่ได้" },
             { "The cover list was empty.", "รายชื่อภาพปกว่างเปล่า" }, { "The cover image is too large.", "ไฟล์ภาพปกใหญ่เกินไป" },
             { "The server did not return an image.", "เซิร์ฟเวอร์ไม่ได้ส่งรูปภาพกลับมา" },
+
+            // systems
+            { "Add system", "เพิ่มเครื่องเกม" }, { "Default order", "ลำดับเริ่มต้น" }, { "Removed systems", "เครื่องที่นำออก" },
+            { "Change the order", "จัดเรียง" }, { "Hold and drag to change the order", "คลิกค้างแล้วลากเพื่อจัดเรียง" },
+            { "Move it with up and down, then press again to put it down.", "กดขึ้นหรือลงเพื่อย้าย แล้วกดอีกครั้งเพื่อวาง" },
+            { "Hold a system and drag it to change the order of the list on the left and the Collection. Removing a system hides its games; nothing is deleted from your PC.", "คลิกค้างที่เครื่องแล้วลากเพื่อจัดเรียงแถบด้านซ้ายและคลังเกม การนำเครื่องออกจะซ่อนเกมของเครื่องนั้น ไม่มีการลบไฟล์ในเครื่องของคุณ" },
+            { "Every system is removed. Add one back below, or add your own.", "นำออกครบทุกเครื่องแล้ว เพิ่มกลับได้ด้านล่าง หรือเพิ่มเครื่องของคุณเอง" },
+            { "Edit", "แก้ไข" }, { "Add back", "เพิ่มกลับ" }, { "Delete", "ลบถาวร" }, { "Add", "เพิ่ม" }, { "Save", "บันทึก" }, { "Choose", "เลือก" },
+            { "No emulator chosen", "ยังไม่ได้เลือกอีมูเลเตอร์" },
+            { "{0} was removed. Its games and play time are kept, and you can add it back below.", "นำ {0} ออกแล้ว เกมและเวลาเล่นยังเก็บไว้ เพิ่มกลับได้ด้านล่าง" },
+            { "{0} is back.", "เพิ่ม {0} กลับแล้ว" }, { "Close the game first.", "ปิดเกมก่อน" },
+            { "Delete {0} for good?", "ลบ {0} ถาวรไหม?" },
+            { "Its settings and {0}, with their play time, are deleted from Playlist. This cannot be undone. The game files stay on your PC.", "การตั้งค่าของเครื่องนี้และ {0} พร้อมเวลาเล่นจะถูกลบออกจากเพลย์ลิสต์ และย้อนกลับไม่ได้ ไฟล์เกมยังอยู่ในเครื่องของคุณ" },
+            { "Add a system", "เพิ่มเครื่องเกม" }, { "Edit system", "แก้ไขเครื่องเกม" }, { "Name", "ชื่อ" }, { "File types", "ชนิดไฟล์" }, { "For example: .sfc .smc", "เช่น .sfc .smc" },
+            { "Emulator program", "โปรแกรมอีมูเลเตอร์" }, { "Game folder (optional)", "โฟลเดอร์เกม (ไม่บังคับ)" },
+            { "Every file of these types in this folder belongs to this system. Useful for .iso, .chd and .zip, which several systems share.", "ไฟล์ชนิดข้างต้นทุกไฟล์ในโฟลเดอร์นี้จะเป็นของเครื่องนี้ เหมาะกับ .iso, .chd และ .zip ที่หลายเครื่องใช้ร่วมกัน" },
+            { "{rom} is the game file. Add the emulator's own options around it if it needs any.", "{rom} คือไฟล์เกม ถ้าอีมูเลเตอร์ต้องใช้คำสั่งเพิ่ม ให้ใส่ไว้รอบๆ" },
+            { "Enter a name.", "ใส่ชื่อเครื่อง" }, { "There is already a system with this name. It may be under Removed systems.", "มีเครื่องชื่อนี้อยู่แล้ว อาจอยู่ในรายการเครื่องที่นำออก" },
+            { "Enter at least one file type, for example .sfc", "ใส่ชนิดไฟล์อย่างน้อยหนึ่งชนิด เช่น .sfc" },
+            { "This program was not found.", "ไม่พบโปรแกรมนี้" }, { "This folder was not found.", "ไม่พบโฟลเดอร์นี้" },
+            { "Choose an emulator for {0}", "เลือกอีมูเลเตอร์ให้ {0}" }, { "Its emulator program has not been chosen, or is no longer there.", "ยังไม่ได้เลือกโปรแกรมอีมูเลเตอร์ หรือไฟล์โปรแกรมไม่อยู่แล้ว" },
 
             // settings
             { "General", "ทั่วไป" }, { "Controls", "การควบคุม" }, { "Games and emulators", "เกมและอีมูเลเตอร์" },

@@ -491,36 +491,43 @@
             <Button x:Name="SeeAll" DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="10,4" Content="{l:Tr 'See all'}" Foreground="{DynamicResource Accent}"/>
             <TextBlock Text="{l:Tr 'Your games', Upper=True}" FontSize="24" FontWeight="Black"/>
           </DockPanel>
-          <ItemsControl x:Name="ShelfList" Focusable="False" Height="150">
+          <ItemsControl x:Name="ShelfList" Focusable="False" HorizontalAlignment="Left" Margin="0,0,-12,0">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Button Margin="0,0,12,0" Cursor="Hand" Foreground="{DynamicResource Ink}" FocusVisualStyle="{StaticResource Focus}" AutomationProperties.Name="{Binding AccessibleName}">
+                <Button Margin="0,0,12,0" Cursor="Hand" Foreground="{DynamicResource Ink}" FocusVisualStyle="{StaticResource Focus}" AutomationProperties.Name="{Binding AccessibleName}" ToolTip="{Binding Title}">
                   <Button.Template>
                     <ControlTemplate TargetType="Button">
                       <Grid>
                         <l:RoundClip Radius="18">
-                          <DockPanel Background="{DynamicResource ArtFill}">
-                            <Border DockPanel.Dock="Bottom" Background="{DynamicResource Card}" Padding="14,9,14,10">
-                              <StackPanel>
-                                <TextBlock Text="{Binding Title}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
-                                <DockPanel Margin="0,2,0,0">
-                                  <l:LineIcon Icon="{Binding System.Icon}" Foreground="{DynamicResource Soft}" Line="1.1" Width="14" Height="14" Margin="0,0,6,0"/>
-                                  <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource Soft}" TextTrimming="CharacterEllipsis"/>
-                                </DockPanel>
-                              </StackPanel>
-                            </Border>
-                            <Grid ClipToBounds="True">
-                              <l:LineIcon x:Name="shape" Icon="{Binding System.Icon}" Foreground="{DynamicResource ArtShape}" Line="2.4" Width="130" Height="130" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,-14,-70"/>
-                              <Border x:Name="img" Visibility="Collapsed"><Border.Background><ImageBrush ImageSource="{Binding CoverImage}" Stretch="UniformToFill" AlignmentY="Top"/></Border.Background></Border>
-                              <l:Shimmer Visibility="{Binding Busy, Converter={StaticResource Vis}}"/>
+                          <Grid x:Name="card" Background="{DynamicResource ArtFill}">
+                            <l:LineIcon x:Name="shape" Icon="{Binding System.Icon}" Foreground="{DynamicResource ArtShape}" Line="2.4" Width="130" Height="130" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,18,-18,-70"/>
+                            <!-- the cover again, out of focus: fills what the cover leaves open and shows through the caption -->
+                            <Grid x:Name="glow" Visibility="Collapsed" Margin="-24">
+                              <Grid.CacheMode><BitmapCache RenderAtScale="0.5"/></Grid.CacheMode>
+                              <Border><Border.Background><ImageBrush ImageSource="{Binding CoverImage}" Stretch="UniformToFill"/></Border.Background><Border.Effect><BlurEffect Radius="26" RenderingBias="Performance"/></Border.Effect></Border>
                             </Grid>
-                          </DockPanel>
+                            <DockPanel>
+                              <Border DockPanel.Dock="Bottom" Background="{DynamicResource Veil}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="12,8,12,10">
+                                <StackPanel>
+                                  <TextBlock Text="{Binding Title}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                  <DockPanel Margin="0,2,0,0" Opacity="0.85">
+                                    <l:LineIcon Icon="{Binding System.Icon}" Foreground="{DynamicResource Ink}" Line="1.1" Width="14" Height="14" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding Subtitle}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                  </DockPanel>
+                                </StackPanel>
+                              </Border>
+                              <Grid ClipToBounds="True">
+                                <l:FitImage x:Name="img" Visibility="Collapsed" Source="{Binding CoverImage}"/>
+                                <l:Shimmer Visibility="{Binding Busy, Converter={StaticResource Vis}}"/>
+                              </Grid>
+                            </DockPanel>
+                          </Grid>
                         </l:RoundClip>
                         <Border CornerRadius="18" BorderThickness="1" x:Name="edge" BorderBrush="{DynamicResource Line}"/>
                       </Grid>
                       <ControlTemplate.Triggers>
-                        <DataTrigger Binding="{Binding HasCover}" Value="True"><Setter TargetName="img" Property="Visibility" Value="Visible"/><Setter TargetName="shape" Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        <DataTrigger Binding="{Binding HasCover}" Value="True"><Setter TargetName="img" Property="Visibility" Value="Visible"/><Setter TargetName="glow" Property="Visibility" Value="Visible"/><Setter TargetName="shape" Property="Visibility" Value="Collapsed"/></DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="edge" Property="BorderBrush" Value="{DynamicResource Ink}"/></Trigger>
                       </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -584,6 +591,7 @@
             <RadioButton x:Name="PillFav" Style="{StaticResource Pill}"/>
             <RadioButton x:Name="PillPlayed" Style="{StaticResource Pill}"/>
             <Button x:Name="Sort" DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="10,6" Margin="0,0,16,0"/>
+            <Button x:Name="Layout" DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="10,6" Margin="0,0,4,0"/>
             <Button x:Name="AddSteam" DockPanel.Dock="Right" Content="{l:Tr 'Add Steam folder'}" Padding="14,6" Margin="0,0,8,0" Visibility="Collapsed"/>
           </DockPanel>
           </Grid>
@@ -593,7 +601,7 @@
             <Button x:Name="Play" DockPanel.Dock="Right" Style="{StaticResource Primary}" FontSize="16" Padding="34,11" VerticalAlignment="Center"/>
             <Button x:Name="More" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="0,0,10,0" AutomationProperties.Name="{l:Tr 'More options'}" ToolTip="{l:Tr 'More options'}"><l:LineIcon Kind="more" Width="19" Height="19"/></Button>
             <Button x:Name="Fav" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="0,0,10,0"/>
-            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+            <StackPanel x:Name="DetailWords" VerticalAlignment="Center" Margin="0,0,16,0">
               <TextBlock x:Name="DetailTitle" FontSize="22" FontWeight="Black" TextTrimming="CharacterEllipsis"/>
               <TextBlock x:Name="DetailInfo" Foreground="{DynamicResource Soft}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
@@ -605,6 +613,7 @@
                    ScrollViewer.CanContentScroll="True" AutomationProperties.Name="{l:Tr 'Games'}">
             <ListBox.ItemsPanel><ItemsPanelTemplate><l:TilePanel ItemWidth="212" ItemHeight="330"/></ItemsPanelTemplate></ListBox.ItemsPanel>
           </ListBox>
+          <l:CoverFlow x:Name="Flow" Margin="0,0,16,0" Visibility="Collapsed"/>
           <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Margin="24" Visibility="Collapsed">
             <TextBlock x:Name="EmptyTitle" FontSize="32" FontWeight="Black" TextAlignment="Center" TextWrapping="Wrap"/>
             <TextBlock x:Name="EmptyText" Foreground="{DynamicResource Soft}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="21"/>
@@ -619,7 +628,68 @@
           <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
             <RadioButton x:Name="SetGeneral" GroupName="set" Style="{StaticResource Segment}" Content="{l:Tr 'General'}" IsChecked="True"/>
             <RadioButton x:Name="SetControls" GroupName="set" Style="{StaticResource Segment}" Content="{l:Tr 'Controls'}"/>
+            <RadioButton x:Name="SetSystems" GroupName="set" Style="{StaticResource Segment}" Content="{l:Tr 'Systems'}"/>
             <RadioButton x:Name="SetEmulators" GroupName="set" Style="{StaticResource Segment}" Content="{l:Tr 'Games and emulators'}"/>
+          </StackPanel>
+          <StackPanel x:Name="PaneSystems" Visibility="Collapsed">
+          <l:Glass Padding="22,18">
+            <StackPanel>
+              <DockPanel LastChildFill="False">
+                <TextBlock Text="{l:Tr 'Systems', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+                <Button x:Name="AddSystem" DockPanel.Dock="Right" Content="{l:Tr 'Add system'}"/>
+                <Button x:Name="DefaultOrder" DockPanel.Dock="Right" Content="{l:Tr 'Default order'}" Margin="0,0,8,0"/>
+              </DockPanel>
+              <TextBlock Text="{l:Tr 'Hold a system and drag it to change the order of the list on the left and the Collection. Removing a system hides its games; nothing is deleted from your PC.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,12,0,14"/>
+              <TextBlock x:Name="NoSystems" Text="{l:Tr 'Every system is removed. Add one back below, or add your own.'}" TextWrapping="Wrap"/>
+              <ItemsControl x:Name="SystemList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border x:Name="line" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10" Background="Transparent" Cursor="SizeNS">
+                      <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                          <Button Tag="edit" Style="{StaticResource IconButton}" Width="36" Height="36" Margin="0,0,6,0" Visibility="{Binding Own, Converter={StaticResource Vis}}" ToolTip="{l:Tr 'Edit'}" AutomationProperties.Name="{Binding EditName}"><l:LineIcon Kind="edit" Width="17" Height="17"/></Button>
+                          <Button Tag="remove" Content="{l:Tr 'Remove'}" Padding="12,6" VerticalAlignment="Center" AutomationProperties.Name="{Binding RemoveName}"/>
+                        </StackPanel>
+                        <Button Tag="grip" Style="{StaticResource Plain}" Padding="4,7" Margin="0,0,10,0" Cursor="SizeNS" VerticalAlignment="Center" ToolTip="{l:Tr 'Hold and drag to change the order'}" AutomationProperties.Name="{Binding GripName}"><l:LineIcon Kind="grip" Width="18" Height="18"/></Button>
+                        <l:LineIcon Icon="{Binding Icon}" Width="24" Height="24" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Info}" Foreground="{DynamicResource Soft}" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Info}"/>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding Lifted}" Value="True"><Setter TargetName="line" Property="Background" Value="{DynamicResource Popup}"/></DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </l:Glass>
+          <l:Glass x:Name="RemovedCard" Padding="22,18" Margin="0,16,0,0">
+            <StackPanel>
+              <TextBlock Text="{l:Tr 'Removed systems', Upper=True}" FontSize="24" FontWeight="Black" Margin="0,0,0,14"/>
+              <ItemsControl x:Name="RemovedList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10">
+                      <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                          <Button Tag="delete" Content="{l:Tr 'Delete'}" Padding="12,6" Margin="0,0,8,0" Visibility="{Binding Own, Converter={StaticResource Vis}}" AutomationProperties.Name="{Binding DeleteName}"/>
+                          <Button Tag="restore" Content="{l:Tr 'Add back'}" Padding="12,6" AutomationProperties.Name="{Binding RestoreName}"/>
+                        </StackPanel>
+                        <l:LineIcon Icon="{Binding Icon}" Width="24" Height="24" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding Info}" Foreground="{DynamicResource Soft}" FontSize="12" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Info}"/>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </l:Glass>
           </StackPanel>
           <StackPanel x:Name="PaneEmulators" Visibility="Collapsed">
           <l:Glass Padding="22,18">

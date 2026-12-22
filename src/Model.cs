@@ -19,17 +19,54 @@ namespace EmuLauncher
         public string[] Extensions;   // extensions that identify the system on their own
         public string[] FolderHints;  // folder names used when the file itself is ambiguous
 
+        // the rest is the user's choice, see SystemEntry
+        public const string OwnPrefix = "my-";
+        public bool Own { get { return Id.StartsWith(OwnPrefix); } }
+        public bool Removed;
+        public string Folder;         // only for the user's own systems, like the emulator
+        public Emulator Emulator;
+
+        public bool InFolder(string file)
+        {
+            if (Folder != null && file.StartsWith(Folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return true;
+            return System.IO.Path.GetDirectoryName(file).ToLowerInvariant().Split('\\').Any(FolderHints.Contains);
+        }
+
         static GameSystem Make(string id, string name, string emu, string exts, string hints)
         {
             return new GameSystem
             {
-                Id = id, Name = name, EmulatorId = emu, Icon = Icon.Get(id),
+                Id = id, Name = name, EmulatorId = emu, Icon = Icon.Get(id.StartsWith(OwnPrefix) ? "own" : id),
                 Extensions = exts.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries),
                 FolderHints = hints.Split('|')
             };
         }
 
-        public static readonly GameSystem[] All =
+        // every system in the user's order, the removed ones included
+        public static GameSystem[] All { get; private set; }
+
+        static GameSystem() { All = BuiltIn; }
+
+        // Takes over the saved choice and completes it with the systems it does not mention yet.
+        public static void Use(List<SystemEntry> entries)
+        {
+            entries.RemoveAll(e => e == null || e.Id == null || (e.Id.StartsWith(OwnPrefix) ? string.IsNullOrWhiteSpace(e.Name) : !BuiltIn.Any(s => s.Id == e.Id)));
+            foreach (var s in BuiltIn.Where(s => !entries.Any(e => e.Id == s.Id)).ToList()) entries.Add(new SystemEntry { Id = s.Id });
+            All = entries.GroupBy(e => e.Id).Select(g => g.First()).Select(e =>
+            {
+                var s = BuiltIn.FirstOrDefault(b => b.Id == e.Id);
+                if (s == null)
+                {
+                    s = Make(e.Id, e.Name, null, e.Extensions ?? "", e.Name.ToLowerInvariant());
+                    s.Folder = e.Folder;
+                    s.Emulator = Emulator.ForOwn(e);
+                }
+                s.Removed = e.Removed;
+                return s;
+            }).ToArray();
+        }
+
+        public static readonly GameSystem[] BuiltIn =
         {
             Make("gb",  "Game Boy",         "mgba", ".gb .sgb",       "gb|game boy|gameboy"),
             Make("gbc", "Game Boy Color",   "mgba", ".gbc .cgb",      "gbc|game boy color|gameboy color"),
@@ -131,18 +168,31 @@ namespace EmuLauncher
         public string Args { get; set; }
     }
 
+    // The place of a system in the list, and everything about one that the user added.
+    public class SystemEntry
+    {
+        public string Id { get; set; }
+        public bool Removed { get; set; }
+        public string Name { get; set; }
+        public string Extensions { get; set; }
+        public string Folder { get; set; }
+        public EmulatorSetting Emulator { get; set; }
+    }
+
     public class LibraryData
     {
         public LibraryData()
         {
             Games = new List<Game>();
             Folders = new List<RomFolder>();
+            Systems = new List<SystemEntry>();
             SteamFolders = new List<string>();
             Emulators = new Dictionary<string, EmulatorSetting>();
             Fullscreen = true;
             AutoCovers = true;
             UpscaleCovers = true;
             Animations = true;
+            CoverFlow = true;
             SteamGames = true;
             Sounds = true;
             Volume = 35;
@@ -154,12 +204,14 @@ namespace EmuLauncher
         }
         public List<Game> Games { get; set; }
         public List<RomFolder> Folders { get; set; }
+        public List<SystemEntry> Systems { get; set; }
         public List<string> SteamFolders { get; set; } // Steam libraries added by hand
         public Dictionary<string, EmulatorSetting> Emulators { get; set; }
         public bool Fullscreen { get; set; }
         public bool AutoCovers { get; set; }
         public bool UpscaleCovers { get; set; }
         public bool Animations { get; set; }
+        public bool CoverFlow { get; set; } // game pages as a row of covers instead of a grid
         public bool SteamGames { get; set; }
         public bool Sounds { get; set; }
         public int Volume { get; set; } // 0 to 100
@@ -182,11 +234,13 @@ namespace EmuLauncher
         public static LibraryData Load(out string warning)
         {
             warning = null;
-            if (!File.Exists(FilePath)) return new LibraryData();
+            if (!File.Exists(FilePath)) return Fresh();
             try
             {
                 var data = Json().Deserialize<LibraryData>(File.ReadAllText(FilePath, Encoding.UTF8));
                 if (data == null) throw new InvalidDataException("empty file");
+                if (data.Systems == null) data.Systems = new List<SystemEntry>();
+                GameSystem.Use(data.Systems); // first, because games of the user's own systems need them
                 data.Games.RemoveAll(g => g.Path == null || g.System == null);
                 foreach (var g in data.Games)
                     if (g.LastPlayed != null) g.LastPlayed = g.LastPlayed.Value.ToLocalTime();
@@ -197,8 +251,15 @@ namespace EmuLauncher
                 var backup = FilePath + "." + DateTime.Now.ToString("yyyyMMddHHmmss") + ".bad";
                 File.Copy(FilePath, backup, true);
                 warning = L.F("The game library could not be read, so a new one was started. The old file is kept at:\n{0}\n\n{1}", backup, ex.Message);
-                return new LibraryData();
+                return Fresh();
             }
+        }
+
+        static LibraryData Fresh()
+        {
+            var data = new LibraryData();
+            GameSystem.Use(data.Systems);
+            return data;
         }
 
         public static void Save(LibraryData data)

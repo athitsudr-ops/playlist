@@ -9,6 +9,8 @@ A Windows launcher that puts your emulators and installed Steam games in one mon
 ไฟล์ยังไม่ได้ลงลายเซ็นดิจิทัล Windows SmartScreen จึงอาจเตือนก่อนเปิด
 
 - รองรับ Game Boy, GBC, GBA, DS, 3DS, NES, N64, PS1, PS2, PSP และเกม Steam
+- เลือกเกมจากปกเรียงแบบ iPod หรือสลับเป็นตาราง
+- จัดเรียง นำออก หรือเพิ่มเครื่องเกมเองได้ในการตั้งค่า ใช้กับอีมูเลเตอร์ใดก็ได้
 - ค้นหาภาพปกให้อัตโนมัติ และอัพสเกลปกด้วย AI ในเครื่อง (ต้องมีการ์ดจอที่รองรับ Vulkan)
 - ใช้เมาส์ คีย์บอร์ด หรือจอย (DualSense, DualShock 4, XInput และอื่นๆ) และตั้งปุ่มเองได้
 - ภาษาไทยและอังกฤษ ธีมมืดและสว่าง เพลงประกอบและเสียงเอฟเฟกต์
@@ -24,6 +26,8 @@ A Windows launcher that puts your emulators and installed Steam games in one mon
 The file is not signed, so Windows SmartScreen may warn before opening it.
 
 - Game Boy, GBC, GBA, DS, 3DS, NES, N64, PS1, PS2, PSP and Steam
+- Flip through your games as a row of covers, like the album covers on an iPod, or switch to a grid
+- Reorder or remove systems in the settings, and add your own with any emulator
 - Finds covers automatically and enlarges them with AI on your PC (needs a Vulkan graphics card)
 - Mouse, keyboard or controller (DualSense, DualShock 4, XInput and others) with your own key bindings
 - Thai and English, dark and light, ambient music and interface sounds

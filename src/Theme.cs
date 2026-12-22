@@ -22,6 +22,7 @@ namespace EmuLauncher
             { "FillHover", new[] { "#33FFFFFF", "#FFEDEDED" } },
             { "Popup",     new[] { "#FF171717", "#FFE2E2E2" } }, // menus and dialogs
             { "Card",      new[] { "#FF121212", "#FFDDDDDD" } },
+            { "Veil",      new[] { "#99000000", "#A6E8E8E8" } }, // see-through caption on a cover
             { "ArtFill",   new[] { "#FF2B2B2B", "#FFB4B4B4" } }, // artwork without a cover
             { "ArtShape",  new[] { "#FF505050", "#FF8E8E8E" } },
             { "Scroll",    new[] { "#80FFFFFF", "#80000000" } },

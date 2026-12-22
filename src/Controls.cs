@@ -49,13 +49,13 @@ namespace EmuLauncher
             Click("Full", ToggleFull);
             win.StateChanged += (s, e) => { if (full && win.WindowState == WindowState.Maximized) LeaveFull(false); };
 
-            foreach (var tab in new[] { "General", "Controls", "Emulators" })
+            foreach (var tab in new[] { "General", "Controls", "Systems", "Emulators" })
             {
                 var name = tab;
                 Get<RadioButton>("Set" + name).Checked += (s, e) =>
                 {
                     EndCapture();
-                    foreach (var t in new[] { "General", "Controls", "Emulators" }) Show("Pane" + t, t == name);
+                    foreach (var t in new[] { "General", "Controls", "Systems", "Emulators" }) Show("Pane" + t, t == name);
                     Get<ScrollViewer>("SettingsView").ScrollToTop();
                 };
             }
@@ -229,12 +229,14 @@ namespace EmuLauncher
             {
                 e.Handled = true;
                 if (e.IsRepeat) return;
+                if (dragging) { EndDrag(false); return; }
+                if (PutDown()) return;
                 if (search.IsKeyboardFocused && search.Text.Length > 0) search.Clear();
                 else if (full) { Sounds.Play(Sfx.Back); LeaveFull(true); }
                 else GoBack();
                 return;
             }
-            if (key == Key.Down && search.IsKeyboardFocused && tiles.IsVisible && tiles.Items.Count > 0) { FocusView(); e.Handled = true; return; }
+            if (key == Key.Down && search.IsKeyboardFocused && Get<UIElement>("LibraryView").IsVisible && tiles.Items.Count > 0) { FocusView(); e.Handled = true; return; }
 
             var held = Keyboard.Modifiers;
             bool typing = Keyboard.FocusedElement is TextBoxBase;
@@ -309,19 +311,20 @@ namespace EmuLauncher
                 if (inMenu) SendKey(Key.Enter);
                 else if (button != null) { if (button.IsEnabled) press.Invoke(button, null); }
                 else if (inDialog) SendKey(Key.Enter);
-                else if (focus is ListBoxItem && tiles.IsKeyboardFocusWithin) Launch(Selected);
+                else if (InGames) Launch(Selected);
                 else FocusView();
                 return;
             }
             if (id == "back" && (inMenu || inDialog)) { Sounds.Play(Sfx.Back); SendKey(Key.Escape); return; }
             if (inMenu || inDialog) return;
+            if (id == "back" && PutDown()) { Sounds.Play(Sfx.Back); return; }
             if (id == "back" && from == Device.Pad && !InSections) { Sounds.Play(Sfx.Back); FocusSection(); return; }
 
             var game = view == "home" ? hero : view == "settings" ? null : Selected;
             switch (id)
             {
                 case "back": GoBack(); break;
-                case "favorite": if (game != null) { Sounds.Play(game.Favorite ? Sfx.Off : Sfx.On); bool inTiles = tiles.IsKeyboardFocusWithin; ToggleFavorite(game); if (inTiles) FocusSoon(); } break;
+                case "favorite": if (game != null) { Sounds.Play(game.Favorite ? Sfx.Off : Sfx.On); bool inTiles = InGames; ToggleFavorite(game); if (inTiles) FocusSoon(); } break;
                 case "more":
                     if (game == null) break;
                     Sounds.Play(Sfx.Click);
@@ -342,17 +345,25 @@ namespace EmuLauncher
 
         // ---------- the list of sections on the left ----------
 
+        bool InGames { get { return flow.IsKeyboardFocused || (Keyboard.FocusedElement is ListBoxItem && tiles.IsKeyboardFocusWithin); } }
         bool InSections { get { return nav.Values.Any(n => n.IsKeyboardFocused); } }
 
         // Up and down in the list open the section straight away, right goes into its page, left comes back.
         void Move(string id, Key arrow)
         {
+            if (MoveLifted(id)) return;
             if (InSections)
             {
                 if (id == "right") { Sounds.Play(Sfx.Hover); FocusView(); }
                 else if (id != "left" && StepSection(id == "down" ? 1 : -1, false)) FocusSection();
                 return;
             }
+            if (flow.IsKeyboardFocused && (id == "left" || id == "right"))
+            {
+                if (!flow.Step(id == "left" ? -1 : 1) && id == "left") FocusSection();
+                return;
+            }
+            if (flow.IsKeyboardFocused && id == "down" && Get<Button>("Play").Focus()) return;
             var was = Keyboard.FocusedElement;
             SendKey(arrow);
             // coming from the page, always land on the section that is open
@@ -373,11 +384,22 @@ namespace EmuLauncher
             if (view == "settings" && !overList) return; // a long page of its own
             e.Handled = true;
             int now = Environment.TickCount;
-            var page = view == "home" || view == "settings" ? null : FindPanel(tiles);
+            bool covers = flow.IsVisible;
+            var page = view == "home" || view == "settings" || covers ? null : FindPanel(tiles);
             bool fresh = now - lastWheel > 400;
             lastWheel = now;
             if (overList) wheelScrolls = false;
+            else if (fresh && covers) wheelScrolls = e.Delta < 0 ? tiles.SelectedIndex < tiles.Items.Count - 1 : tiles.SelectedIndex > 0;
             else if (fresh) wheelScrolls = page != null && (e.Delta < 0 ? page.VerticalOffset < page.ExtentHeight - page.ViewportHeight - 1 : page.VerticalOffset > 1);
+            if (wheelScrolls && covers)
+            {
+                if (fresh || Math.Sign(wheel) != Math.Sign(e.Delta)) wheel = 0;
+                wheel += e.Delta;
+                int by = wheel / 120;
+                wheel -= by * 120;
+                if (by != 0) flow.Step(-by);
+                return;
+            }
             if (wheelScrolls)
             {
                 wheel = 0;
@@ -394,7 +416,8 @@ namespace EmuLauncher
                 wheel += step * 120;
                 bool inList = InSections;
                 // stops at the last system: a quick spin should not end up in the settings
-                if (step > 0 && view == GameSystem.All.Last(s => nav[s.Id].Visibility == Visibility.Visible).Id) { wheel = 0; return; }
+                var end = GameSystem.All.LastOrDefault(Shown);
+                if (step > 0 && view == (end == null ? "all" : end.Id)) { wheel = 0; return; }
                 if (!StepSection(step, false)) { wheel = 0; return; }
                 if (inList) nav[view].Focus();
             }
@@ -440,8 +463,9 @@ namespace EmuLauncher
         {
             SendKey(Key.F24); // a key nobody uses: tells WPF that the focus frame should be visible
             if (view == "home") Get<Button>("HeroPlay").Focus();
-            else if (view == "settings") Get<RadioButton>(new[] { "SetGeneral", "SetControls", "SetEmulators" }.First(n => Get<RadioButton>(n).IsChecked == true)).Focus();
+            else if (view == "settings") Get<RadioButton>(new[] { "SetGeneral", "SetControls", "SetSystems", "SetEmulators" }.First(n => Get<RadioButton>(n).IsChecked == true)).Focus();
             else if (tiles.Items.Count == 0) nav[view].Focus();
+            else if (data.CoverFlow) flow.Focus();
             else
             {
                 if (tiles.SelectedIndex < 0) tiles.SelectedIndex = 0;

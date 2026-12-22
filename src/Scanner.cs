@@ -149,7 +149,7 @@ namespace EmuLauncher
             {
                 if (covered.Contains(f)) continue;
                 var ext = Path.GetExtension(f).ToLowerInvariant();
-                bool direct = GameSystem.All.Any(s => s.Extensions.Contains(ext));
+                bool direct = InOrder().Any(s => s.Extensions.Contains(ext));
                 if (!direct && ext != ".zip" && !DiscExts.Contains(ext)) continue;
                 string system = null;
                 try { system = Identify(f, ext); }
@@ -210,9 +210,25 @@ namespace EmuLauncher
             return found;
         }
 
+        // the user's own systems go first, then the ones that are shown, and removed ones last
+        static IEnumerable<GameSystem> InOrder()
+        {
+            return GameSystem.All.Where(s => !(s.Own && s.Removed)).OrderBy(s => s.Own ? 0 : s.Removed ? 2 : 1);
+        }
+
         static string Identify(string f, string ext)
         {
-            foreach (var s in GameSystem.All)
+            var own = InOrder().Where(s => s.Own && s.Extensions.Contains(ext)).ToList();
+            // the folder settles it; without one, a type that several systems share is looked into first
+            var mine = own.FirstOrDefault(s => s.InFolder(f)) ?? (ext == ".zip" || DiscExts.Contains(ext) ? null : own.FirstOrDefault());
+            if (mine != null) return mine.Id;
+            var known = IdentifyKnown(f, ext);
+            return known ?? own.Where(s => s.Folder == null).Select(s => s.Id).FirstOrDefault(); // one with a folder of its own keeps to it
+        }
+
+        static string IdentifyKnown(string f, string ext)
+        {
+            foreach (var s in InOrder().Where(s => !s.Own))
                 if (s.Extensions.Contains(ext)) return s.Id;
 
             switch (ext)
@@ -222,7 +238,7 @@ namespace EmuLauncher
                         foreach (var e in zip.Entries)
                         {
                             var inner = Path.GetExtension(e.FullName).ToLowerInvariant();
-                            foreach (var s in GameSystem.All)
+                            foreach (var s in InOrder())
                                 if (s.Extensions.Contains(inner))
                                 {
                                     if (s.Id == "3ds") throw new InvalidDataException(L.T("unzip this 3DS game first"));

@@ -41,12 +41,22 @@ namespace EmuLauncher
             set { Setting.Args = string.IsNullOrWhiteSpace(value) || value == DefaultArgs ? null : value; }
         }
 
+        // the program of a system the user added; its options are unknown, so the command is entirely the user's
+        bool Own;
+
+        public static Emulator ForOwn(SystemEntry e)
+        {
+            if (e.Emulator == null) e.Emulator = new EmulatorSetting();
+            return new Emulator { Id = e.Id, Own = true, Setting = e.Emulator, Name = string.IsNullOrEmpty(e.Emulator.Path) ? e.Name : Path.GetFileNameWithoutExtension(e.Emulator.Path) };
+        }
+
         bool IsRmg { get { return Found && Path.GetFileName(Setting.Path).StartsWith("RMG", StringComparison.OrdinalIgnoreCase); } }
 
         string DefaultArgs
         {
             get
             {
+                if (Own) return "{rom}";
                 switch (Id)
                 {
                     case "duckstation":
@@ -74,7 +84,8 @@ namespace EmuLauncher
 
         public string BuildArgs(string rom, bool fullscreen)
         {
-            return Args.Replace("{fs}", fullscreen ? FullscreenFlag : "").Replace("{rom}", Inner(rom) + "\"" + rom + "\"").Trim();
+            var args = Own && !Args.Contains("{rom}") ? Args + " {rom}" : Args;
+            return args.Replace("{fs}", fullscreen && !Own ? FullscreenFlag : "").Replace("{rom}", Inner(rom) + "\"" + rom + "\"").Trim();
         }
 
         // melonDS has to be told which file inside an archive is the game
