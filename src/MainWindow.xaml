@@ -421,6 +421,7 @@
       <l:Glass Grid.ColumnSpan="2" Padding="22,0,10,0">
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="NewFolder" Content="{l:Tr 'Create game folder'}" Margin="0,0,8,0" Padding="14,8"/>
             <Button x:Name="AddFiles" Content="{l:Tr 'Add files'}" Margin="0,0,8,0" Padding="14,8"/>
             <Button x:Name="AddFolder" Content="{l:Tr 'Add game folder'}" Style="{StaticResource Primary}" Margin="0,0,14,0" Padding="14,8"/>
             <Button x:Name="Min" Style="{StaticResource Caption}" AutomationProperties.Name="{l:Tr 'Minimize'}"><l:LineIcon Kind="min" Width="13" Height="13"/></Button>
@@ -450,6 +451,7 @@
         <DockPanel>
           <StackPanel x:Name="NavBottom" DockPanel.Dock="Bottom"/>
           <Rectangle DockPanel.Dock="Bottom" Height="1" Fill="{DynamicResource Line}" Margin="0,10"/>
+          <Button x:Name="UpdateNav" DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="10,9" HorizontalAlignment="Stretch" Visibility="Collapsed"/>
           <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel>
               <TextBlock Text="{l:Tr 'Your space'}" Foreground="{DynamicResource Soft}" FontSize="12" Margin="14,0,0,10"/>
@@ -747,6 +749,7 @@
               <DockPanel LastChildFill="False" Margin="0,0,0,12">
                 <TextBlock Text="{l:Tr 'Game folders', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
                 <Button x:Name="AddFolder2" DockPanel.Dock="Right" Content="{l:Tr 'Add folder'}"/>
+                <Button x:Name="NewFolder2" DockPanel.Dock="Right" Content="{l:Tr 'Create folder'}" Margin="0,0,8,0"/>
                 <Button x:Name="Rescan" DockPanel.Dock="Right" Content="{l:Tr 'Scan again'}" Margin="0,0,8,0"/>
               </DockPanel>
               <TextBlock x:Name="NoFolders" Text="{l:Tr 'No folders yet. Folders you add are scanned for new games every time the app starts.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
@@ -847,6 +850,7 @@
                 <TextBlock Text="{l:Tr 'This version'}" Width="140"/>
                 <TextBlock x:Name="VersionText"/>
               </DockPanel>
+              <CheckBox x:Name="AutoUpdate" Content="{l:Tr 'Look for a new version when the app opens'}" Margin="0,14,0,0" HorizontalAlignment="Left"/>
               <TextBlock x:Name="UpdateText" Margin="0,12,0,0" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Visibility="Collapsed"/>
             </StackPanel>
           </l:Glass>

@@ -21,7 +21,7 @@ using System.Windows.Threading;
 using Path = System.IO.Path;
 
 [assembly: AssemblyTitle("Playlist")]
-[assembly: AssemblyVersion("2.4.2.0")]
+[assembly: AssemblyVersion("2.4.3.0")]
 
 namespace EmuLauncher
 {
@@ -164,6 +164,9 @@ namespace EmuLauncher
             Click("Manage", () => { Get<RadioButton>("SetEmulators").IsChecked = true; Go("settings"); });
             Click("AddFolder", AddFolder);
             Click("AddFolder2", AddFolder);
+            Click("NewFolder", CreateGameFolder);
+            Click("NewFolder2", CreateGameFolder);
+            win.SizeChanged += (s, e) => Show("NewFolder", win.ActualWidth >= 1200); // a small window has it in the settings only
             Click("AddFiles", AddFiles);
             Click("Rescan", () => { RunScan(data.Folders.Select(f => f.Path).ToArray(), true); SyncSteam(); });
             Click("Detect", Detect);
@@ -281,6 +284,7 @@ namespace EmuLauncher
                     if (data.AutoCovers) FetchCovers(null, false);
                 }
                 UpscaleCovers();
+                if (data.AutoUpdate) LookForUpdate(true);
             };
             win.Closing += (s, e) =>
             {
@@ -1189,7 +1193,7 @@ namespace EmuLauncher
 
         void AddFolder()
         {
-            using (var d = new System.Windows.Forms.FolderBrowserDialog { Description = L.T("Choose the folder that holds your games"), ShowNewFolderButton = false })
+            using (var d = new System.Windows.Forms.FolderBrowserDialog { Description = L.T("Choose the folder that holds your games") })
                 if (d.ShowDialog() == System.Windows.Forms.DialogResult.OK) Import(new[] { d.SelectedPath });
         }
 
@@ -1400,7 +1404,11 @@ namespace EmuLauncher
         {
             Text("VersionText", Update.Current.ToString());
             Click("UpdatePage", () => OpenPage(Update.Page));
-            Click("Update", () => { if (newer == null) LookForUpdate(); else InstallUpdate(); });
+            Click("Update", () => { if (newer == null) LookForUpdate(false); else InstallUpdate(); });
+            Click("UpdateNav", InstallUpdate);
+            var look = Get<CheckBox>("AutoUpdate");
+            look.IsChecked = data.AutoUpdate;
+            OnToggle(look, () => { data.AutoUpdate = look.IsChecked == true; Save(); });
             Task.Run(() => Update.Clean());
         }
 
@@ -1411,34 +1419,60 @@ namespace EmuLauncher
             var b = Get<Button>("Update");
             b.Content = L.T(button);
             b.IsEnabled = !updating;
+            var nav = Get<Button>("UpdateNav");
+            if (newer != null) nav.Content = L.F("Update to {0}", newer.Version);
+            nav.IsEnabled = !updating;
+            Show("UpdateNav", newer != null);
         }
 
-        async void LookForUpdate()
+        // quiet is the check when the app opens: it only speaks up when there is something new
+        async void LookForUpdate(bool quiet)
         {
             if (updating) return;
+            if (quiet)
+            {
+                try
+                {
+                    var found = await Task.Run(() => Update.Newer());
+                    if (found == null || updating || newer != null) return;
+                    newer = found;
+                    ShowUpdate(NewText(), "Update now");
+                }
+                catch (Exception) { } // offline, or GitHub is busy: the button in the settings says why
+                return;
+            }
             updating = true;
             ShowUpdate(L.T("Looking for a new version..."), "Check for updates");
             string text;
             try
             {
                 newer = await Task.Run(() => Update.Newer());
-                text = newer == null ? L.T("You have the latest version.")
-                    : L.F("Version {0} is available ({1} MB). Updating closes the app and opens it again. Your library, games and emulators stay as they are.", newer.Version, Math.Max(1, newer.Size >> 20));
+                text = newer == null ? L.T("You have the latest version.") : NewText();
             }
             catch (Exception ex) { text = L.F("The update could not be checked: {0}", ex.Message); }
             updating = false;
             ShowUpdate(text, newer == null ? "Check for updates" : "Update now");
         }
 
+        string NewText()
+        {
+            return L.F("Version {0} is available ({1} MB). Updating closes the app and opens it again. Your library, games and emulators stay as they are.", newer.Version, Math.Max(1, newer.Size >> 20));
+        }
+
         async void InstallUpdate()
         {
-            if (updating) return;
+            if (updating || newer == null) return;
             if (running != null) { SetStatus(L.T("Close the game first, then update.")); return; }
             updating = true;
             ShowUpdate(L.F("Downloading... {0}%", 0), "Update now");
             try
             {
-                var show = new Progress<int>(p => { if (updating) Text("UpdateText", L.F("Downloading... {0}%", p)); });
+                var show = new Progress<int>(p =>
+                {
+                    if (!updating) return;
+                    Text("UpdateText", L.F("Downloading... {0}%", p));
+                    Get<Button>("UpdateNav").Content = L.F("Downloading... {0}%", p);
+                });
                 var file = await Task.Run(() => Update.Download(newer, p => ((IProgress<int>)show).Report(p)));
                 if (running != null) throw new InvalidOperationException(L.T("Close the game first, then update."));
                 Update.Start(file);
@@ -1448,6 +1482,7 @@ namespace EmuLauncher
             {
                 updating = false;
                 ShowUpdate(L.F("The update did not work: {0}", ex.Message), "Update now");
+                SetStatus(L.F("The update did not work: {0}", ex.Message));
             }
         }
 

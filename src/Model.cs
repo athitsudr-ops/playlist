@@ -190,6 +190,7 @@ namespace EmuLauncher
             Emulators = new Dictionary<string, EmulatorSetting>();
             Fullscreen = true;
             AutoCovers = true;
+            AutoUpdate = true;
             UpscaleCovers = true;
             Animations = true;
             CoverFlow = true;
@@ -209,6 +210,7 @@ namespace EmuLauncher
         public Dictionary<string, EmulatorSetting> Emulators { get; set; }
         public bool Fullscreen { get; set; }
         public bool AutoCovers { get; set; }
+        public bool AutoUpdate { get; set; } // only looks for a new version; installing is always up to the user
         public bool UpscaleCovers { get; set; }
         public bool Animations { get; set; }
         public bool CoverFlow { get; set; } // game pages as a row of covers instead of a grid
