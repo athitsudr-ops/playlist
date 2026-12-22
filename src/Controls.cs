@@ -239,7 +239,7 @@ namespace EmuLauncher
             if (key == Key.Down && search.IsKeyboardFocused && Get<UIElement>("LibraryView").IsVisible && tiles.Items.Count > 0) { FocusView(); e.Handled = true; return; }
 
             var held = Keyboard.Modifiers;
-            bool typing = Keyboard.FocusedElement is TextBoxBase;
+            bool typing = Keyboard.FocusedElement is TextBoxBase || Keyboard.FocusedElement is PasswordBox;
             if (typing && (held & (ModifierKeys.Control | ModifierKeys.Alt)) == 0 && !(key >= Key.F1 && key <= Key.F24)) return;
             var slot = binds.Find(Device.Key, Binds.Gesture(key, held));
             if (slot == null) return;
@@ -367,7 +367,7 @@ namespace EmuLauncher
             var was = Keyboard.FocusedElement;
             SendKey(arrow);
             // coming from the page, always land on the section that is open
-            if (InSections || (id == "left" && Keyboard.FocusedElement == was && !(was is Slider) && !(was is TextBoxBase))) FocusSection();
+            if (InSections || (id == "left" && Keyboard.FocusedElement == was && !(was is Slider) && !(was is TextBoxBase) && !(was is PasswordBox))) FocusSection();
         }
 
         int wheel, lastWheel;

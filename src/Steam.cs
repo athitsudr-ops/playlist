@@ -140,7 +140,34 @@ namespace EmuLauncher
             return e.Id == "228980" || Regex.IsMatch(e.Name, @"^(Proton( |$)|Steam Linux Runtime|Steamworks )");
         }
 
-        static string FindCover(string id)
+        public static bool IsInstalled(string id)
+        {
+            foreach (var folder in Libraries().Select(l => l.Path))
+            {
+                var file = Path.Combine(folder, "steamapps", "appmanifest_" + id + ".acf");
+                int state;
+                if (File.Exists(file) && int.TryParse(Value(ReadText(file), "StateFlags"), out state) && (state & 4) != 0) return true;
+            }
+            return false;
+        }
+
+        // The folder of the account used most recently on this PC, named after its number. Null if nobody has signed in.
+        static string AccountDir()
+        {
+            var users = Root == "" ? null : Path.Combine(Root, "userdata");
+            if (users == null || !Directory.Exists(users)) return null;
+            return Directory.GetDirectories(users).Where(d => Regex.IsMatch(Path.GetFileName(d), "^[1-9][0-9]{0,9}$") && File.Exists(Path.Combine(d, @"config\localconfig.vdf")))
+                .OrderByDescending(d => File.GetLastWriteTimeUtc(Path.Combine(d, @"config\localconfig.vdf"))).FirstOrDefault();
+        }
+
+        // the long form that the Web API uses
+        public static string AccountId()
+        {
+            var dir = AccountDir();
+            return dir == null ? null : (76561197960265728UL + ulong.Parse(Path.GetFileName(dir))).ToString();
+        }
+
+        public static string FindCover(string id)
         {
             if (File.Exists(SteamArt.CoverPath(id))) return SteamArt.CoverPath(id);
             var dir = Path.Combine(Root, @"appcache\librarycache", id);
@@ -154,11 +181,9 @@ namespace EmuLauncher
         static Dictionary<string, long[]> PlayTimes()
         {
             var result = new Dictionary<string, long[]>();
-            var users = Path.Combine(Root, "userdata");
-            if (!Directory.Exists(users)) return result;
-            var file = Directory.GetDirectories(users).Select(d => Path.Combine(d, @"config\localconfig.vdf")).Where(File.Exists)
-                .OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
-            if (file == null) return result;
+            var dir = AccountDir();
+            if (dir == null) return result;
+            var file = Path.Combine(dir, @"config\localconfig.vdf");
             var path = new List<string>();
             string key = null;
             foreach (Match m in Regex.Matches(ReadText(file), "\"((?:[^\"\\\\]|\\\\.)*)\"|[{}]"))

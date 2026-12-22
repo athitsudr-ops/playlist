@@ -96,6 +96,9 @@ namespace EmuLauncher
         public DateTime? LastPlayed { get; set; }
         public double PlaySeconds { get; set; }
 
+        public bool Owned { get; set; } // in the connected Steam account
+        public bool NotInstalled { get; set; } // a Steam game that is not on this PC
+
         [ScriptIgnore] public bool Missing { get; set; }
         [ScriptIgnore] public bool Busy { get; set; } // the cover is being enlarged right now
         [ScriptIgnore] public string Folder { get; set; } // where Steam installed the game
@@ -116,8 +119,8 @@ namespace EmuLauncher
         // extra-wide artwork that goes with the automatic cover
         [ScriptIgnore] public string WidePath { get { return IsSteam && Steam.OwnsCover(CoverPath) ? SteamArt.WidePath(Path.Substring(Steam.Scheme.Length)) : null; } }
         [ScriptIgnore] public bool HasCover { get { return CoverPath != null; } }
-        [ScriptIgnore] public string Subtitle { get { return Missing ? L.T("File not found") : System.Name + (LastPlayed == null ? "" : " · " + Format.Duration(PlaySeconds)); } }
-        [ScriptIgnore] public string PlayedText { get { return LastPlayed == null ? L.T("Not played yet") : L.F("Played {0}", Format.Ago(LastPlayed.Value)); } }
+        [ScriptIgnore] public string Subtitle { get { return Missing ? L.T("File not found") : (NotInstalled ? L.T("Not installed") : System.Name) + (LastPlayed == null ? "" : " · " + Format.Duration(PlaySeconds)); } }
+        [ScriptIgnore] public string PlayedText { get { return (NotInstalled ? L.T("Not installed") + " · " : "") + (LastPlayed == null ? L.T("Not played yet") : L.F("Played {0}", Format.Ago(LastPlayed.Value))); } }
         [ScriptIgnore] public string AccessibleName { get { return Title + ", " + System.Name; } }
 
         BitmapImage image;
@@ -195,6 +198,7 @@ namespace EmuLauncher
             Animations = true;
             CoverFlow = true;
             SteamGames = true;
+            SteamOwned = true;
             Sounds = true;
             Volume = 35;
             Music = true;
@@ -215,6 +219,7 @@ namespace EmuLauncher
         public bool Animations { get; set; }
         public bool CoverFlow { get; set; } // game pages as a row of covers instead of a grid
         public bool SteamGames { get; set; }
+        public bool SteamOwned { get; set; } // with an account: also the games that are not installed
         public bool Sounds { get; set; }
         public int Volume { get; set; } // 0 to 100
         public bool Music { get; set; }

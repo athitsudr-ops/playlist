@@ -37,7 +37,7 @@ Get-ChildItem "$root\src\fonts\*.ttf" | ForEach-Object {
 }
 $rw.Close()
 
-$refs = 'System.dll', 'System.Core.dll', 'System.Xaml.dll', 'System.Windows.Forms.dll', 'System.Web.Extensions.dll',
+$refs = 'System.dll', 'System.Core.dll', 'System.Xaml.dll', 'System.Windows.Forms.dll', 'System.Web.Extensions.dll', 'System.Security.dll',
         'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll',
         'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll', 'WPF\PresentationFramework.dll' | ForEach-Object { "/r:$fw\$_" }
 # compiled under its internal name, which the built-in fonts are looked up by

@@ -178,7 +178,7 @@ namespace EmuLauncher
         public static string WidePath(string id) { return Path.Combine(Dir, id + "-wide.jpg"); }
         public static bool Owns(string path) { return path != null && path.StartsWith(Dir + "\\", StringComparison.OrdinalIgnoreCase); }
 
-        public static bool Wanted(string id) { return Lacks(CoverPath(id)) || Lacks(WidePath(id)); }
+        public static bool Wanted(string id, bool withWide) { return Lacks(CoverPath(id)) || withWide && Lacks(WidePath(id)); }
 
         static bool Lacks(string file)
         {
@@ -188,7 +188,7 @@ namespace EmuLauncher
         }
 
         // Blocking; run it in the background. True when something new arrived.
-        public static bool Fetch(string id)
+        public static bool Fetch(string id, bool withWide)
         {
             // newer games keep each picture in a folder with a random name; Steam's local copy tells which
             string cover = null, wide = null;
@@ -203,12 +203,20 @@ namespace EmuLauncher
                     if (name == "library_hero") wide = url;
                     else if (name == "library_600x900" || (name == "library_capsule" && cover == null)) cover = url;
                 }
-            bool a = Get(CoverPath(id), 500, cover, id + "/library_600x900_2x.jpg");
-            bool b = Get(WidePath(id), 1900, wide, id + "/library_hero_2x.jpg", id + "/library_hero.jpg");
+            bool a = Get(CoverPath(id), 500, CoverUrls(id, cover));
+            bool b = withWide && Get(WidePath(id), 1900, new[] { wide, id + "/library_hero_2x.jpg", id + "/library_hero.jpg" });
             return a || b;
         }
 
-        static bool Get(string dest, int least, params string[] urls)
+        // one after another, so the store is only asked when the usual places have nothing
+        static System.Collections.Generic.IEnumerable<string> CoverUrls(string id, string known)
+        {
+            yield return known;
+            yield return id + "/library_600x900_2x.jpg";
+            yield return SteamWeb.StoreCover(id);
+        }
+
+        static bool Get(string dest, int least, System.Collections.Generic.IEnumerable<string> urls)
         {
             if (!Lacks(dest)) return false;
             foreach (var url in urls)

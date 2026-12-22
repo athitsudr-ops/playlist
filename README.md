@@ -11,6 +11,7 @@ A Windows launcher that puts your emulators and installed Steam games in one mon
 - รองรับ Game Boy, GBC, GBA, DS, 3DS, NES, N64, PS1, PS2, PSP และเกม Steam
 - เลือกเกมจากปกเรียงแบบ iPod หรือสลับเป็นตาราง
 - จัดเรียง นำออก หรือเพิ่มเครื่องเกมเองได้ในการตั้งค่า ใช้กับอีมูเลเตอร์ใดก็ได้
+- เชื่อมบัญชี Steam ด้วย Web API key ของคุณเอง เพื่อดูเกมทั้งหมดในบัญชี ติดตั้งเกม และดู achievement (ไม่บังคับ)
 - ค้นหาภาพปกให้อัตโนมัติ และอัพสเกลปกด้วย AI ในเครื่อง (ต้องมีการ์ดจอที่รองรับ Vulkan)
 - ใช้เมาส์ คีย์บอร์ด หรือจอย (DualSense, DualShock 4, XInput และอื่นๆ) และตั้งปุ่มเองได้
 - ภาษาไทยและอังกฤษ ธีมมืดและสว่าง เพลงประกอบและเสียงเอฟเฟกต์
@@ -28,6 +29,7 @@ The file is not signed, so Windows SmartScreen may warn before opening it.
 - Game Boy, GBC, GBA, DS, 3DS, NES, N64, PS1, PS2, PSP and Steam
 - Flip through your games as a row of covers, like the album covers on an iPod, or switch to a grid
 - Reorder or remove systems in the settings, and add your own with any emulator
+- Connect your Steam account with your own Web API key to see every game you own, install them and see achievements (optional)
 - Finds covers automatically and enlarges them with AI on your PC (needs a Vulkan graphics card)
 - Mouse, keyboard or controller (DualSense, DualShock 4, XInput and others) with your own key bindings
 - Thai and English, dark and light, ambient music and interface sounds
@@ -38,7 +40,8 @@ The app can install the emulators from its settings (through winget).
 **Updating:** when there is a new version, an update button appears at the bottom of the list on the left. Press it once: the app downloads it, installs it and opens again. You can also check in Settings > General > Updates.
 
 **What goes online:** cover lookups go to the libretro thumbnail collection on GitHub and, for Steam games, to Steam's
-image server. The app asks GitHub for the newest release when it opens and when you press the update button; it installs nothing by itself. Nothing else is sent. The check when opening and automatic covers can be switched off in the settings.
+image server. The app asks GitHub for the newest release when it opens and when you press the update button; it installs nothing by itself. If you connect a Steam account, your key and account number go to
+Steam's Web API, and to nobody else, to read your games and achievements; achievement pictures come from Steam's image server. The key is kept encrypted on your PC (`data\steam.key`). Nothing else is sent. The check when opening and automatic covers can be switched off in the settings.
 
 ## Emulators · อีมูเลเตอร์
 

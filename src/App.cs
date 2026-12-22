@@ -21,7 +21,7 @@ using System.Windows.Threading;
 using Path = System.IO.Path;
 
 [assembly: AssemblyTitle("Playlist")]
-[assembly: AssemblyVersion("2.4.3.0")]
+[assembly: AssemblyVersion("2.5.1.0")]
 
 namespace EmuLauncher
 {
@@ -124,7 +124,7 @@ namespace EmuLauncher
                 if (search.Text.Length > 0 && (view == "home" || view == "settings")) Go("all");
                 else ShowGames();
             };
-            foreach (var p in new[] { "PillAll", "PillFav", "PillPlayed" }) Get<RadioButton>(p).Checked += (s, e) => ShowGames();
+            foreach (var p in Pills) Get<RadioButton>(p).Checked += (s, e) => ShowGames();
             Click("Sort", () => { sortByRecent = !sortByRecent; ShowGames(); });
 
             flow = Get<CoverFlow>("Flow");
@@ -166,9 +166,14 @@ namespace EmuLauncher
             Click("AddFolder2", AddFolder);
             Click("NewFolder", CreateGameFolder);
             Click("NewFolder2", CreateGameFolder);
-            win.SizeChanged += (s, e) => Show("NewFolder", win.ActualWidth >= 1200); // a small window has it in the settings only
+            win.SizeChanged += (s, e) =>
+            {
+                bool tight = win.ActualWidth < 1200;
+                Show("NewFolder", !tight); // a small window has it in the settings only
+                if (tight != pillsTight) ShowGames();
+            };
             Click("AddFiles", AddFiles);
-            Click("Rescan", () => { RunScan(data.Folders.Select(f => f.Path).ToArray(), true); SyncSteam(); });
+            Click("Rescan", () => { RunScan(data.Folders.Select(f => f.Path).ToArray(), true); accountAsked = DateTime.MinValue; SyncSteam(); });
             Click("Detect", Detect);
             Click("InstallAll", () => Install(emulators.Where(x => x.NotFound && NeededEmulators().Contains(x)).ToList()));
             SetUpSystems();
@@ -238,6 +243,7 @@ namespace EmuLauncher
                 UpscaleCovers();
             });
             SetUpUpdate();
+            SetUpSteamAccount();
             Click("FindCovers", () => { FetchCovers(null, true); FetchSteamArt(); });
 
             var emus = Get<ItemsControl>("EmuList");
@@ -362,7 +368,7 @@ namespace EmuLauncher
             Get<Grid>("NavArea").LayoutUpdated += (s, e) => PlaceMarkers();
             // a smaller window must not push the current section out of sight
             Get<ScrollViewer>("NavScroll").SizeChanged += (s, e) => win.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => nav[view].BringIntoView()));
-            foreach (var p in new[] { "PillAll", "PillFav", "PillPlayed" }) Get<RadioButton>(p).Checked += (s, e) => PlaceMarkers();
+            foreach (var p in Pills) Get<RadioButton>(p).Checked += (s, e) => PlaceMarkers();
         }
 
         FrameworkElement navAt, pillAt;
@@ -379,7 +385,7 @@ namespace EmuLauncher
                 Get<LiquidMarker>("NavMarker").Limit = hidden ? seen : (Rect?)null;
             }
             Place(Get<LiquidMarker>("PillMarker"), Get<Grid>("PillArea"),
-                new[] { "PillAll", "PillFav", "PillPlayed" }.Select(p => Get<RadioButton>(p)).First(p => p.IsChecked == true), ref pillAt, ref pillRect);
+                Pills.Select(p => Get<RadioButton>(p)).First(p => p.IsChecked == true), ref pillAt, ref pillRect);
         }
 
         // slides to a new choice, but simply follows when the same choice moved because of layout or scrolling
@@ -454,6 +460,9 @@ namespace EmuLauncher
 
         // ---------- views ----------
 
+        static readonly string[] Pills = { "PillAll", "PillFav", "PillPlayed", "PillHere" };
+        // the home page is about playing now, so it leaves out what would have to be installed first
+        IEnumerable<Game> Playable { get { return Visible.Where(g => !g.NotInstalled); } }
         IEnumerable<Game> Visible { get { return data.Games.Where(g => !g.Hidden && !g.System.Removed && (!g.IsSteam || (data.SteamGames && !g.Missing))); } }
 
         void LanguageChanged()
@@ -469,6 +478,8 @@ namespace EmuLauncher
             ShowPadKind();
             RefreshAll();
             ShowEmulatorSummary();
+            accountError = null;
+            ShowAccount();
         }
 
         void RefreshAll()
@@ -549,8 +560,8 @@ namespace EmuLauncher
 
         void ShowHome()
         {
-            var recent = Visible.Where(g => g.LastPlayed != null).OrderByDescending(g => g.LastPlayed).ToList();
-            if (!Visible.Contains(hero)) hero = recent.FirstOrDefault() ?? Visible.OrderByDescending(g => g.Favorite).ThenBy(g => g.Title).FirstOrDefault();
+            var recent = Playable.Where(g => g.LastPlayed != null).OrderByDescending(g => g.LastPlayed).ToList();
+            if (!Playable.Contains(hero)) hero = recent.FirstOrDefault() ?? Playable.OrderByDescending(g => g.Favorite).ThenBy(g => g.Title).FirstOrDefault();
 
             if (hero != shownHero || view != shownView) Motion.Enter(Get<FrameworkElement>("HeroText"), 40, 28);
             if (hero != shownHero && view == shownView) Motion.Enter(Get<FrameworkElement>("HeroArt"), 0, 0);
@@ -585,6 +596,7 @@ namespace EmuLauncher
                 Text("StatGamesText", L.T("in your collection"));
                 Get<LineIcon>("HeroShape").Icon = Get<LineIcon>("HeroSystem").Icon = hero.System.Icon;
             }
+            ShowTrophies();
             ShowHeroArt();
 
             var others = recent.Where(g => g != hero).Take(3).ToList();
@@ -646,7 +658,7 @@ namespace EmuLauncher
             int fit = (int)(wide ? Math.Round(cards) : Math.Ceiling(cards - 0.1));
             fit = Math.Max(2, Math.Min(fit, (int)(row / 130)));
             var list = Get<ItemsControl>("ShelfList");
-            var games = Visible.Where(g => g != hero)
+            var games = Playable.Where(g => g != hero)
                 .OrderByDescending(g => g.Favorite).ThenByDescending(g => g.LastPlayed).ThenBy(g => g.Title).Take(fit).ToList();
             double each = Math.Floor(row / fit);
             list.Height = wide ? height : each - gap + caption;
@@ -683,19 +695,24 @@ namespace EmuLauncher
             if (view == "home" || view == "settings") return;
             var system = GameSystem.Get(view);
             var scope = Visible.Where(g => system == null || g.SystemId == view).ToList();
-            bool fav = Get<RadioButton>("PillFav").IsChecked == true, played = Get<RadioButton>("PillPlayed").IsChecked == true;
+            bool fav = Get<RadioButton>("PillFav").IsChecked == true, played = Get<RadioButton>("PillPlayed").IsChecked == true, here = Get<RadioButton>("PillHere").IsChecked == true, some = scope.Any(g => g.NotInstalled);
+            if (here && !some) { Get<RadioButton>("PillAll").IsChecked = true; return; } // comes back here with every game
+            Show("PillHere", some);
+            pillsTight = win.ActualWidth < 1200;
+            Func<string, Func<Game, bool>, string> pill = (name, which) => L.T(name) + (some && pillsTight ? "" : " · " + scope.Count(which)); // four of them fit a small window only without numbers
+            Get<RadioButton>("PillHere").Content = pill("Installed", g => !g.NotInstalled);
             Get<RadioButton>("PillAll").Content = L.T("All games");
-            Get<RadioButton>("PillFav").Content = L.T("Favorites") + " · " + scope.Count(g => g.Favorite);
-            Get<RadioButton>("PillPlayed").Content = L.T("Played") + " · " + scope.Count(g => g.LastPlayed != null);
+            Get<RadioButton>("PillFav").Content = pill("Favorites", g => g.Favorite);
+            Get<RadioButton>("PillPlayed").Content = pill("Played", g => g.LastPlayed != null);
             Get<Button>("Sort").Content = L.T(sortByRecent ? "Sort: last played" : "Sort: title");
-            Show("AddSteam", view == "steam");
+            Show("AddSteam", view == "steam" && !some); // it is in the settings too, and the row is full
             Text("Heading", (system == null ? L.T("Collection") : system.Name).ToUpperInvariant());
             Text("HeadingInfo", system == null
                 ? L.F("{0} across {1}", L.N(scope.Count, "game"), L.N(scope.Select(g => g.SystemId).Distinct().Count(), "system"))
                 : L.F("{0} · runs on {1}", L.N(scope.Count, "game"), system.Id == "steam" ? "Steam" : EmulatorOf(system).Name));
 
             var words = search.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            var q = scope.Where(g => (!fav || g.Favorite) && (!played || g.LastPlayed != null))
+            var q = scope.Where(g => (!fav || g.Favorite) && (!played || g.LastPlayed != null) && (!here || !g.NotInstalled))
                 .Where(g => words.All(w => g.Title.IndexOf(w, StringComparison.CurrentCultureIgnoreCase) >= 0));
             q = sortByRecent ? q.OrderByDescending(g => g.LastPlayed).ThenBy(g => g.Title, StringComparer.CurrentCultureIgnoreCase)
                              : q.OrderBy(g => g.Title, StringComparer.CurrentCultureIgnoreCase);
@@ -713,7 +730,7 @@ namespace EmuLauncher
             listing = true;
             tiles.SetValue(TilePanel.SectionsProperty, sections);
             tiles.ItemsSource = list;
-            var query = string.Join("|", view, search.Text, fav, played, sortByRecent);
+            var query = string.Join("|", view, search.Text, fav, played, here, sortByRecent);
             if (query != shownQuery)
             {
                 shownQuery = query;
@@ -736,6 +753,7 @@ namespace EmuLauncher
             {
                 if (words.Length > 0) { title = L.F("No games match \"{0}\"", search.Text.Trim()); text = L.T("Try fewer letters, or search the whole Collection."); }
                 else if (fav) { title = L.T("No favorites here yet"); text = L.T("Select a game and press the star to keep it close."); }
+                else if (here) { title = L.T("Nothing installed here yet"); text = L.T("Choose a game under All games and press Install."); }
                 else if (played) { title = L.T("Nothing played here yet"); text = L.T("Games you start will be listed here."); }
                 else
                 {
@@ -749,11 +767,12 @@ namespace EmuLauncher
             ShowDetail();
         }
 
-        bool listing;
+        bool listing, pillsTight;
 
         void ShowDetail()
         {
             var g = Selected;
+            ShowTrophies();
             if (data.CoverFlow) flow.Show(tiles.Items.Cast<Game>().ToList(), tiles.SelectedIndex);
             bool fresh = !Get<UIElement>("Detail").IsVisible;
             Show("Detail", g != null);
@@ -765,7 +784,7 @@ namespace EmuLauncher
             SetStar(Get<Button>("Fav"), g);
             var play = Get<Button>("Play");
             play.IsEnabled = running == null;
-            play.Content = L.T(running == g ? "Playing" : "Play");
+            play.Content = L.T(running == g ? "Playing" : g.NotInstalled ? "Install" : "Play");
         }
 
         static void SetStar(Button b, Game g)
@@ -852,7 +871,8 @@ namespace EmuLauncher
                 m.Click += (s, e) => act();
                 menu.Items.Add(m);
             };
-            add("Play", () => Launch(g));
+            add(g.NotInstalled ? "Install" : "Play", () => Launch(g));
+            if (g.IsSteam && SteamWeb.HasKey) add("Achievements", () => ShowAchievements(g));
             add(g.Favorite ? "Remove from favorites" : "Add to favorites", () => ToggleFavorite(g));
             menu.Items.Add(new Separator());
             add("Rename", () => Rename(g));
@@ -877,7 +897,7 @@ namespace EmuLauncher
                 sys.Items.Add(m);
             }
             if (!g.IsSteam) menu.Items.Add(sys);
-            add("Show file in folder", () =>
+            if (!g.NotInstalled) add("Show file in folder", () =>
             {
                 if (g.IsSteam && Directory.Exists(g.Folder)) Process.Start("explorer.exe", "\"" + g.Folder + "\"");
                 else if (File.Exists(g.Path)) Process.Start("explorer.exe", "/select,\"" + g.Path + "\"");
@@ -889,7 +909,7 @@ namespace EmuLauncher
                 g.Hidden = true;
                 Save();
                 RefreshAll();
-                SetStatus(L.F(g.IsSteam ? "{0} was removed from the collection. It is still installed in Steam." : "{0} was removed from the collection. The file is still on your PC.", g.Title));
+                SetStatus(L.F(g.NotInstalled ? "{0} was removed from the collection. It is still in your Steam account." : g.IsSteam ? "{0} was removed from the collection. It is still installed in Steam." : "{0} was removed from the collection. The file is still on your PC.", g.Title));
             });
             if (anchor != null)
             {
@@ -931,7 +951,7 @@ namespace EmuLauncher
         void Launch(Game g)
         {
             if (g == null || running != null) return;
-            if (g.IsSteam) { LaunchSteam(g); return; }
+            if (g.IsSteam) { if (g.NotInstalled) InstallSteam(g); else LaunchSteam(g); return; }
             if (!File.Exists(g.Path))
             {
                 Sounds.Play(Sfx.Warn);
@@ -1041,6 +1061,7 @@ namespace EmuLauncher
                 if (Steam.IsRunning(id)) { quiet = -1; ended = DateTime.Now; }
             }
             g.PlaySeconds += (ended - started).TotalSeconds;
+            trophies.Remove(TrophyKey(g)); // there may be new ones
             running = null;
             g.Refresh();
             Save();
@@ -1124,7 +1145,8 @@ namespace EmuLauncher
                 g.Refresh();
             }
             // an uninstalled game disappears from view but keeps its history for when it comes back
-            foreach (var g in data.Games.Where(g => g.IsSteam)) g.Missing = !here.Contains(g.Path);
+            foreach (var g in data.Games.Where(g => g.IsSteam)) g.NotInstalled = !here.Contains(g.Path);
+            MarkSteam();
             Save();
             RefreshAll();
             if (added != null)
@@ -1134,22 +1156,28 @@ namespace EmuLauncher
                 SetStatus(more > 0 ? L.F("{0} added.", L.N(more, "game")) : L.F(known ? "{0} is already in use. No new games found." : "{0} was added. No new games found.", added));
             }
             if (data.AutoCovers) FetchSteamArt();
+            if (DateTime.UtcNow - accountAsked > TimeSpan.FromMinutes(10)) SyncAccount(null);
         }
 
-        bool steamArt;
+        bool steamArt, steamArtAgain;
 
         // full-size covers for Steam games that still show the small one
         async void FetchSteamArt()
         {
-            if (steamArt || !data.SteamGames) return;
+            if (steamArt) { steamArtAgain = true; return; }
+            if (!data.SteamGames) return;
             steamArt = true;
             try
             {
-                var todo = Visible.Where(g => g.IsSteam && !g.NoAutoCover && (g.CoverPath == null || Steam.OwnsCover(g.CoverPath))).ToList();
+                var todo = Visible.Where(g => g.IsSteam && !g.NoAutoCover && (g.CoverPath == null || !g.NotInstalled && Steam.OwnsCover(g.CoverPath))).OrderBy(g => g.NotInstalled).ThenByDescending(g => g.LastPlayed).ToList();
                 foreach (var g in todo)
                 {
                     var id = g.Path.Substring(Steam.Scheme.Length);
-                    if (!await Task.Run(() => SteamArt.Wanted(id) && SteamArt.Fetch(id))) continue;
+                    bool wide = !g.NotInstalled; // only the home page needs it
+                    if (!data.AutoCovers && g.NotInstalled) break; // switched off meanwhile
+                    try { if (!await Task.Run(() => SteamArt.Wanted(id, wide) && SteamArt.Fetch(id, wide))) continue; }
+                    catch (System.Net.WebException) { throw; }
+                    catch (Exception) { continue; } // one odd picture does not stop the others
                     if (g.NoAutoCover || (g.CoverPath != null && !Steam.OwnsCover(g.CoverPath))) continue; // changed by the user meanwhile
                     if (File.Exists(SteamArt.CoverPath(id))) g.CoverPath = SteamArt.CoverPath(id);
                     g.Refresh();
@@ -1159,6 +1187,7 @@ namespace EmuLauncher
             }
             catch (Exception) { } // offline: the small covers stay, and the next start tries again
             finally { steamArt = false; }
+            if (steamArtAgain) { steamArtAgain = false; FetchSteamArt(); }
         }
 
         bool upscaling;

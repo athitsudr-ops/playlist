@@ -484,7 +484,9 @@
             <StackPanel Orientation="Horizontal" Margin="0,4,0,0"><TextBlock x:Name="StatTime" FontSize="22" FontWeight="Black"/>
             <TextBlock Text="{l:Tr 'on this game'}" Foreground="{DynamicResource Soft}" Margin="10,0,24,3" VerticalAlignment="Bottom"/></StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,4,0,0"><TextBlock x:Name="StatGames" FontSize="22" FontWeight="Black"/>
-            <TextBlock x:Name="StatGamesText" Foreground="{DynamicResource Soft}" Margin="10,0,0,3" VerticalAlignment="Bottom"/></StackPanel>
+            <TextBlock x:Name="StatGamesText" Foreground="{DynamicResource Soft}" Margin="10,0,24,3" VerticalAlignment="Bottom"/></StackPanel>
+            <StackPanel x:Name="StatTrophyRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed"><TextBlock x:Name="StatTrophies" FontSize="22" FontWeight="Black"/>
+            <TextBlock Text="{l:Tr 'achievements'}" Foreground="{DynamicResource Soft}" Margin="10,0,0,3" VerticalAlignment="Bottom"/></StackPanel>
           </WrapPanel>
         </StackPanel>
 
@@ -592,6 +594,7 @@
             <RadioButton x:Name="PillAll" Style="{StaticResource Pill}" IsChecked="True"/>
             <RadioButton x:Name="PillFav" Style="{StaticResource Pill}"/>
             <RadioButton x:Name="PillPlayed" Style="{StaticResource Pill}"/>
+            <RadioButton x:Name="PillHere" Style="{StaticResource Pill}" Visibility="Collapsed"/>
             <Button x:Name="Sort" DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="10,6" Margin="0,0,16,0"/>
             <Button x:Name="Layout" DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="10,6" Margin="0,0,4,0"/>
             <Button x:Name="AddSteam" DockPanel.Dock="Right" Content="{l:Tr 'Add Steam folder'}" Padding="14,6" Margin="0,0,8,0" Visibility="Collapsed"/>
@@ -603,6 +606,7 @@
             <Button x:Name="Play" DockPanel.Dock="Right" Style="{StaticResource Primary}" FontSize="16" Padding="34,11" VerticalAlignment="Center"/>
             <Button x:Name="More" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="0,0,10,0" AutomationProperties.Name="{l:Tr 'More options'}" ToolTip="{l:Tr 'More options'}"><l:LineIcon Kind="more" Width="19" Height="19"/></Button>
             <Button x:Name="Fav" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Margin="0,0,10,0"/>
+            <Button x:Name="Trophies" DockPanel.Dock="Right" Padding="16,9" Margin="0,0,10,0" VerticalAlignment="Center" Visibility="Collapsed"/>
             <StackPanel x:Name="DetailWords" VerticalAlignment="Center" Margin="0,0,16,0">
               <TextBlock x:Name="DetailTitle" FontSize="22" FontWeight="Black" TextTrimming="CharacterEllipsis"/>
               <TextBlock x:Name="DetailInfo" Foreground="{DynamicResource Soft}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
@@ -776,6 +780,33 @@
               </DockPanel>
               <CheckBox x:Name="SteamGames" Content="{l:Tr 'Show installed Steam games'}" Margin="0,14,0,12" HorizontalAlignment="Left"/>
               <TextBlock Text="{l:Tr 'Titles, covers and play time are read from Steam on this PC. Games open through Steam. Switching this off and on brings back games you removed from the collection.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+              <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,14,0,16">
+                <StackPanel>
+                  <TextBlock Text="{l:Tr 'Steam account'}" FontSize="16" FontWeight="Bold"/>
+                  <TextBlock Text="{l:Tr 'Connect with your own Steam Web API key to see every game you own, install them, and see your achievements. The key is encrypted on this PC and sent to Steam only. Never share it.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+                  <DockPanel x:Name="SteamKeyRow">
+                    <Button x:Name="SteamKeyPage" DockPanel.Dock="Right" Content="{l:Tr 'Get a key'}" Margin="8,0,0,0"/>
+                    <Button x:Name="SteamConnect" DockPanel.Dock="Right" Content="{l:Tr 'Connect'}" Style="{StaticResource Primary}" Margin="8,0,0,0"/>
+                    <PasswordBox x:Name="SteamKey" MaxLength="64" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Accent}" SelectionBrush="{DynamicResource Accent}" Padding="8,6" AutomationProperties.Name="{l:Tr 'Steam Web API key'}">
+                      <PasswordBox.Template>
+                        <ControlTemplate TargetType="PasswordBox">
+                          <Border x:Name="b" Background="{DynamicResource Fill}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                          </Border>
+                          <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                          </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                      </PasswordBox.Template>
+                    </PasswordBox>
+                  </DockPanel>
+                  <DockPanel x:Name="SteamOnRow" LastChildFill="False" Visibility="Collapsed">
+                    <CheckBox x:Name="SteamOwned" Content="{l:Tr 'Show games that are not installed'}" VerticalAlignment="Center"/>
+                    <Button x:Name="SteamForget" DockPanel.Dock="Right" Content="{l:Tr 'Disconnect'}"/>
+                  </DockPanel>
+                  <TextBlock x:Name="SteamSays" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+              </Border>
               <ItemsControl x:Name="SteamFolderList" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
