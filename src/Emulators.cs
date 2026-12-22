@@ -14,6 +14,7 @@ namespace EmuLauncher
         public string[] ExeNames;
         public string Name { get; set; }
         public string Systems { get; set; }
+        public string Site { get; set; } // the official download page
         public string NoteText, NoteFolder;
         public string Note { get { return NoteText == null ? null : L.F(NoteText, NoteFolder); } }
         public EmulatorSetting Setting;
@@ -96,25 +97,25 @@ namespace EmuLauncher
         {
             var list = new[]
             {
-                new Emulator { Id = "mgba", Name = "mGBA", Systems = "Game Boy, Color, Advance", WingetId = "JeffreyPfau.mGBA",
+                new Emulator { Id = "mgba", Site = "https://mgba.io/downloads.html", Name = "mGBA", Systems = "Game Boy, Color, Advance", WingetId = "JeffreyPfau.mGBA",
                     FolderKey = "mgba", ExeNames = new[] { "mGBA.exe" } },
-                new Emulator { Id = "melonds", Name = "melonDS", Systems = "Nintendo DS", WingetId = "melonDS.melonDS",
+                new Emulator { Id = "melonds", Site = "https://melonds.kuribo64.net/downloads.php", Name = "melonDS", Systems = "Nintendo DS", WingetId = "melonDS.melonDS",
                     FolderKey = "melonds", ExeNames = new[] { "melonDS.exe" } },
-                new Emulator { Id = "azahar", Name = "Azahar", Systems = "Nintendo 3DS", WingetId = "AzaharEmu.Azahar",
+                new Emulator { Id = "azahar", Site = "https://github.com/azahar-emu/azahar/releases", Name = "Azahar", Systems = "Nintendo 3DS", WingetId = "AzaharEmu.Azahar",
                     FolderKey = "azahar", ExeNames = new[] { "azahar.exe" },
                     NoteText = "Plays decrypted .3ds, .cci, .cxi and .3dsx files. A .cia file has to be installed inside Azahar." },
-                new Emulator { Id = "mesen", Name = "Mesen", Systems = "NES", WingetId = "SourMesen.Mesen2",
+                new Emulator { Id = "mesen", Site = "https://github.com/SourMesen/Mesen2/releases", Name = "Mesen", Systems = "NES", WingetId = "SourMesen.Mesen2",
                     FolderKey = "mesen", ExeNames = new[] { "Mesen.exe" } },
-                new Emulator { Id = "n64", Name = "Project64", Systems = "Nintendo 64", WingetId = "Project64.Project64",
+                new Emulator { Id = "n64", Site = "https://www.pj64-emu.com/windows-downloads", Name = "Project64", Systems = "Nintendo 64", WingetId = "Project64.Project64",
                     FolderKey = "project64", ExeNames = new[] { "RMG.exe", "Project64.exe" },
                     NoteText = "RMG also works: choose RMG.exe with Browse. Project64 keeps its own fullscreen setting." },
-                new Emulator { Id = "duckstation", Name = "DuckStation", Systems = "PlayStation", WingetId = "Stenzek.DuckStation",
+                new Emulator { Id = "duckstation", Site = "https://github.com/stenzek/duckstation/releases", Name = "DuckStation", Systems = "PlayStation", WingetId = "Stenzek.DuckStation",
                     FolderKey = "duckstation", ExeNames = new[] { "duckstation-qt*.exe" },
                     NoteText = "Needs a PS1 BIOS from your own console, placed in {0}", NoteFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"DuckStation\bios") },
-                new Emulator { Id = "pcsx2", Name = "PCSX2", Systems = "PlayStation 2", WingetId = "PCSX2Team.PCSX2",
+                new Emulator { Id = "pcsx2", Site = "https://pcsx2.net/downloads/", Name = "PCSX2", Systems = "PlayStation 2", WingetId = "PCSX2Team.PCSX2",
                     FolderKey = "pcsx2", ExeNames = new[] { "pcsx2-qt*.exe" },
                     NoteText = "Needs a PS2 BIOS from your own console, placed in {0}", NoteFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"PCSX2\bios") },
-                new Emulator { Id = "ppsspp", Name = "PPSSPP", Systems = "PSP", WingetId = "PPSSPPTeam.PPSSPP",
+                new Emulator { Id = "ppsspp", Site = "https://www.ppsspp.org/download/", Name = "PPSSPP", Systems = "PSP", WingetId = "PPSSPPTeam.PPSSPP",
                     FolderKey = "ppsspp", ExeNames = new[] { "PPSSPPWindows64.exe", "PPSSPPWindows.exe" } },
             };
             foreach (var e in list)

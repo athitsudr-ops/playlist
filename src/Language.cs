@@ -43,6 +43,12 @@ namespace EmuLauncher
 
             // window and navigation
             { "Playlist", "เพลย์ลิสต์" },
+            { "Updates", "อัปเดต" }, { "Check for updates", "ตรวจหาอัปเดต" }, { "Update now", "อัปเดตเลย" }, { "This version", "เวอร์ชันนี้" }, { "Download page", "หน้าดาวน์โหลด" },
+            { "Looking for a new version...", "กำลังตรวจหาเวอร์ชันใหม่..." }, { "You have the latest version.", "คุณใช้เวอร์ชันล่าสุดอยู่แล้ว" },
+            { "Version {0} is available ({1} MB). Updating closes the app and opens it again. Your library, games and emulators stay as they are.", "มีเวอร์ชัน {0} ({1} MB) แอปจะปิดแล้วเปิดใหม่เองเมื่ออัปเดต คลังเกม ไฟล์เกม และอีมูเลเตอร์ยังอยู่เหมือนเดิม" },
+            { "The update could not be checked: {0}", "ตรวจหาอัปเดตไม่ได้: {0}" }, { "Downloading... {0}%", "กำลังดาวน์โหลด... {0}%" },
+            { "Close the game first, then update.", "ปิดเกมก่อนแล้วค่อยอัปเดต" }, { "The update did not work: {0}", "อัปเดตไม่สำเร็จ: {0}" },
+            { "The downloaded file is damaged. Try again.", "ไฟล์ที่ดาวน์โหลดเสียหาย ลองอีกครั้ง" }, { "The new version has no setup file that can be checked.", "เวอร์ชันใหม่ไม่มีไฟล์ติดตั้งที่ตรวจสอบได้" },
             { "Add files", "เพิ่มไฟล์" },
             { "Add game folder", "เพิ่มโฟลเดอร์เกม" },
             { "Minimize", "ย่อหน้าต่าง" }, { "Maximize", "ขยายเต็มจอ" }, { "Restore", "คืนขนาดเดิม" }, { "Close", "ปิด" },

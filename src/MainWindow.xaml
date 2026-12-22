@@ -638,7 +638,8 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="18,0,0,0">
                           <Button Content="{l:Tr 'Install'}" Tag="install" Margin="0,0,8,0" Visibility="{Binding NotFound, Converter={StaticResource Vis}}"/>
                           <Button Content="{l:Tr 'Open'}" Tag="open" Margin="0,0,8,0" Visibility="{Binding Found, Converter={StaticResource Vis}}"/>
-                          <Button Content="{l:Tr 'Browse'}" Tag="browse"/>
+                          <Button Content="{l:Tr 'Browse'}" Tag="browse" Margin="0,0,8,0"/>
+                          <Button Content="{l:Tr 'Download page'}" Tag="site" ToolTip="{Binding Site}"/>
                         </StackPanel>
                         <StackPanel>
                           <StackPanel Orientation="Horizontal">
@@ -757,6 +758,20 @@
               <CheckBox x:Name="AutoCovers" Content="{l:Tr 'Download missing and HD covers automatically'}" Margin="0,14,0,0" HorizontalAlignment="Left"/>
               <CheckBox x:Name="UpscaleCovers" Content="{l:Tr 'Auto-Upscale Covers'}" Margin="0,12,0,0" HorizontalAlignment="Left"/>
               <TextBlock Text="{l:Tr 'Covers come from the public libretro thumbnail collection on GitHub. Titles are matched on this PC; only the matching cover is requested. Full-size artwork for Steam games comes from Steam. Enlarging happens on this PC and keeps the original cover.'}" Margin="0,12,0,0" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </l:Glass>
+          <l:Glass Padding="22,18" Margin="0,16,0,0">
+            <StackPanel>
+              <DockPanel LastChildFill="False">
+                <TextBlock Text="{l:Tr 'Updates', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+                <Button x:Name="Update" DockPanel.Dock="Right" Content="{l:Tr 'Check for updates'}"/>
+                <Button x:Name="UpdatePage" DockPanel.Dock="Right" Content="{l:Tr 'Download page'}" Margin="0,0,8,0"/>
+              </DockPanel>
+              <DockPanel LastChildFill="False" Margin="0,12,0,0">
+                <TextBlock Text="{l:Tr 'This version'}" Width="140"/>
+                <TextBlock x:Name="VersionText"/>
+              </DockPanel>
+              <TextBlock x:Name="UpdateText" Margin="0,12,0,0" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Visibility="Collapsed"/>
             </StackPanel>
           </l:Glass>
           </StackPanel>

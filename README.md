@@ -13,6 +13,8 @@ A Windows launcher that puts your emulators and installed Steam games in one mon
 - ใช้เมาส์ คีย์บอร์ด หรือจอย (DualSense, DualShock 4, XInput และอื่นๆ) และตั้งปุ่มเองได้
 - ภาษาไทยและอังกฤษ ธีมมืดและสว่าง เพลงประกอบและเสียงเอฟเฟกต์
 
+**อัปเดต:** การตั้งค่า > ทั่วไป > อัปเดต > ตรวจหาอัปเดต
+
 ไม่มีเกม ไฟล์ BIOS หรืออีมูเลเตอร์แถมมา ใช้ไฟล์เกมและ BIOS ที่คุณมีสิทธิ์ใช้เท่านั้น
 ติดตั้งอีมูเลเตอร์ได้จากหน้าการตั้งค่าของแอป (ผ่าน winget)
 
@@ -29,8 +31,26 @@ The file is not signed, so Windows SmartScreen may warn before opening it.
 Games, BIOS files and emulators are not included. Use only games and BIOS files you have the right to use.
 The app can install the emulators from its settings (through winget).
 
+**Updating:** Settings > General > Updates > Check for updates.
+
 **What goes online:** cover lookups go to the libretro thumbnail collection on GitHub and, for Steam games, to Steam's
-image server. Nothing else is sent, and automatic covers can be switched off in the settings.
+image server. The update button asks GitHub for the newest release, only when you press it. Nothing else is sent, and automatic covers can be switched off in the settings.
+
+## Emulators · อีมูเลเตอร์
+
+Install them from the app's settings, or download them yourself from their official pages.
+ติดตั้งจากหน้าการตั้งค่าของแอป หรือดาวน์โหลดเองจากหน้าทางการ
+
+| Emulator | System | Download |
+|---|---|---|
+| mGBA | Game Boy, GBC, GBA | <https://mgba.io/downloads.html> |
+| melonDS | Nintendo DS | <https://melonds.kuribo64.net/downloads.php> |
+| Azahar | Nintendo 3DS | <https://github.com/azahar-emu/azahar/releases> |
+| Mesen | NES | <https://github.com/SourMesen/Mesen2/releases> |
+| Project64 | Nintendo 64 | <https://www.pj64-emu.com/windows-downloads> |
+| DuckStation | PlayStation | <https://github.com/stenzek/duckstation/releases> |
+| PCSX2 | PlayStation 2 | <https://pcsx2.net/downloads/> |
+| PPSSPP | PSP | <https://www.ppsspp.org/download/> |
 
 ## Build
 

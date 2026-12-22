@@ -21,7 +21,7 @@ using System.Windows.Threading;
 using Path = System.IO.Path;
 
 [assembly: AssemblyTitle("Playlist")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
 
 namespace EmuLauncher
 {
@@ -225,6 +225,7 @@ namespace EmuLauncher
                 if (view == "home") ShowHeroArt();
                 UpscaleCovers();
             });
+            SetUpUpdate();
             Click("FindCovers", () => { FetchCovers(null, true); FetchSteamArt(); });
 
             var emus = Get<ItemsControl>("EmuList");
@@ -444,6 +445,7 @@ namespace EmuLauncher
 
         void LanguageChanged()
         {
+            if (!updating) ShowUpdate(null, newer == null ? "Check for updates" : "Update now");
             SetStatus(null);
             AutomationProperties.SetName(Get<Button>("Max"), L.T(win.WindowState == WindowState.Maximized ? "Restore" : "Maximize"));
             foreach (var g in data.Games) g.Refresh();
@@ -1294,12 +1296,81 @@ namespace EmuLauncher
                     try { Process.Start(emu.StartInfo("")); }
                     catch (Exception ex) { SetStatus(L.F("{0} could not be opened: {1}", emu.Name, ex.Message)); }
                     break;
+                case "site":
+                    OpenPage(emu.Site);
+                    break;
                 case "browse":
                     var d = new Microsoft.Win32.OpenFileDialog { Title = L.F("Choose the program file for {0}", emu.Name), Filter = L.T("Programs") + "|*.exe" };
                     if (d.ShowDialog(win) != true) return;
                     emu.Setting.Path = d.FileName;
                     EmulatorsChanged();
                     break;
+            }
+        }
+
+        void OpenPage(string url)
+        {
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch (Exception ex) { SetStatus(L.F("{0} could not be opened: {1}", url, ex.Message)); }
+        }
+
+        // ---------- updates ----------
+
+        Update.Release newer;
+        bool updating;
+
+        void SetUpUpdate()
+        {
+            Text("VersionText", Update.Current.ToString());
+            Click("UpdatePage", () => OpenPage(Update.Page));
+            Click("Update", () => { if (newer == null) LookForUpdate(); else InstallUpdate(); });
+            Task.Run(() => Update.Clean());
+        }
+
+        void ShowUpdate(string text, string button)
+        {
+            Text("UpdateText", text ?? "");
+            Show("UpdateText", text != null);
+            var b = Get<Button>("Update");
+            b.Content = L.T(button);
+            b.IsEnabled = !updating;
+        }
+
+        async void LookForUpdate()
+        {
+            if (updating) return;
+            updating = true;
+            ShowUpdate(L.T("Looking for a new version..."), "Check for updates");
+            string text;
+            try
+            {
+                newer = await Task.Run(() => Update.Newer());
+                text = newer == null ? L.T("You have the latest version.")
+                    : L.F("Version {0} is available ({1} MB). Updating closes the app and opens it again. Your library, games and emulators stay as they are.", newer.Version, Math.Max(1, newer.Size >> 20));
+            }
+            catch (Exception ex) { text = L.F("The update could not be checked: {0}", ex.Message); }
+            updating = false;
+            ShowUpdate(text, newer == null ? "Check for updates" : "Update now");
+        }
+
+        async void InstallUpdate()
+        {
+            if (updating) return;
+            if (running != null) { SetStatus(L.T("Close the game first, then update.")); return; }
+            updating = true;
+            ShowUpdate(L.F("Downloading... {0}%", 0), "Update now");
+            try
+            {
+                var show = new Progress<int>(p => { if (updating) Text("UpdateText", L.F("Downloading... {0}%", p)); });
+                var file = await Task.Run(() => Update.Download(newer, p => ((IProgress<int>)show).Report(p)));
+                if (running != null) throw new InvalidOperationException(L.T("Close the game first, then update."));
+                Update.Start(file);
+                win.Close();
+            }
+            catch (Exception ex)
+            {
+                updating = false;
+                ShowUpdate(L.F("The update did not work: {0}", ex.Message), "Update now");
             }
         }
 

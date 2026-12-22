@@ -15,10 +15,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Playlist Setup")]
 [assembly: AssemblyProduct("Playlist")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
 
 // One source for two programs: with a payload inside it installs, without one it is the uninstaller.
 // Installs for the current user only, so it never needs administrator rights.
+// /update: used by the app itself. Waits until the app has closed, installs over it and opens it again.
 // Silent use: /silent [/dir="folder"] [/nodesktop] [/noregister] [/data (uninstall: also remove library and covers)]
 static class Setup
 {
@@ -41,6 +42,7 @@ static class Setup
         bool installer = Assembly.GetExecutingAssembly().GetManifestResourceNames().Contains("payload.zip");
         var given = args.FirstOrDefault(a => a.StartsWith("/dir=", StringComparison.OrdinalIgnoreCase));
         var dir = given != null ? Path.GetFullPath(given.Substring(5).Trim('"')) : installer ? DefaultDir() : AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+        if (installer && has("/update")) return Update(dir, !has("/noregister"));
         if (!has("/silent"))
         {
             Application.Run(installer ? InstallForm(dir) : RemoveForm(dir));
@@ -53,6 +55,21 @@ static class Setup
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
+    }
+
+    static int Update(string dir, bool register)
+    {
+        Exception error = null;
+        for (var until = DateTime.Now.AddSeconds(40); DateTime.Now < until; System.Threading.Thread.Sleep(500))
+        {
+            // the app, or a cover it was still enlarging, may need a moment to finish
+            try { Install(dir, false, register, p => { }); error = null; break; }
+            catch (Exception ex) { error = ex; if (ex is UnauthorizedAccessException) break; }
+        }
+        if (error != null) MessageBox.Show(T("The update did not work: ", "อัปเดตไม่สำเร็จ: ") + error.Message, T("Playlist Setup", "ติดตั้งเพลย์ลิสต์"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        var exe = Path.Combine(dir, Exe);
+        if (File.Exists(exe)) Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = dir, UseShellExecute = false }).Dispose();
+        return error == null ? 0 : 1;
     }
 
     // an earlier installation is updated where it is
