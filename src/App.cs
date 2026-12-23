@@ -21,7 +21,7 @@ using System.Windows.Threading;
 using Path = System.IO.Path;
 
 [assembly: AssemblyTitle("Playlist")]
-[assembly: AssemblyVersion("2.7.0.0")]
+[assembly: AssemblyVersion("2.7.1.0")]
 
 namespace EmuLauncher
 {
