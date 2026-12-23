@@ -19,8 +19,10 @@ public static byte[] Bytes(IntPtr blob) {
 }
 "@
 $shaders = @(); $shaderArgs = @()
-foreach ($name in 'LiquidGlass', 'LiquidBackdrop') {
-$hlsl = [IO.File]::ReadAllBytes("$root\src\$name.hlsl")
+# The Lite ones are the same files with LITE defined, for performance mode
+foreach ($name in 'LiquidGlass', 'LiquidBackdrop', 'LiquidGlassLite', 'LiquidBackdropLite') {
+$hlsl = [IO.File]::ReadAllBytes("$root\src\$($name -replace 'Lite$').hlsl")
+if ($name -like '*Lite') { $hlsl = [Text.Encoding]::ASCII.GetBytes("#define LITE`n") + $hlsl }
 $code = [IntPtr]::Zero; $errors = [IntPtr]::Zero
 $hr = [Native.D3D]::D3DCompile($hlsl, [IntPtr]$hlsl.Length, "$name.hlsl", [IntPtr]::Zero, [IntPtr]::Zero, "main", "ps_3_0", 0, 0, [ref]$code, [ref]$errors)
 if ($hr -ne 0) { throw "Shader failed: $(if ($errors -ne [IntPtr]::Zero) { [Text.Encoding]::ASCII.GetString([Native.D3D]::Bytes($errors)) })" }
@@ -43,6 +45,9 @@ $refs = 'System.dll', 'System.Core.dll', 'System.Xaml.dll', 'System.Windows.Form
 # Microsoft's WebView2, for web pages inside the window; unpacked by the program itself
 $web = 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.Wpf.dll', 'WebView2Loader.dll' | ForEach-Object { "/resource:$root\src\webview2\$_,$_" }
 $refs += 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.Wpf.dll' | ForEach-Object { "/r:$root\src\webview2\$_" }
+# Wi-Fi and Bluetooth: descriptions of what Windows itself offers. They are only read here; nothing is added to the program
+$refs += 'Windows.Foundation', 'Windows.Devices', 'Windows.Networking', 'Windows.Security' | ForEach-Object { "/r:$env:WINDIR\System32\WinMetadata\$_.winmd" }
+$refs += 'System.Runtime', 'System.Runtime.InteropServices.WindowsRuntime' | ForEach-Object { '/r:' + (Get-ChildItem "$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\$_\*\$_.dll" | Select-Object -First 1).FullName }
 # compiled under its internal name, which the built-in fonts are looked up by
 $made = Join-Path $env:TEMP "playlist-build.$PID"
 New-Item -ItemType Directory -Force $made | Out-Null

@@ -1,4 +1,10 @@
 // One pane of liquid glass. Samples the live backdrop (s1): blurred in the middle, bent like a thick lens at the rim.
+// build.ps1 also compiles it with LITE defined, for performance mode: half the samples and no ripples.
+#ifdef LITE
+#define SAMPLES 8
+#else
+#define SAMPLES 16
+#endif
 sampler2D Back : register(s1);
 float4 Panel : register(c0);   // x, y, width, height inside the backdrop
 float4 Scene : register(c1);   // backdrop width, height, corner radius, time
@@ -24,20 +30,24 @@ float4 main(float2 uv : TEXCOORD) : COLOR
     float2 bend = -n * lens * 46;
     bend += 5 * float2(sin(p.y * 0.021 + time * 0.9) + sin(p.x * 0.013 - time * 0.6), cos(p.x * 0.018 + time * 0.7));
 
+#ifdef LITE
+    float wave = 0;
+#else
     float2 away = p - Ripple.xy;
     float dist = length(away) + 0.001;
     float ring = (dist - Ripple.z) / 34;
     float wave = exp(-ring * ring) * Ripple.w;
     bend += away / dist * wave * cos(ring * 3) * 22;
+#endif
 
     float spread = lerp(22, 2, saturate(lens * 1.4));
     float3 col = 0;
-    for (int i = 0; i < 16; i++)
+    for (int i = 0; i < SAMPLES; i++)
     {
-        float a = i * 2.39996, s = sqrt((i + 0.5) / 16) * spread;
+        float a = i * 2.39996, s = sqrt((i + 0.5) / SAMPLES) * spread;
         col += Look(p + bend + s * float2(cos(a), sin(a)));
     }
-    col /= 16;
+    col /= SAMPLES;
 
     // one flat grey over the whole pane; only the edge catches light
     col = lerp(col, Tone.x, Tone.y * (1 - 0.55 * lens)) + Tone.z;

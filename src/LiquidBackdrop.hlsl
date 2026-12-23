@@ -1,4 +1,5 @@
 // The window background: folds of brushed, grainy silver on black that sway slowly and are pushed along by the pointer.
+// build.ps1 also compiles it with LITE defined, for performance mode: the same folds without the pointer.
 float4 Scene : register(c0);     // width, height, flow phase, 1 for the light theme
 float4 Light : register(c1);     // pointer x, y in pixels, glow
 float4 Quiet : register(c2);     // centre and half size, in pixels, of text that needs a calm ground
@@ -22,6 +23,7 @@ float4 main(float2 uv : TEXCOORD) : COLOR
     float2 p = px / Scene.y;             // the window is one unit high
     float wide = Scene.x / Scene.y, t = Scene.z;
 
+#ifndef LITE
     // drag: a smooth blend of the 8 x 4 points
     float2 grid = uv * float2(7, 3), drag = 0; float total = 0;
     for (int j = 0; j < 4; j++)
@@ -36,6 +38,7 @@ float4 main(float2 uv : TEXCOORD) : COLOR
         }
     }
     p -= drag / total;
+#endif
 
     // the folds lean a little, so that they cross a wide window
     float2 c = p - float2(wide * 0.5, 0.5);
@@ -65,8 +68,10 @@ float4 main(float2 uv : TEXCOORD) : COLOR
     }
     float shine = 1 - dark;
 
+#ifndef LITE
     float2 to = (Light.xy - px) / Scene.y;
     shine *= 1 + 0.45 * Light.z * exp(-dot(to, to) * 14);
+#endif
     shine *= 1 - 0.76 * (1 - (1 - Calm(px, Quiet)) * (1 - Calm(px, Quiet2)));   // the two melt into each other
 
     // sandblasted metal: dots that show most where the light fades

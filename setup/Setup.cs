@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Playlist Setup")]
 [assembly: AssemblyProduct("Playlist")]
-[assembly: AssemblyVersion("2.6.0.0")]
+[assembly: AssemblyVersion("2.7.0.0")]
 
 // One source for two programs: with a payload inside it installs, without one it is the uninstaller.
 // Installs for the current user only, so it never needs administrator rights.
@@ -25,6 +25,7 @@ static class Setup
 {
     const string Name = "Playlist", Exe = "Playlist.exe", Remover = "Uninstall.exe", ListFile = "installed.txt";
     const string Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Playlist";
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
     static bool thai = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "th" || CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "th";
     static string T(string en, string th) { return thai ? th : en; }
@@ -185,9 +186,37 @@ static class Setup
                 File.Delete(Desktop);
             }
         }
+        // the "open with Windows" switch of this copy (src\Startup.cs); one of a copy elsewhere stays
+        using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true))
+        {
+            var command = k == null ? null : k.GetValue(Name) as string;
+            if (command != null && command.StartsWith("\"" + root + Exe + "\"", StringComparison.OrdinalIgnoreCase)) k.DeleteValue(Name, false);
+        }
+        RemoveTasks(root + Exe);
         // a running program cannot delete itself: a moment later this removes it, and the folder if nothing is left in it
         Process.Start(new ProcessStartInfo("cmd.exe", "/c ping 127.0.0.1 -n 3 >nul & del \"" + root + Remover + "\" & rmdir \"" + root.TrimEnd('\\') + "\"")
         { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
+    }
+
+    // the same switch in full console mode is a task
+    static void RemoveTasks(string exe)
+    {
+        try
+        {
+            Func<object, string, object[], object> call = (o, n, a) => o.GetType().InvokeMember(n, BindingFlags.InvokeMethod, null, o, a);
+            Func<object, string, object> get = (o, n) => o.GetType().InvokeMember(n, BindingFlags.GetProperty, null, o, null);
+            var service = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service"));
+            call(service, "Connect", new object[0]);
+            var folder = call(service, "GetFolder", new object[] { "\\" });
+            var names = new List<string>();
+            foreach (var t in (System.Collections.IEnumerable)call(folder, "GetTasks", new object[] { 0 }))
+            {
+                var name = (string)get(t, "Name");
+                if (name.StartsWith(Name + " ") && ((string)get(t, "Xml")).IndexOf("<Command>" + System.Security.SecurityElement.Escape(exe) + "</Command>", StringComparison.OrdinalIgnoreCase) >= 0) names.Add(name);
+            }
+            foreach (var name in names) call(folder, "DeleteTask", new object[] { name, 0 });
+        }
+        catch (Exception) { } // it would only open nothing
     }
 
     // ---------- windows ----------

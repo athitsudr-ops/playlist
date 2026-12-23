@@ -79,6 +79,7 @@ namespace EmuLauncher
             Make("ps2", "PlayStation 2",    "pcsx2", "",               "ps2|playstation 2|playstation2|sony playstation 2"),
             Make("psp", "PSP",              "ppsspp", "",               "psp|playstation portable|sony psp"),
             Make("steam", "Steam",          "steam", "",               "steam"),
+            Make("pc",  "PC",               null, "",                  "pc"),
         };
 
         public static GameSystem Get(string id) { return All.FirstOrDefault(s => s.Id == id); }
@@ -96,13 +97,27 @@ namespace EmuLauncher
         public DateTime? LastPlayed { get; set; }
         public double PlaySeconds { get; set; }
 
+        public int RetroId { get; set; } // the game on RetroAchievements: 0 not looked for or not found, -1 the user says there is none
+
         public bool Owned { get; set; } // in the connected Steam account
         public bool NotInstalled { get; set; } // a Steam game that is not on this PC
+
+        // only for PC games
+        public string Args { get; set; }
+        public string StartIn { get; set; }
+        public string ProcessName { get; set; } // the program to wait for, when a launcher stands in between
 
         [ScriptIgnore] public bool Missing { get; set; }
         [ScriptIgnore] public bool Busy { get; set; } // the cover is being enlarged right now
         [ScriptIgnore] public string Folder { get; set; } // where Steam installed the game
+        [ScriptIgnore] public string InstallText { get; set; } // how far Steam is with installing it; null when it is not
+        [ScriptIgnore] public double InstallPercent { get; set; } // below zero when Steam does not say
+        [ScriptIgnore] public bool Removing { get; set; }
+        [ScriptIgnore] public bool Installing { get { return (NotInstalled || Removing) && InstallText != null; } } // or being removed
+        string Absent { get { return InstallText ?? L.T("Not installed"); } }
         [ScriptIgnore] public bool IsSteam { get { return SystemId == "steam"; } }
+        [ScriptIgnore] public bool IsPc { get { return SystemId == "pc"; } }
+        [ScriptIgnore] public bool IsLink { get { return IsPc && Path.Contains("://"); } } // opened by its address, there is no file
         [ScriptIgnore] public GameSystem System { get { return GameSystem.Get(SystemId); } }
         string hd, hdFor;
         // the enlarged copy of an emulator game's cover when there is one, otherwise the cover itself
@@ -119,8 +134,8 @@ namespace EmuLauncher
         // extra-wide artwork that goes with the automatic cover
         [ScriptIgnore] public string WidePath { get { return IsSteam && Steam.OwnsCover(CoverPath) ? SteamArt.WidePath(Path.Substring(Steam.Scheme.Length)) : null; } }
         [ScriptIgnore] public bool HasCover { get { return CoverPath != null; } }
-        [ScriptIgnore] public string Subtitle { get { return Missing ? L.T("File not found") : (NotInstalled ? L.T("Not installed") : System.Name) + (LastPlayed == null ? "" : " · " + Format.Duration(PlaySeconds)); } }
-        [ScriptIgnore] public string PlayedText { get { return (NotInstalled ? L.T("Not installed") + " · " : "") + (LastPlayed == null ? L.T("Not played yet") : L.F("Played {0}", Format.Ago(LastPlayed.Value))); } }
+        [ScriptIgnore] public string Subtitle { get { return Missing ? L.T("File not found") : (NotInstalled || Removing ? Absent : System.Name) + (LastPlayed == null ? "" : " · " + Format.Duration(PlaySeconds)); } }
+        [ScriptIgnore] public string PlayedText { get { return (NotInstalled || Removing ? Absent + " · " : "") + (LastPlayed == null ? L.T("Not played yet") : L.F("Played {0}", Format.Ago(LastPlayed.Value))); } }
         [ScriptIgnore] public string AccessibleName { get { return Title + ", " + System.Name; } }
 
         BitmapImage image;
@@ -169,6 +184,7 @@ namespace EmuLauncher
     {
         public string Path { get; set; }
         public string Args { get; set; }
+        public string Preset { get; set; } // the graphics preset chosen last; null leaves the emulator alone
     }
 
     // A website on the browser page
@@ -216,11 +232,16 @@ namespace EmuLauncher
             };
             Sounds = true;
             Volume = 35;
+            Touchpad = true;
+            Rumble = true;
+            RumbleLevel = "light";
             Music = true;
             MusicVolume = 40;
             Bindings = new Dictionary<string, string>();
             Language = "th";
             Theme = "dark";
+            AutoBackup = true;
+            SaverMinutes = 5;
         }
         public List<Game> Games { get; set; }
         public List<RomFolder> Folders { get; set; }
@@ -232,6 +253,8 @@ namespace EmuLauncher
         public bool AutoUpdate { get; set; } // only looks for a new version; installing is always up to the user
         public bool UpscaleCovers { get; set; }
         public bool Animations { get; set; }
+        public bool Performance { get; set; } // a lighter backdrop and glass
+        public bool FullConsole { get; set; } // Windows Explorer is closed while the app is open
         public bool CoverFlow { get; set; } // game pages as a row of covers instead of a grid
         public bool SteamGames { get; set; }
         public List<WebLink> Links { get; set; } // shortcuts on the browser page
@@ -243,8 +266,15 @@ namespace EmuLauncher
         public bool Music { get; set; }
         public int MusicVolume { get; set; } // 0 to 100
         public Dictionary<string, string> Bindings { get; set; } // launcher controls that differ from the defaults
+        public bool Touchpad { get; set; } // the touchpad of a Sony controller moves the mouse pointer
+        public bool Rumble { get; set; } // short pulses in the controller when moving and selecting
+        public string RumbleLevel { get; set; } // faint, light or normal
+        public string PadIcons { get; set; } // whose controller buttons are shown: sony, xbox, nintendo; auto or null follows the controller
         public string Language { get; set; } // th or en
         public string Theme { get; set; } // dark or light
+        public bool AutoBackup { get; set; }
+        public string BackupFolder { get; set; } // null is the usual one in Documents
+        public int SaverMinutes { get; set; } // without input until the covers drift across the screen; 0 never
     }
 
     public static class Store
@@ -281,6 +311,25 @@ namespace EmuLauncher
             }
         }
 
+        // for backups: the library as text, and back again. Read throws when the text is not a library.
+        public static string Write(LibraryData data) { return Json().Serialize(data); }
+
+        public static LibraryData Read(string json)
+        {
+            LibraryData data;
+            try { data = Json().Deserialize<LibraryData>(json); }
+            catch (Exception ex) { throw new InvalidDataException(ex.Message); }
+            if (data == null || data.Games == null || data.Emulators == null || data.Folders == null) throw new InvalidDataException(L.T("This is not a backup made by Playlist."));
+            data.Games.RemoveAll(g => g == null || g.Path == null);
+            return data;
+        }
+
+        public static void Replace(string json)
+        {
+            Read(json);
+            Put(json);
+        }
+
         static LibraryData Fresh()
         {
             var data = new LibraryData();
@@ -288,11 +337,13 @@ namespace EmuLauncher
             return data;
         }
 
-        public static void Save(LibraryData data)
+        public static void Save(LibraryData data) { Put(Json().Serialize(data)); }
+
+        static void Put(string json)
         {
             Directory.CreateDirectory(DataDir);
             var tmp = FilePath + ".tmp";
-            File.WriteAllText(tmp, Json().Serialize(data), new UTF8Encoding(false));
+            File.WriteAllText(tmp, json, new UTF8Encoding(false));
             if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);
             else File.Move(tmp, FilePath);
         }

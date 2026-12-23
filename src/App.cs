@@ -21,7 +21,7 @@ using System.Windows.Threading;
 using Path = System.IO.Path;
 
 [assembly: AssemblyTitle("Playlist")]
-[assembly: AssemblyVersion("2.6.0.0")]
+[assembly: AssemblyVersion("2.7.0.0")]
 
 namespace EmuLauncher
 {
@@ -40,16 +40,20 @@ namespace EmuLauncher
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            if (Shell.Watcher(args)) return;
+            bool boot = args.Contains(Startup.Argument, StringComparer.OrdinalIgnoreCase); // opened by Windows itself
+            Hurry();
             WebParts.Register();
+            WaitForOld(args);
             bool first;
             // one window per library folder, so that two copies never overwrite each other's data
             using (new Mutex(true, "EmuLauncher." + Store.AppDir.ToLowerInvariant().GetHashCode().ToString("x"), out first))
             {
                 if (!first)
                 {
-                    MessageBox.Show(L.F("{0} is already open.", AppName), AppName);
+                    if (!boot) MessageBox.Show(L.F("{0} is already open.", AppName), AppName);
                     return;
                 }
                 var app = new Application();
@@ -58,9 +62,22 @@ namespace EmuLauncher
                     MessageBox.Show(e.Exception.Message, L.F("{0} ran into a problem", AppName), MessageBoxButton.OK, MessageBoxImage.Error);
                     e.Handled = true;
                 };
-                app.Run(new App().Build());
+                try { app.Run(new App().Build(boot)); }
+                finally { Shell.Leave(shellClosed); }
                 Sounds.Leave();
             }
+        }
+
+        // Windows notes what is compiled while opening and prepares it on the other processor cores the next time
+        static void Hurry()
+        {
+            try
+            {
+                if (!Directory.Exists(Store.DataDir)) return;
+                System.Runtime.ProfileOptimization.SetProfileRoot(Store.DataDir);
+                System.Runtime.ProfileOptimization.StartProfile("startup.profile");
+            }
+            catch (Exception) { } // only slower
         }
 
         Window win;
@@ -75,7 +92,7 @@ namespace EmuLauncher
         Game hero;
         Game nowRunning;
         // the game that is starting or being played; the music steps aside for it
-        Game running { get { return nowRunning; } set { nowRunning = value; Sounds.Game(value != null); if (value != null && web != null) web.Pause(); } }
+        Game running { get { return nowRunning; } set { nowRunning = value; if (value != null) EndBootFront(); Sounds.Game(value != null); if (value != null && web != null) web.Pause(); } }
         readonly Dictionary<string, RadioButton> nav = new Dictionary<string, RadioButton>();
         readonly DispatcherTimer toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(9) };
 
@@ -84,7 +101,7 @@ namespace EmuLauncher
         void Text(string name, string text) { Get<TextBlock>(name).Text = text; }
         void Show(string name, bool visible) { Get<UIElement>(name).Visibility = visible ? Visibility.Visible : Visibility.Collapsed; }
 
-        Window Build()
+        Window Build(bool boot)
         {
             using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("MainWindow.xaml"))
                 win = (Window)XamlReader.Load(s);
@@ -102,8 +119,8 @@ namespace EmuLauncher
             AddNav("NavTop", "home", "Home");
             AddNav("NavTop", "all", "Collection");
             AddNav("NavTop", "web", "Browser");
+            AddNav("NavTop", "settings", "Settings");
             BuildNav();
-            AddNav("NavBottom", "settings", "Settings");
 
             SetUpWindow();
             SetUpMotion();
@@ -168,10 +185,11 @@ namespace EmuLauncher
             Click("AddFolder2", AddFolder);
             Click("NewFolder", CreateGameFolder);
             Click("NewFolder2", CreateGameFolder);
-            win.SizeChanged += (s, e) =>
+            Get<FrameworkElement>("Root").SizeChanged += (s, e) =>
             {
-                bool tight = win.ActualWidth < 1200;
-                Show("NewFolder", !tight); // a small window has it in the settings only
+                bool tight = e.NewSize.Width < 1200;
+                SizeMenu();
+                Get<FrameworkElement>("SearchArea").Width = tight ? 200 : 270;
                 if (tight != pillsTight) ShowGames();
             };
             Click("AddFiles", AddFiles);
@@ -199,6 +217,13 @@ namespace EmuLauncher
                 Motion.Update();
                 Save();
             });
+
+            var lite = Get<CheckBox>("Performance");
+            lite.IsChecked = Motion.Lite = data.Performance;
+            OnToggle(lite, () => { data.Performance = Motion.Lite = lite.IsChecked == true; Save(); });
+
+            SetUpStartup(boot);
+            SetUpConsole(boot);
 
             Steam.Use(data.SteamFolders);
             ShowSteamFolders();
@@ -246,6 +271,8 @@ namespace EmuLauncher
             });
             SetUpUpdate();
             SetUpSteamAccount();
+            SetUpRetro();
+            SetUpBackup();
             SetUpBrowser();
             Click("FindCovers", () => { FetchCovers(null, true); FetchSteamArt(); });
 
@@ -302,7 +329,6 @@ namespace EmuLauncher
             };
 
             SetUpControls();
-            NameFull();
             ShowFolders();
             nav["home"].IsChecked = true;
             RefreshAll();
@@ -319,28 +345,27 @@ namespace EmuLauncher
         void SetUpWindow()
         {
             toastTimer.Tick += (s, e) => SetStatus(null);
-            Click("Min", () => win.WindowState = WindowState.Minimized);
-            Click("Max", () => win.WindowState = win.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
-            Click("Close", win.Close);
-            win.StateChanged += (s, e) =>
-            {
-                bool max = win.WindowState == WindowState.Maximized;
-                var b = SystemParameters.WindowResizeBorderThickness;
-                // a maximized borderless window hangs over the screen edge by the size of its resize border
-                Get<Grid>("Content").Margin = max ? new Thickness(b.Left + 16, b.Top + 16, b.Right + 16, b.Bottom + 16) : new Thickness(16);
-                Get<Button>("Max").Content = new LineIcon { Kind = max ? "restore" : "max", Width = 13, Height = 13 };
-                AutomationProperties.SetName(Get<Button>("Max"), L.T(max ? "Restore" : "Maximize"));
-            };
             win.SourceInitialized += (s, e) =>
             {
-                int round = 2;
-                DwmSetWindowAttribute(new WindowInteropHelper(win).Handle, 33, ref round, 4); // rounded corners on Windows 11
+                HwndSource.FromHwnd(new WindowInteropHelper(win).Handle).AddHook(OnScreenChange);
+                FillScreen();
             };
+            win.Loaded += (s, e) => FillScreen(); // WPF centres the window in between
+            win.LocationChanged += (s, e) => win.Dispatcher.BeginInvoke(new Action(FillScreen)); // moved to another screen with the Windows key
+            win.StateChanged += (s, e) => FillScreen();
             Get<Grid>("Backdrop").SizeChanged += (s, e) =>
             {
                 // the artwork block sits behind the right-hand cards and grows on wide screens
                 Get<Grid>("HeroArt").Width = 500 + (e.NewSize.Width - 1300) * (e.NewSize.Width > 1300 ? 0.42 : 0.35);
                 Get<LineIcon>("HeroShape").MaxHeight = Math.Max(120, e.NewSize.Height * 0.46);
+                // and ends above the corner with the clock, which has no box to keep it readable on a picture
+                double tall = Math.Max(200, e.NewSize.Height);
+                var fade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+                fade.GradientStops.Add(new GradientStop(Colors.Black, 1 - 150 / tall));
+                fade.GradientStops.Add(new GradientStop(Color.FromArgb(0x50, 0, 0, 0), 1 - 80 / tall));
+                fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 1 - 48 / tall));
+                fade.Freeze();
+                Get<Grid>("HeroArt").OpacityMask = fade;
                 QueueSnapshot();
                 SizeTitle();
                 artTimer.Stop();
@@ -357,7 +382,7 @@ namespace EmuLauncher
             Motion.Enabled = data.Animations && SystemParameters.ClientAreaAnimation; // follows the Windows "animation effects" switch
             Motion.Attach(win);
             TranslateTransform shape = Get<TranslateTransform>("ShapeDrift"), image = Get<TranslateTransform>("ImageDrift");
-            Motion.Tick += dt =>
+            Motion.Scene += dt =>
             {
                 if (!Glass.Live) return; // without the shader the panels show a still picture of the backdrop
                 double t = Motion.Time;
@@ -372,6 +397,21 @@ namespace EmuLauncher
             // a smaller window must not push the current section out of sight
             Get<ScrollViewer>("NavScroll").SizeChanged += (s, e) => win.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => nav[view].BringIntoView()));
             foreach (var p in Pills) Get<RadioButton>(p).Checked += (s, e) => PlaceMarkers();
+        }
+
+        // The list on the left is as large as the screen allows without having to scroll.
+        void SizeMenu()
+        {
+            var room = Get<FrameworkElement>("Root");
+            bool wide = room.ActualWidth >= 1400, tall = room.ActualHeight >= 1000;
+            double row = wide && tall ? 46 : wide ? 38 : 36;
+            Get<ColumnDefinition>("MenuWidth").Width = new GridLength(wide ? 290 : 240);
+            win.Resources["NavText"] = wide ? 16.0 : 13.0;
+            win.Resources["NavCount"] = wide ? 14.0 : 12.0;
+            win.Resources["NavIcon"] = wide ? 23.0 : 19.0;
+            win.Resources["NavTitle"] = wide ? 36.0 : 28.0;
+            win.Resources["NavRow"] = row;
+            Get<LiquidMarker>("NavMarker").Radius = row / 2;
         }
 
         FrameworkElement navAt, pillAt;
@@ -447,6 +487,7 @@ namespace EmuLauncher
 
         void Save()
         {
+            if (replaced) return;
             try { Store.Save(data); }
             catch (Exception ex) { SetStatus(L.F("The library could not be saved: {0}", ex.Message)); }
         }
@@ -456,14 +497,14 @@ namespace EmuLauncher
             toastTimer.Stop();
             Text("Status", text ?? "");
             bool fresh = !Get<UIElement>("Toast").IsVisible;
-            Show("Toast", !string.IsNullOrEmpty(text));
+            Show("Toast", !string.IsNullOrEmpty(text) && !asleep);
             if (fresh && !string.IsNullOrEmpty(text)) Motion.Enter(Get<FrameworkElement>("Toast"), 0, 30, true);
             if (!string.IsNullOrEmpty(text)) toastTimer.Start();
         }
 
         // ---------- views ----------
 
-        static readonly string[] Pills = { "PillAll", "PillFav", "PillPlayed", "PillHere" };
+        static readonly string[] Pills = { "PillHere", "PillFav", "PillPlayed", "PillAll" }; // in the order on the screen
         // the home page is about playing now, so it leaves out what would have to be installed first
         IEnumerable<Game> Playable { get { return Visible.Where(g => !g.NotInstalled); } }
         IEnumerable<Game> Visible { get { return data.Games.Where(g => !g.Hidden && !g.System.Removed && (!g.IsSteam || (data.SteamGames && !g.Missing))); } }
@@ -472,17 +513,24 @@ namespace EmuLauncher
         {
             if (!updating) ShowUpdate(null, newer == null ? "Check for updates" : "Update now");
             SetStatus(null);
-            AutomationProperties.SetName(Get<Button>("Max"), L.T(win.WindowState == WindowState.Maximized ? "Restore" : "Maximize"));
             foreach (var g in data.Games) g.Refresh();
             foreach (var e in emulators) e.Refresh();
             foreach (var n in nav.Values) AutomationProperties.SetName(n, L.T((string)n.Tag));
             foreach (var r in binds.Rows) r.Refresh();
-            NameFull();
+            QueueHints();
+            FillGuide();
             ShowPadKind();
+            ShowStatus();
+            if (installing.Count > 0) LookAtInstalls();
+            ShowInstallBar();
             RefreshAll();
             ShowEmulatorSummary();
             accountError = null;
             ShowAccount();
+            retroError = null;
+            ShowRetro();
+            backupNote = null;
+            ShowBackup();
         }
 
         void RefreshAll()
@@ -504,6 +552,7 @@ namespace EmuLauncher
 
         void KeepCalm()
         {
+            if (asleep) { var saver = Get<Saver>("Saver"); Get<LiquidBackdrop>("Liquid").KeepCalmBehind(saver.Words, saver.Mark); return; }
             bool home = view == "home";
             Get<LiquidBackdrop>("Liquid").KeepCalmBehind(Get<FrameworkElement>(home ? "HeroText" : "LibraryHead"), home ? Get<FrameworkElement>("ShelfHead") : flow.IsVisible ? flow.Words : Get<FrameworkElement>("Empty"));
         }
@@ -515,12 +564,14 @@ namespace EmuLauncher
             Show("WebView", web && !browsing);
             Show("WebPage", WebShown);
             Show("WebHost", WebShown);
-            Get<FrameworkElement>("Toast").Margin = new Thickness(256, 0, 0, WebShown ? 20 : 112);
+            Get<FrameworkElement>("Toast").Margin = new Thickness(256, 0, 0, WebShown ? 64 : 156);
             if (webFull && !web) this.web.LeaveFullscreen();
             Show("SettingsView", settings);
             Show("LibraryView", GameList);
             Show("HeroArt", home);
             KeepCalm();
+            if (!settings) CloseGuide(false);
+            QueueHints();
             if (home) ShowHome();
             else if (WebShown) ShowWebState();
             else if (web) ShowBrowser();
@@ -570,6 +621,7 @@ namespace EmuLauncher
 
         void ShowHome()
         {
+            QueueHints();
             var recent = Playable.Where(g => g.LastPlayed != null).OrderByDescending(g => g.LastPlayed).ToList();
             if (!Playable.Contains(hero)) hero = recent.FirstOrDefault() ?? Playable.OrderByDescending(g => g.Favorite).ThenBy(g => g.Title).FirstOrDefault();
 
@@ -587,7 +639,7 @@ namespace EmuLauncher
                 Text("HeroKicker", L.T("Welcome"));
                 Text("HeroTitle", L.T("Add your first games").ToUpperInvariant());
                 SizeTitle();
-                Text("HeroInfo", L.T("Drop a folder or game files anywhere in this window. Each game is sorted by system automatically."));
+                Text("HeroInfo", L.T(HowToAdd));
                 play.Content = L.T("Choose a folder");
                 Get<LineIcon>("HeroShape").Icon = GameSystem.Get("ps1").Icon;
             }
@@ -660,18 +712,15 @@ namespace EmuLauncher
             var home = Get<FrameworkElement>("HomeView");
             if (home.ActualWidth < 400) return; // not laid out yet; its first size brings us back
             // The window height sets how big the cards are, then they share the row.
-            // Upright covers when the app fills the screen, square ones in a window, where there is less room.
-            bool wide = full || win.WindowState == WindowState.Maximized;
             const double caption = 54, gap = 12;
             double height = Math.Round(Math.Max(190, Math.Min(360, home.ActualHeight * 0.47 - 75))), row = home.ActualWidth - 306 - 24 + 12;
-            double cards = row / ((height - caption) / (wide ? 1.5 : 1) + gap);
-            int fit = (int)(wide ? Math.Round(cards) : Math.Ceiling(cards - 0.1));
+            int fit = (int)Math.Round(row / ((height - caption) / 1.5 + gap)); // upright covers
             fit = Math.Max(2, Math.Min(fit, (int)(row / 130)));
             var list = Get<ItemsControl>("ShelfList");
             var games = Playable.Where(g => g != hero)
                 .OrderByDescending(g => g.Favorite).ThenByDescending(g => g.LastPlayed).ThenBy(g => g.Title).Take(fit).ToList();
             double each = Math.Floor(row / fit);
-            list.Height = wide ? height : each - gap + caption;
+            list.Height = height;
             list.Width = each * games.Count;
             if (shelf == null || !shelf.SequenceEqual(games)) list.ItemsSource = shelf = games;
         }
@@ -705,25 +754,26 @@ namespace EmuLauncher
             if (!GameList) return;
             var system = GameSystem.Get(view);
             var scope = Visible.Where(g => system == null || g.SystemId == view).ToList();
-            bool fav = Get<RadioButton>("PillFav").IsChecked == true, played = Get<RadioButton>("PillPlayed").IsChecked == true, here = Get<RadioButton>("PillHere").IsChecked == true, some = scope.Any(g => g.NotInstalled);
-            if (here && !some) { Get<RadioButton>("PillAll").IsChecked = true; return; } // comes back here with every game
-            Show("PillHere", some);
-            pillsTight = win.ActualWidth < 1200;
-            Func<string, Func<Game, bool>, string> pill = (name, which) => L.T(name) + (some && pillsTight ? "" : " · " + scope.Count(which)); // four of them fit a small window only without numbers
-            Get<RadioButton>("PillHere").Content = pill("Installed", g => !g.NotInstalled);
+            bool fav = Get<RadioButton>("PillFav").IsChecked == true, played = Get<RadioButton>("PillPlayed").IsChecked == true, here = Get<RadioButton>("PillHere").IsChecked == true;
+            pillsTight = Get<FrameworkElement>("Root").ActualWidth < 1200;
+            Func<string, Func<Game, bool>, string> pill = (name, which) => L.T(name) + (pillsTight ? "" : " · " + scope.Count(which)); // four of them fit a small window only without numbers
+            Get<RadioButton>("PillHere").Content = pill("Installed", OnThisPc);
             Get<RadioButton>("PillAll").Content = L.T("All games");
             Get<RadioButton>("PillFav").Content = pill("Favorites", g => g.Favorite);
             Get<RadioButton>("PillPlayed").Content = pill("Played", g => g.LastPlayed != null);
             Get<Button>("Sort").Content = L.T(sortByRecent ? "Sort: last played" : "Sort: title");
-            Show("AddSteam", view == "steam" && !some); // it is in the settings too, and the row is full
+            Show("AddGames", system == null || system.Id != "steam"); // those come from Steam itself
+            Show("AddFolder", view != "pc"); // programs are only taken one by one
+            Show("NewFolder", system == null && !pillsTight); // a small screen has it in the settings only
+            Show("AddSteam", view == "steam" && !pillsTight && !scope.Any(g => g.NotInstalled)); // it is in the settings too, and the row is full
             Text("Heading", (system == null ? L.T("Collection") : system.Name).ToUpperInvariant());
             Text("HeadingInfo", system == null
                 ? L.F("{0} across {1}", L.N(scope.Count, "game"), L.N(scope.Select(g => g.SystemId).Distinct().Count(), "system"))
-                : L.F("{0} · runs on {1}", L.N(scope.Count, "game"), system.Id == "steam" ? "Steam" : EmulatorOf(system).Name));
+                : L.F("{0} · runs on {1}", L.N(scope.Count, "game"), system.Id == "steam" ? "Steam" : system.Id == "pc" ? "Windows" : EmulatorOf(system).Name));
 
             var words = search.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            var q = scope.Where(g => (!fav || g.Favorite) && (!played || g.LastPlayed != null) && (!here || !g.NotInstalled))
-                .Where(g => words.All(w => g.Title.IndexOf(w, StringComparison.CurrentCultureIgnoreCase) >= 0));
+            Func<Game, bool> named = g => words.All(w => g.Title.IndexOf(w, StringComparison.CurrentCultureIgnoreCase) >= 0);
+            var q = scope.Where(g => (!fav || g.Favorite) && (!played || g.LastPlayed != null) && (!here || OnThisPc(g))).Where(named);
             q = sortByRecent ? q.OrderByDescending(g => g.LastPlayed).ThenBy(g => g.Title, StringComparer.CurrentCultureIgnoreCase)
                              : q.OrderBy(g => g.Title, StringComparer.CurrentCultureIgnoreCase);
             var list = q.ToList();
@@ -761,14 +811,15 @@ namespace EmuLauncher
             string title = null, text = null;
             if (list.Count == 0)
             {
-                if (words.Length > 0) { title = L.F("No games match \"{0}\"", search.Text.Trim()); text = L.T("Try fewer letters, or search the whole Collection."); }
+                if (words.Length > 0) { title = L.F("No games match \"{0}\"", search.Text.Trim()); text = here && scope.Any(named) ? L.F("Found {0} that are not installed. Look under All games.", L.N(scope.Count(named), "game")) : L.T("Try fewer letters, or search the whole Collection."); }
                 else if (fav) { title = L.T("No favorites here yet"); text = L.T("Select a game and press the star to keep it close."); }
-                else if (here) { title = L.T("Nothing installed here yet"); text = L.T("Choose a game under All games and press Install."); }
+                else if (here && scope.Count > 0) { title = L.T("Nothing installed here yet"); text = L.T("Choose a game under All games and press Install."); }
                 else if (played) { title = L.T("Nothing played here yet"); text = L.T("Games you start will be listed here."); }
                 else
                 {
                     title = system == null ? L.T("Your collection is empty") : L.F("No {0} games yet", system.Name);
-                    text = view == "steam" ? L.T("Install a game in Steam, or add the Steam folder that holds your games.") : L.T("Drop a folder or game files anywhere in this window. Each game is sorted by system automatically.");
+                    text = view == "steam" ? L.T("Install a game in Steam, or add the Steam folder that holds your games.")
+                        : view == "pc" ? L.T("Press Add files and choose the .exe or a shortcut of a game. You can also drag it into this window.") : L.T(HowToAdd);
                 }
             }
             Show("Empty", title != null);
@@ -777,11 +828,15 @@ namespace EmuLauncher
             ShowDetail();
         }
 
+        // a game that is being installed counts too, so that its progress is seen on the first tab
+        static bool OnThisPc(Game g) { return !g.NotInstalled || g.Installing; }
+
         bool listing, pillsTight;
 
         void ShowDetail()
         {
             var g = Selected;
+            QueueHints();
             ShowTrophies();
             if (data.CoverFlow) flow.Show(tiles.Items.Cast<Game>().ToList(), tiles.SelectedIndex);
             bool fresh = !Get<UIElement>("Detail").IsVisible;
@@ -789,12 +844,14 @@ namespace EmuLauncher
             if (fresh && g != null) Motion.Enter(Get<FrameworkElement>("Detail"), 0, 34, true);
             if (g == null) return;
             Text("DetailTitle", g.Title);
+            Show("DetailBar", g.Installing);
+            Get<InstallBar>("DetailBar").Percent = g.InstallPercent;
             Text("DetailInfo", g.System.Name + " · " + (g.Missing ? L.T("File not found") : g.PlayedText + (g.LastPlayed == null ? "" : " · " + L.F("{0} in total", Format.Duration(g.PlaySeconds)))));
             Get<TextBlock>("DetailInfo").ToolTip = g.Path;
             SetStar(Get<Button>("Fav"), g);
             var play = Get<Button>("Play");
             play.IsEnabled = running == null;
-            play.Content = L.T(running == g ? "Playing" : g.NotInstalled ? "Install" : "Play");
+            play.Content = L.T(running == g ? "Playing" : g.Removing ? "Uninstalling" : g.Installing ? "Install status" : g.NotInstalled ? "Install" : "Play");
         }
 
         static void SetStar(Button b, Game g)
@@ -815,7 +872,10 @@ namespace EmuLauncher
         // input is null for a plain question; otherwise it is edited in place. No cancel text means a single button.
         bool Ask(string title, string text, string ok, string cancel) { string none = null; return Ask(title, text, ok, cancel, ref none); }
 
-        bool Ask(string title, string text, string ok, string cancel, ref string input)
+        // for what should not happen by accident: Cancel has the focus, so Enter or the controller's select button means no
+        bool AskCarefully(string title, string text, string ok, string cancel) { string none = null; return Ask(title, text, ok, cancel, ref none, true); }
+
+        bool Ask(string title, string text, string ok, string cancel, ref string input, bool careful = false)
         {
             var panel = new StackPanel { Margin = new Thickness(26, 22, 26, 22) };
             panel.Children.Add(new TextBlock { Text = title, FontSize = 20, FontWeight = FontWeights.Black, TextWrapping = TextWrapping.Wrap });
@@ -829,13 +889,14 @@ namespace EmuLauncher
                 panel.Children.Add(box);
             }
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 22, 0, 0) };
-            if (cancel != null) row.Children.Add(new Button { Content = cancel, IsCancel = true, Margin = new Thickness(0, 0, 8, 0) });
-            var yes = new Button { Content = ok, IsDefault = true, IsCancel = cancel == null, Style = (Style)win.FindResource("Primary") };
+            var no = cancel == null ? null : new Button { Content = cancel, IsCancel = true, Margin = new Thickness(0, 0, 8, 0) };
+            if (no != null) row.Children.Add(no);
+            var yes = new Button { Content = ok, IsDefault = !careful, IsCancel = cancel == null, Style = (Style)win.FindResource("Primary") };
             row.Children.Add(yes);
             panel.Children.Add(row);
             var dlg = Dialog(title, panel, 480);
             yes.Click += (s, e) => dlg.DialogResult = true;
-            dlg.Loaded += (s, e) => { if (box != null) { box.Focus(); box.SelectAll(); } else yes.Focus(); };
+            dlg.Loaded += (s, e) => { if (box != null) { box.Focus(); box.SelectAll(); } else if (careful) { SendKey(Key.F24); no.Focus(); } else yes.Focus(); };
             bool result = dlg.ShowDialog() == true;
             if (result && box != null) input = box.Text.Trim();
             return result;
@@ -881,10 +942,12 @@ namespace EmuLauncher
                 m.Click += (s, e) => act();
                 menu.Items.Add(m);
             };
-            add(g.NotInstalled ? "Install" : "Play", () => Launch(g));
-            if (g.IsSteam && SteamWeb.HasKey) add("Achievements", () => ShowAchievements(g));
+            if (!g.Removing) add(g.Installing ? "Install status" : g.NotInstalled ? "Install" : "Play", () => Launch(g));
+            if (HasTrophies(g)) add("Achievements", () => ShowAchievements(g));
+            if (HasTrophies(g) && !g.IsSteam) add("Choose the game on RetroAchievements", () => ChooseRetro(g));
             add(g.Favorite ? "Remove from favorites" : "Add to favorites", () => ToggleFavorite(g));
             menu.Items.Add(new Separator());
+            if (g.IsPc) add("Game details", () => PcDetails(g));
             add("Rename", () => Rename(g));
             if (!g.IsSteam && !Covers.Has(g.SystemId)) { } // nowhere to look
             else if (!g.IsSteam) add("Find cover online", () => FetchCovers(g, true));
@@ -899,18 +962,19 @@ namespace EmuLauncher
                 ShowView();
             });
             var sys = new MenuItem { Header = L.T("Change system") };
-            foreach (var s in GameSystem.All.Where(s => s.Id != "steam" && Shown(s)))
+            foreach (var s in GameSystem.All.Where(s => s.Id != "steam" && s.Id != "pc" && Shown(s)))
             {
                 var target = s;
                 var m = new MenuItem { Header = s.Name, IsChecked = s.Id == g.SystemId };
                 m.Click += (o, e) => { g.SystemId = target.Id; g.Refresh(); Save(); RefreshAll(); };
                 sys.Items.Add(m);
             }
-            if (!g.IsSteam) menu.Items.Add(sys);
-            if (!g.NotInstalled) add("Show file in folder", () =>
+            if (!g.IsSteam && !g.IsPc) menu.Items.Add(sys);
+            if (g.IsSteam && !g.NotInstalled && !g.Removing) add("Uninstall", () => RemoveSteam(g));
+            if (!g.NotInstalled && !g.IsLink) add("Show file in folder", () =>
             {
-                if (g.IsSteam && Directory.Exists(g.Folder)) Process.Start("explorer.exe", "\"" + g.Folder + "\"");
-                else if (File.Exists(g.Path)) Process.Start("explorer.exe", "/select,\"" + g.Path + "\"");
+                if (g.IsSteam && Directory.Exists(g.Folder)) ShowInExplorer("\"" + g.Folder + "\"");
+                else if (File.Exists(g.Path)) ShowInExplorer("/select,\"" + g.Path + "\"");
                 else SetStatus(L.F("File not found: {0}", g.Path));
             });
             menu.Items.Add(new Separator());
@@ -941,15 +1005,11 @@ namespace EmuLauncher
 
         void ChooseCover(Game g)
         {
-            var d = new Microsoft.Win32.OpenFileDialog { Title = L.T("Choose cover image"), Filter = L.T("Images") + "|*.png;*.jpg;*.jpeg;*.webp;*.bmp" };
-            if (d.ShowDialog(win) != true) return;
+            var file = AskCover(win);
+            if (file == null) return;
             try
             {
-                var dir = Path.Combine(Store.DataDir, "covers");
-                Directory.CreateDirectory(dir);
-                var dest = Path.Combine(dir, Guid.NewGuid().ToString("N") + Path.GetExtension(d.FileName));
-                File.Copy(d.FileName, dest);
-                g.CoverPath = dest;
+                g.CoverPath = KeepCover(file);
                 g.Refresh();
                 Save();
                 ShowView();
@@ -961,8 +1021,10 @@ namespace EmuLauncher
         void Launch(Game g)
         {
             if (g == null || running != null) return;
+            if (g.IsSteam && removing != null) { SetStatus(L.F("{0} is still being removed. Try again in a moment.", removing.Title)); return; }
+            if (g.IsSteam && entering != null && !g.Installing) { SetStatus(L.F("Steam is still getting ready to install {0}. Try again in a moment.", entering.Title)); return; }
             if (g.IsSteam) { if (g.NotInstalled) InstallSteam(g); else LaunchSteam(g); return; }
-            if (!File.Exists(g.Path))
+            if (!g.IsLink && !File.Exists(g.Path))
             {
                 Sounds.Play(Sfx.Warn);
                 g.Missing = true;
@@ -971,6 +1033,7 @@ namespace EmuLauncher
                 SetStatus(L.F("File not found: {0}. If you moved it, add its new folder.", g.Path));
                 return;
             }
+            if (g.IsPc) { LaunchPc(g); return; }
             var emu = EmulatorOf(g.System);
             if (emu.NotFound)
             {
@@ -1002,6 +1065,7 @@ namespace EmuLauncher
                 var seconds = (DateTime.Now - started).TotalSeconds;
                 int code = p.ExitCode;
                 p.Dispose();
+                CoverReturn(g);
                 g.PlaySeconds += seconds;
                 running = null;
                 g.Refresh();
@@ -1013,14 +1077,18 @@ namespace EmuLauncher
                     ? L.F(needsBios ? "{0} closed very quickly. If the game did not start, check that the BIOS is set up, then open {0} from Settings to see what is missing."
                                     : "{0} closed very quickly. If the game did not start, open {0} from Settings to see what is missing.", emu.Name) + (code != 0 ? L.F(" (code {0})", code) : "")
                     : null);
-                if (win.WindowState == WindowState.Minimized) win.WindowState = WindowState.Normal;
-                win.Activate();
+                Ended(g);
+                ForgetTrophies(g); // there may be new ones
+                ShowTrophies();
+                BackupSoon(5);
             }));
             Sounds.Play(Sfx.Launch);
             running = g;
-            try { p.Start(); }
+            Cover(g);
+            try { p.Start(); watch.Follow(p.Id); }
             catch (Exception ex)
             {
+                Uncover();
                 running = null;
                 p.Dispose();
                 SetStatus(L.F("{0} could not be opened: {1}", emu.Name, ex.Message));
@@ -1031,15 +1099,20 @@ namespace EmuLauncher
             g.Refresh();
             Save();
             RefreshAll();
-            win.WindowState = WindowState.Minimized;
         }
 
         // Steam starts the game itself, so its own "running" mark tells when play begins and ends.
         async void LaunchSteam(Game g)
         {
             var id = g.Path.Substring(Steam.Scheme.Length);
-            try { Process.Start(new ProcessStartInfo(Steam.Exe, g.Path) { UseShellExecute = false }).Dispose(); }
-            catch (Exception ex) { SetStatus(L.F("{0} could not be opened: {1}", "Steam", ex.Message)); return; }
+            Cover(g);
+            try { 
+                // when Steam is not open yet, it starts in the tray instead of with its own window
+                var steam = Process.GetProcessesByName("steam");
+                foreach (var one in steam) one.Dispose();
+                Process.Start(new ProcessStartInfo(Steam.Exe, (steam.Length == 0 ? "-silent " : "") + g.Path) { UseShellExecute = false }).Dispose();
+            }
+            catch (Exception ex) { Uncover(); SetStatus(L.F("{0} could not be opened: {1}", "Steam", ex.Message)); return; }
             Sounds.Play(Sfx.Launch);
             running = g;
             hero = g;
@@ -1051,7 +1124,10 @@ namespace EmuLauncher
                 if ((DateTime.Now - asked).TotalSeconds > 90)
                 {
                     running = null;
+                    bool seen = Covered;
+                    Uncover();
                     RefreshAll();
+                    if (seen) { win.Activate(); ShowPlayed(g); }
                     SetStatus(L.F("{0} has not started yet. Steam may be updating it or waiting for an answer in its own window.", g.Title));
                     return;
                 }
@@ -1062,14 +1138,21 @@ namespace EmuLauncher
             g.Refresh();
             Save();
             RefreshAll();
-            win.WindowState = WindowState.Minimized;
+            if (loading == null && !returned) behind = true; // otherwise once its window is there
             // some games hand over from a launcher to the real program, so wait for a steady "not running"
             var ended = started;
-            for (int quiet = 0; quiet < 4; quiet++)
+            for (int quiet = 0; quiet < 16; quiet++)
             {
-                await Task.Delay(1000);
-                if (Steam.IsRunning(id)) { quiet = -1; ended = DateTime.Now; }
+                await Task.Delay(250);
+                if (Steam.IsRunning(id))
+                {
+                    if (returned) StepAside(); // it may have been only the launcher that closed
+                    quiet = -1;
+                    ended = DateTime.Now;
+                }
+                else if (!returned && gameWindow != IntPtr.Zero && !Win32.IsWindow(gameWindow)) BackAtOnce(g);
             }
+            CoverReturn(g);
             g.PlaySeconds += (ended - started).TotalSeconds;
             trophies.Remove(TrophyKey(g)); // there may be new ones
             running = null;
@@ -1077,8 +1160,7 @@ namespace EmuLauncher
             Save();
             RefreshAll();
             SetStatus(null);
-            if (win.WindowState == WindowState.Minimized) win.WindowState = WindowState.Normal;
-            win.Activate();
+            Ended(g);
         }
 
         // ---------- library ----------
@@ -1159,6 +1241,7 @@ namespace EmuLauncher
             MarkSteam();
             Save();
             RefreshAll();
+            FindInstalls();
             if (added != null)
             {
                 int more = Visible.Count(g => g.IsSteam) - before;
@@ -1230,42 +1313,57 @@ namespace EmuLauncher
             finally { upscaling = false; }
         }
 
+        // the system whose page is open: games that do not say where they belong are taken for its own
+        GameSystem OpenSystem { get { return GameList ? GameSystem.Get(view) : null; } }
+
+        // nothing can be dragged in while Explorer is closed
+        string HowToAdd { get { return data.FullConsole ? "Choose a folder or game files with the buttons for adding. Each game is sorted by system automatically." : "Drop a folder or game files anywhere in this window. Each game is sorted by system automatically."; } }
+
         void AddFolder()
         {
-            using (var d = new System.Windows.Forms.FolderBrowserDialog { Description = L.T("Choose the folder that holds your games") })
-                if (d.ShowDialog() == System.Windows.Forms.DialogResult.OK) Import(new[] { d.SelectedPath });
+            var system = OpenSystem;
+            var folder = ChooseFiles(L.T("Choose the folder that holds your games"), null, null);
+            if (folder != null) Import(folder, system);
         }
 
         void AddFiles()
         {
-            var d = new Microsoft.Win32.OpenFileDialog
-            {
-                Title = L.T("Choose game files"), Multiselect = true,
-                Filter = L.T("Game files") + "|*.gb;*.sgb;*.gbc;*.cgb;*.gba;*.agb;*.nds;*.dsi;*.srl;*.3ds;*.cci;*.cxi;*.3dsx;*.zcci;*.zcxi;*.z3dsx;*.nes;*.fds;*.unf;*.unif;*.n64;*.z64;*.v64;*.zip;*.iso;*.bin;*.img;*.mdf;*.cue;*.chd;*.cso;*.pbp;*.m3u" + string.Concat(GameSystem.All.Where(s => s.Own && Shown(s)).SelectMany(s => s.Extensions).Select(x => ";*" + x)) + "|" + L.T("All files") + "|*.*"
-            };
-            if (d.ShowDialog(win) == true) Import(d.FileNames);
+            var system = OpenSystem;
+            var types = system != null ? Scanner.TypesOf(system).ToList()
+                : ".gb .sgb .gbc .cgb .gba .agb .nds .dsi .srl .3ds .cci .cxi .3dsx .zcci .zcxi .z3dsx .nes .fds .unf .unif .n64 .z64 .v64 .zip .iso .bin .img .mdf .cue .chd .cso .pbp .m3u".Split(' ')
+                    .Concat(GameSystem.All.Where(s => s.Own && Shown(s)).SelectMany(s => s.Extensions)).ToList();
+            var files = ChooseFiles(L.T("Choose game files"), types, system != null ? system.Name : L.T("Game files"));
+            if (files != null) Import(files, system);
         }
 
-        void Import(string[] paths)
+        void Import(string[] paths, GameSystem system = null)
         {
+            var programs = paths.Where(PcGame.Takes).ToList();
+            if (programs.Count > 0)
+            {
+                ImportPc(programs);
+                paths = paths.Except(programs).ToArray();
+                if (paths.Length == 0) return;
+            }
             if (scanning) { SetStatus(L.T("A scan is still running. Try again when it finishes.")); return; }
             foreach (var p in paths.Where(Directory.Exists))
                 if (!data.Folders.Any(f => f.Path.Equals(p, StringComparison.OrdinalIgnoreCase))) data.Folders.Add(new RomFolder { Path = p });
             ShowFolders();
             Save();
-            RunScan(paths, true);
+            RunScan(paths, true, system);
         }
 
-        async void RunScan(string[] paths, bool report)
+        async void RunScan(string[] paths, bool report, GameSystem system = null)
         {
             if (scanning) return;
             scanning = true;
             if (report) SetStatus(L.T("Looking for games..."));
             try
             {
-                var r = await Task.Run(() => Scanner.Scan(paths));
+                var r = await Task.Run(() => Scanner.Scan(paths, system));
                 var known = data.Games.ToDictionary(g => g.Path, StringComparer.OrdinalIgnoreCase);
                 int added = 0;
+                var elsewhere = new List<Game>(); // added from the page of a system, but clearly made for another one
                 foreach (var g in r.Games)
                 {
                     Game old;
@@ -1275,6 +1373,7 @@ namespace EmuLauncher
                         data.Games.Add(g);
                         known[g.Path] = g;
                         added++;
+                        if (system != null && g.SystemId != system.Id) elsewhere.Add(g);
                         continue;
                     }
                     // adding a removed game's own file again brings it back; a folder scan does not
@@ -1288,6 +1387,7 @@ namespace EmuLauncher
                 if (report || added > 0 || r.Errors.Count > 0)
                 {
                     var msg = added > 0 ? L.F("{0} added.", L.N(added, "game")) : L.T("No new games found.");
+                    if (elsewhere.Count > 0) msg += L.F(" {0} went to {1}, the system they are made for.", L.N(elsewhere.Count, "game"), string.Join(", ", elsewhere.Select(g => g.System.Name).Distinct()));
                     if (r.Unknown > 0) msg += L.F(" Skipped {0} with no recognizable system. Put them in a folder named PS1, PS2 or PSP and scan again.", L.N(r.Unknown, "file"));
                     if (r.Errors.Count > 0) msg += L.F(" Could not read {0}: {1}", L.N(r.Errors.Count, "item"), r.Errors[0]);
                     SetStatus(msg);
@@ -1356,7 +1456,7 @@ namespace EmuLauncher
 
         async void CheckMissing()
         {
-            var games = data.Games.Where(g => !g.IsSteam).ToList();
+            var games = data.Games.Where(g => !g.IsSteam && !g.IsLink).ToList();
             var missing = await Task.Run(() => new HashSet<Game>(games.Where(g => !File.Exists(g.Path))));
             foreach (var g in games)
                 if (g.Missing != missing.Contains(g)) { g.Missing = !g.Missing; g.Refresh(); }
@@ -1388,6 +1488,8 @@ namespace EmuLauncher
 
         void OnEmulatorButton(object sender, RoutedEventArgs e)
         {
+            var choice = e.OriginalSource as RadioButton;
+            if (choice != null) { OnPreset((Emulator)choice.DataContext, (string)choice.Tag); return; }
             var b = e.OriginalSource as Button;
             var link = b == null ? null : b.DataContext as EmuLink;
             if (link != null)
@@ -1406,6 +1508,9 @@ namespace EmuLauncher
                     try { Process.Start(emu.StartInfo("")); }
                     catch (Exception ex) { SetStatus(L.F("{0} could not be opened: {1}", emu.Name, ex.Message)); }
                     break;
+                case "original":
+                    OnPreset(emu, "original");
+                    break;
                 case "site":
                     OpenPage(emu.Site);
                     break;
@@ -1423,7 +1528,7 @@ namespace EmuLauncher
             try
             {
                 Directory.CreateDirectory(path); // the emulator only makes it on its first start
-                Process.Start("explorer.exe", "\"" + path + "\"");
+                ShowInExplorer("\"" + path + "\"");
             }
             catch (Exception ex) { SetStatus(L.F("{0} could not be opened: {1}", path, ex.Message)); }
         }

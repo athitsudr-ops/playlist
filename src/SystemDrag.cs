@@ -145,6 +145,7 @@ namespace EmuLauncher
             row.Lifted = true;
             row.Refresh();
             SetStatus(L.T("Move it with up and down, then press again to put it down."));
+            QueueHints();
         }
 
         bool PutDown()
@@ -153,6 +154,7 @@ namespace EmuLauncher
             lifted = null;
             foreach (var r in rows.Where(r => r.Lifted)) { r.Lifted = false; r.Refresh(); }
             SetStatus(null);
+            QueueHints();
             return true;
         }
 

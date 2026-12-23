@@ -211,7 +211,7 @@ namespace EmuLauncher
             { "ii", "2" }, { "iii", "3" }, { "iv", "4" }, { "vi", "6" }, { "vii", "7" }, { "viii", "8" }, { "ix", "9" }, { "xi", "11" }, { "xii", "12" }
         };
 
-        static string[] Tokens(string name)
+        internal static string[] Tokens(string name)
         {
             name = Regex.Replace(name, @"\([^)]*\)|\[[^\]]*\]", " ");
             var s = new StringBuilder();

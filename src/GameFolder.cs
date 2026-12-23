@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -23,7 +22,7 @@ namespace EmuLauncher
 
         string[] SystemFolders()
         {
-            return GameSystem.All.Where(s => !s.Own && s.Id != "steam" && Shown(s)).Select(s => s.Id).ToArray();
+            return GameSystem.All.Where(s => !s.Own && s.Id != "steam" && s.Id != "pc" && Shown(s)).Select(s => s.Id).ToArray();
         }
 
         // Creates what is missing and leaves everything that is there alone. Returns the full path.
@@ -70,9 +69,8 @@ namespace EmuLauncher
 
             browse.Click += (s, e) =>
             {
-                using (var d = new System.Windows.Forms.FolderBrowserDialog { Description = L.T("Choose where to create the folder") })
-                    if (d.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                        box.Text = Path.GetFileName(d.SelectedPath).Equals("games", StringComparison.OrdinalIgnoreCase) ? d.SelectedPath : Path.Combine(d.SelectedPath, "Games");
+                var at = ChooseFiles(L.T("Choose where to create the folder"), null, null);
+                if (at != null) box.Text = Path.GetFileName(at[0]).Equals("games", StringComparison.OrdinalIgnoreCase) ? at[0] : Path.Combine(at[0], "Games");
             };
             string made = null;
             var dlg = Dialog(title, panel, 560);
@@ -104,8 +102,7 @@ namespace EmuLauncher
             ShowFolders();
             SetStatus(L.F("{0} is ready. Put your games in it, then press Scan again.", path));
             Sounds.Play(Sfx.Success);
-            try { Process.Start("explorer.exe", "\"" + path + "\"").Dispose(); }
-            catch (System.ComponentModel.Win32Exception) { } // the folder is there either way
+            if (!data.FullConsole) ShowInExplorer("\"" + path + "\""); // there it would bring back the desktop, which nobody asked for
         }
     }
 }

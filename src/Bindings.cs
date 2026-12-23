@@ -72,12 +72,28 @@ namespace EmuLauncher
                 Make("left", "Move left", "Left", "", "Left"), Make("right", "Move right", "Right", "", "Right"),
                 Make("confirm", "Select or play", "Enter", "", "South"),
                 Make("back", "Go back", "Backspace", "X1", "East"),
+                Make("home", "Go to the home page", "Alt+Home", "", "Home"),
                 Make("favorite", "Add or remove favorite", "F", "", "West"),
                 Make("more", "Game options", "M", "Middle", "North"),
                 Make("prev", "Previous section", "Q", "", ""), Make("next", "Next section", "E", "X2", ""),
+                Make("prevtab", "Previous tab at the top", "Ctrl+PageUp", "", "L1"), Make("nexttab", "Next tab at the top", "Ctrl+Next", "", "R1"),
                 Make("search", "Search", "Ctrl+F", "", "Select"),
-                Make("fullscreen", "Fullscreen on or off", "F11", "", "Start"),
+                Make("power", "Shutdown options", "F10", "", "R3"),
             };
+            // these came later: a button that was given to something else before keeps doing that
+            foreach (var s in Rows.Where(r => r.Id == "prevtab" || r.Id == "nexttab").SelectMany(r => r.Slots))
+                if (s.Value != "" && Rows.SelectMany(r => r.Slots).Any(o => o != s && o.Device == s.Device && o.Value == s.Value)) s.Value = "";
+            KeepDirections();
+        }
+
+        static readonly string[] Directions = { "up", "down", "left", "right" };
+
+        // Without one of its directions a controller or keyboard gets stuck on a page, so an empty one goes back to its default
+        // as soon as nothing else uses that button.
+        void KeepDirections()
+        {
+            foreach (var s in Rows.Where(r => Directions.Contains(r.Id)).SelectMany(r => r.Slots))
+                if (s.Value == "" && s.Default != "" && Find(s.Device, s.Default) == null) Store(s, s.Default);
         }
 
         BindRow Make(string id, string label, string key, string mouse, string pad)
@@ -96,6 +112,8 @@ namespace EmuLauncher
             return new BindSlot { Row = row, Device = d, Default = normal, Value = value };
         }
 
+        public BindRow Row(string id) { return Rows.First(r => r.Id == id); }
+
         public BindSlot Find(Device d, string value)
         {
             return value == "" ? null : Rows.SelectMany(r => r.Slots).FirstOrDefault(s => s.Device == d && s.Value == value);
@@ -108,6 +126,7 @@ namespace EmuLauncher
             if (other == slot) other = null;
             if (other != null) Store(other, "");
             Store(slot, value);
+            KeepDirections();
             return other;
         }
 
@@ -146,7 +165,7 @@ namespace EmuLauncher
 
         static readonly Dictionary<string, string> KeyNames = new Dictionary<string, string>
         {
-            { "Up", "\u2191" }, { "Down", "\u2193" }, { "Left", "\u2190" }, { "Right", "\u2192" }, { "Next", "Page Down" }, { "PageUp", "Page Up" }, { "Capital", "Caps Lock" },
+            { "Escape", "Esc" }, { "Return", "Enter" }, { "Up", "\u2191" }, { "Down", "\u2193" }, { "Left", "\u2190" }, { "Right", "\u2192" }, { "Next", "Page Down" }, { "PageUp", "Page Up" }, { "Capital", "Caps Lock" },
             { "OemMinus", "-" }, { "OemPlus", "=" }, { "OemComma", "," }, { "OemPeriod", "." }, { "OemQuestion", "/" }, { "Oem1", ";" }, { "OemQuotes", "'" },
             { "OemOpenBrackets", "[" }, { "Oem6", "]" }, { "Oem5", "\\" }, { "Oem3", "`" }
         };
@@ -154,7 +173,7 @@ namespace EmuLauncher
         public static string Show(Device d, string value)
         {
             if (d == Device.Mouse) return L.T(value == "Middle" ? "Wheel click" : value == "X1" ? "Side button 1" : "Side button 2");
-            if (d == Device.Pad) return ShowPad(value);
+            if (d == Device.Pad) return PadName(value, EmuLauncher.Pad.Style);
             int plus = value.LastIndexOf('+');
             string start = value.Substring(0, plus + 1), key = value.Substring(plus + 1), name;
             if (KeyNames.TryGetValue(key, out name)) key = name;
@@ -163,10 +182,10 @@ namespace EmuLauncher
             return start.Replace("+", " + ") + key;
         }
 
-        static string ShowPad(string value)
+        public static string PadName(string value, string style)
         {
             // Sony, Xbox, Nintendo
-            int n = EmuLauncher.Pad.Style == "xbox" ? 1 : EmuLauncher.Pad.Style == "nintendo" ? 2 : 0;
+            int n = style == "xbox" ? 1 : style == "nintendo" ? 2 : 0;
             switch (value)
             {
                 case "South": return new[] { "Cross", "A", "B" }[n];
@@ -179,6 +198,7 @@ namespace EmuLauncher
                 case "R2": return new[] { "R2", "RT", "ZR" }[n];
                 case "Select": return new[] { "Create", "View", "-" }[n];
                 case "Start": return new[] { "Options", "Menu", "+" }[n];
+                case "Home": return new[] { "PS", "Guide", "Home" }[n];
                 case "Up": case "Down": case "Left": case "Right": return "D-pad " + KeyNames[value];
                 default: return value;
             }

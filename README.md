@@ -5,8 +5,8 @@ A Windows launcher that puts your emulators and installed Steam games in one mon
 
 ## Screenshots · ภาพหน้าจอ
 
-The games and covers in these pictures are made up. They show the version in development, so some parts differ from the latest release.
-เกมและปกในภาพเป็นของสมมติ ภาพมาจากเวอร์ชันที่กำลังพัฒนา บางส่วนจึงต่างจากเวอร์ชันล่าสุดใน Releases
+The games and covers in these pictures are made up.
+เกมและปกในภาพเป็นของสมมติ
 
 **Home · หน้าหลัก**
 ![Home page](docs/home.png)
@@ -25,13 +25,22 @@ The games and covers in these pictures are made up. They show the version in dev
 ไฟล์ยังไม่ได้ลงลายเซ็นดิจิทัล Windows SmartScreen จึงอาจเตือนก่อนเปิด
 
 - รองรับ Game Boy, GBC, GBA, DS, 3DS, NES, N64, PS1, PS2, PSP และเกม Steam
+- หมวด PC: เพิ่มไฟล์ .exe หรือ shortcut เป็นเกม เลือกปกเอง และระบุชื่อ process ได้สำหรับเกมที่เปิดผ่าน launcher
 - เลือกเกมจากปกเรียงแบบ iPod หรือสลับเป็นตาราง
 - จัดเรียง นำออก หรือเพิ่มเครื่องเกมเองได้ในการตั้งค่า ใช้กับอีมูเลเตอร์ใดก็ได้
 - หน้าเบราว์เซอร์พร้อมทางลัด เปิดเว็บในแอปได้เลย หรือเลือกเบราว์เซอร์อื่นเอง
 - เชื่อมบัญชี Steam ด้วย Web API key ของคุณเอง เพื่อดูเกมทั้งหมดในบัญชี ติดตั้งเกม และดู achievement (ไม่บังคับ)
+- ติดตั้งเกม Steam โดยเลือกที่เก็บใน Playlist และดูสถานะได้ ส่วนเกมที่มีข้อตกลงการใช้งานจะติดตั้งผ่านหน้าต่างของ Steam และถอนการติดตั้งได้จากเมนูของเกม
 - ค้นหาภาพปกให้อัตโนมัติ และอัพสเกลปกด้วย AI ในเครื่อง (ต้องมีการ์ดจอที่รองรับ Vulkan)
 - ใช้เมาส์ คีย์บอร์ด หรือจอย (DualSense, DualShock 4, XInput และอื่นๆ) และตั้งปุ่มเองได้
+- จอย XInput, DualSense และ DualShock 4 สั่นเบาๆ เมื่อเลื่อนและกดยืนยัน ปิดได้ในการตั้งค่า
+- พรีเซ็ตกราฟิกสำหรับ DuckStation, PCSX2 และ PPSSPP สำรองค่าเดิมก่อนแก้ และคืนค่าเดิมได้
 - ภาษาไทยและอังกฤษ ธีมมืดและสว่าง เพลงประกอบและเสียงเอฟเฟกต์
+- สำรองคลังเกมและเซฟของอีมูเลเตอร์อัตโนมัติที่ `Documents\Playlist Backup` เก็บ 10 ชุดล่าสุด และกู้คืนได้จากการตั้งค่า
+- เชื่อมบัญชี RetroAchievements ด้วย Web API key ของคุณเอง เพื่อดู achievement ของเกมอีมูเลเตอร์ (ไม่บังคับ)
+- พักหน้าจอเป็นปกเกมที่ลงไว้ในเครื่องทีละเกมเมื่อไม่ได้ใช้
+- โหมด Full console: ปิด Windows Explorer ระหว่างใช้ Playlist และเปิดกลับเมื่อปิดโปรแกรม
+- เลือกไฟล์เกม เชื่อมต่อ Wi-Fi และจับคู่อุปกรณ์ Bluetooth ด้วยจอยได้จากในแอป
 
 ### สเปกขั้นต่ำ
 
@@ -59,13 +68,22 @@ The games and covers in these pictures are made up. They show the version in dev
 The file is not signed, so Windows SmartScreen may warn before opening it.
 
 - Game Boy, GBC, GBA, DS, 3DS, NES, N64, PS1, PS2, PSP and Steam
+- PC games: add an .exe or a shortcut, choose the cover, and name the process of a game that opens through its own launcher
 - Flip through your games as a row of covers, like the album covers on an iPod, or switch to a grid
 - Reorder or remove systems in the settings, and add your own with any emulator
 - A browser page with shortcuts; websites open inside the app, or in another browser you choose
 - Connect your Steam account with your own Web API key to see every game you own, install them and see achievements (optional)
+- Install Steam games by choosing the place in Playlist, and follow the progress there; games with a licence agreement go through Steam's own window. Uninstall them from the game's menu
 - Finds covers automatically and enlarges them with AI on your PC (needs a Vulkan graphics card)
 - Mouse, keyboard or controller (DualSense, DualShock 4, XInput and others) with your own key bindings
+- Light vibration when moving and selecting on XInput controllers, DualSense and DualShock 4; it can be switched off
+- Graphics presets for DuckStation, PCSX2 and PPSSPP; your settings are copied first and can be restored
 - Thai and English, dark and light, ambient music and interface sounds
+- Backs up your library and emulator saves by itself to `Documents\Playlist Backup`, keeps the last 10 and restores them from the settings
+- Connect RetroAchievements with your own Web API key to see achievements for emulator games (optional)
+- A screensaver that shows your installed games one cover at a time when nothing is pressed
+- Full console mode: closes Windows Explorer while Playlist is open and brings it back when it closes
+- Choose game files, join Wi-Fi networks and pair Bluetooth devices with the controller, inside the app
 
 ### Minimum requirements
 
@@ -89,7 +107,7 @@ The app can install the emulators from its settings (through winget).
 
 **What goes online:** cover lookups go to the libretro thumbnail collection on GitHub and, for Steam games, to Steam's
 image server. The app asks GitHub for the newest release when it opens and when you press the update button; it installs nothing by itself. If you connect a Steam account, your key and account number go to
-Steam's Web API, and to nobody else, to read your games and achievements; achievement pictures come from Steam's image server. The key is kept encrypted on your PC (`data\steam.key`). Text typed on the browser page that is not an address is searched with Google. Websites you open inside the app run in Microsoft WebView2, which keeps their cookies and sign-ins in `data\web` and may contact Microsoft like Edge does, for example to check for dangerous sites; "Clear browsing data" deletes them. Nothing else is sent by the app. The check when opening and automatic covers can be switched off in the settings.
+Steam's Web API, and to nobody else, to read your games and achievements; achievement pictures come from Steam's image server. The key is kept encrypted on your PC (`data\steam.key`). If you connect RetroAchievements, your user name and key go to that site, and to nobody else, to read its game lists and your achievements; the pictures come from its image server. That key is kept the same way (`data\retro.key`). Backups stay on your PC and hold no keys. Text typed on the browser page that is not an address is searched with Google. Websites you open inside the app run in Microsoft WebView2, which keeps their cookies and sign-ins in `data\web` and may contact Microsoft like Edge does, for example to check for dangerous sites; "Clear browsing data" deletes them. Nothing else is sent by the app. The check when opening and automatic covers can be switched off in the settings.
 
 ## Emulators · อีมูเลเตอร์
 

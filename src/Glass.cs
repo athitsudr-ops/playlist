@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
+using Microsoft.Win32;
 
 namespace EmuLauncher
 {
@@ -34,7 +35,8 @@ namespace EmuLauncher
             Tint = 1;
             AddVisualChild(pane);
             Changed += Redraw;
-            Motion.Tick += dt => { if (live != null && IsVisible) pane.Update(this, Position()); };
+            Motion.Scene += dt => { if (live != null && !Motion.Still && IsVisible) pane.Update(this, Position()); };
+            Motion.LiteChanged += pane.Pick;
             LayoutUpdated += (s, e) =>
             {
                 if (!IsVisible) return;
@@ -56,7 +58,8 @@ namespace EmuLauncher
             if (w < 8 || h < 8 || live != null) return; // the shader reads the backdrop by itself
             if ((RenderCapability.Tier >> 16) >= 2 && RenderCapability.IsPixelShaderVersionSupported(3, 0))
             {
-                live = new BitmapCacheBrush(source) { BitmapCache = new BitmapCache(0.33) };
+                // not a BitmapCacheBrush: once a game has changed the mode of the screen, WPF compiles that one anew in every frame
+                live = new VisualBrush(source) { Stretch = Stretch.Fill };
                 if (Changed != null) Changed();
                 return;
             }
@@ -136,6 +139,8 @@ namespace EmuLauncher
                 InvalidateVisual();
             }
 
+            public void Pick() { if (effect != null) effect.Pick(); }
+
             public void Update(Glass g, Point at)
             {
                 if (effect == null || backdrop == null) return;
@@ -156,7 +161,7 @@ namespace EmuLauncher
 
     class LiquidEffect : ShaderEffect
     {
-        static readonly PixelShader Shader = Load("LiquidGlass.ps");
+        static readonly PixelShader Shader = Load("LiquidGlass.ps"), Light8 = Load("LiquidGlassLite.ps");
 
         internal static PixelShader Load(string name)
         {
@@ -185,9 +190,11 @@ namespace EmuLauncher
 
         public Point4D Tone { get { return (Point4D)GetValue(ToneProperty); } set { SetValue(ToneProperty, value); } }
 
+        public void Pick() { PixelShader = Motion.Lite ? Light8 : Shader; }
+
         public LiquidEffect()
         {
-            PixelShader = Shader;
+            Pick();
             foreach (var p in new[] { BackProperty, PanelProperty, SceneProperty, LightProperty, RippleProperty, ToneProperty }) UpdateShaderValue(p);
         }
     }
@@ -204,6 +211,11 @@ namespace EmuLauncher
         readonly Point4D[] quiet = { new Point4D(-9000, 0, 1, 1), new Point4D(-9000, 0, 1, 1) };
         Point before;
         double phase, stir;
+        bool changed; // the mode of the screen, since the start
+        static event Action Spoiled;
+
+        // a game has been in front: it may have changed the screen in ways that Windows does not report
+        public static void PlayedOver() { if (Spoiled != null) Spoiled(); }
 
         // The highlights fade behind these elements so that their text stays easy to read.
         public double HeroHalf = 230; // half the width the big title takes up
@@ -213,15 +225,37 @@ namespace EmuLauncher
         public LiquidBackdrop()
         {
             Effect = effect;
-            Motion.Tick += dt =>
+            Motion.LiteChanged += () =>
             {
-                if (dt < 1) Sway(dt); // the long step sent when the window loses focus just freezes the surface
+                effect.Pick();
+                Array.Clear(at, 0, at.Length);
+                Array.Clear(speed, 0, speed.Length);
+                stir = 0;
+                Halve();
+                Update();
+            };
+            Motion.Scene += dt =>
+            {
+                if (dt < 1 && Motion.Lite) phase += dt * 0.55;
+                else if (dt < 1) Sway(dt); // the long step sent when the window loses focus just freezes the surface
                 for (int i = 0; i < 2; i++) FollowText(i, dt);
                 Update();
             };
             SizeChanged += (s, e) => Update();
+            Action spoil = () => { changed = true; Halve(); };
+            Spoiled += spoil;
+            EventHandler mode = (s, e) => Dispatcher.BeginInvoke(spoil);
+            SystemEvents.DisplaySettingsChanged += mode;
+            Dispatcher.ShutdownStarted += (s, e) => SystemEvents.DisplaySettingsChanged -= mode;
         }
 
+        // In performance mode it is drawn at half the size and enlarged. The cache has to sit around the effect, or it would only
+        // hold what goes into it. After a game has changed the mode of the screen a cache costs far more than it saves (see Glass).
+        void Halve()
+        {
+            var around = Parent as UIElement;
+            if (around != null) around.CacheMode = Motion.Lite && !changed ? new BitmapCache(0.5) : null;
+        }
         public void Update()
         {
             effect.Scene = new Point4D(Math.Max(1, ActualWidth), Math.Max(1, ActualHeight), phase, Theme.Light ? 1 : 0);
@@ -284,7 +318,7 @@ namespace EmuLauncher
 
     class BackdropEffect : ShaderEffect
     {
-        static readonly PixelShader Shader = LiquidEffect.Load("LiquidBackdrop.ps");
+        static readonly PixelShader Shader = LiquidEffect.Load("LiquidBackdrop.ps"), Simple = LiquidEffect.Load("LiquidBackdropLite.ps");
         public static readonly DependencyProperty SceneProperty = Constant("Scene", 0), LightProperty = Constant("Light", 1),
             QuietProperty = Constant("Quiet", 2), Quiet2Property = Constant("Quiet2", 3);
         static readonly DependencyProperty[] Flow = MakeFlow();
@@ -307,9 +341,11 @@ namespace EmuLauncher
         public Point4D Quiet2 { get { return (Point4D)GetValue(Quiet2Property); } set { SetValue(Quiet2Property, value); } }
         public void SetFlow(int i, Point4D value) { SetValue(Flow[i], value); }
 
+        public void Pick() { PixelShader = Motion.Lite ? Simple : Shader; }
+
         public BackdropEffect()
         {
-            PixelShader = Shader;
+            Pick();
             foreach (var p in new[] { SceneProperty, LightProperty, QuietProperty, Quiet2Property }) UpdateShaderValue(p);
             foreach (var p in Flow) UpdateShaderValue(p);
         }

@@ -33,6 +33,19 @@ namespace EmuLauncher
 
         public bool Found { get { return !string.IsNullOrEmpty(Setting.Path) && File.Exists(Setting.Path); } }
         public bool NotFound { get { return !Found; } }
+        public bool HasPresets { get { return Found && Presets.Has(Id); } }
+        public bool IsMine { get { return Setting.Preset == null; } }
+        public bool IsFast { get { return Setting.Preset == "fast"; } }
+        public bool IsBalanced { get { return Setting.Preset == "balanced"; } }
+        public bool IsPretty { get { return Setting.Preset == "pretty"; } }
+        public bool HasOriginal
+        {
+            get
+            {
+                try { return HasPresets && File.Exists(Presets.CopyOf(Presets.FileOf(Id, Setting.Path))); }
+                catch (Exception) { return false; } // a folder that cannot be read
+            }
+        }
         public string PathText { get { return Found ? Setting.Path : L.T("Not found on this PC"); } }
 
         public string Args

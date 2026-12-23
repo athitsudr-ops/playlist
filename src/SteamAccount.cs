@@ -39,7 +39,8 @@ namespace EmuLauncher
             });
             Click("Trophies", () => ShowAchievements(Selected));
             trophyTimer.Tick += (s, e) => { trophyTimer.Stop(); AskTrophies(); };
-            installTimer.Tick += (s, e) => LookForInstalled();
+            installTimer.Tick += (s, e) => LookAtInstalls();
+            Click("InstallNav", PressInstall);
             ShowAccount();
         }
 
@@ -140,44 +141,27 @@ namespace EmuLauncher
             if (data.AutoCovers) FetchSteamArt();
         }
 
-        // ---------- installing ----------
-
-        readonly HashSet<Game> installing = new HashSet<Game>();
-        readonly DispatcherTimer installTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
-
-        // Steam asks where to put the game and downloads it; this only notices when it is done.
-        void InstallSteam(Game g)
-        {
-            try { Process.Start(new ProcessStartInfo(Steam.Exe, "steam://install/" + g.Path.Substring(Steam.Scheme.Length)) { UseShellExecute = false }).Dispose(); }
-            catch (Exception ex) { SetStatus(L.F("{0} could not be opened: {1}", "Steam", ex.Message)); return; }
-            Sounds.Play(Sfx.Click);
-            SetStatus(L.F("Continue in Steam to install {0}. It can be played here once Steam is done.", g.Title));
-            installing.Add(g);
-            installTimer.Start();
-        }
-
-        async void LookForInstalled()
-        {
-            installTimer.Stop();
-            var waiting = installing.ToList();
-            List<Game> done;
-            try { done = await Task.Run(() => waiting.Where(g => Steam.IsInstalled(g.Path.Substring(Steam.Scheme.Length))).ToList()); }
-            catch (Exception) { done = new List<Game>(); } // Steam is just writing the file
-            foreach (var g in done) installing.Remove(g);
-            if (done.Count > 0)
-            {
-                SyncSteam();
-                SetStatus(L.F("{0} is installed and ready to play.", string.Join(", ", done.Select(g => g.Title))));
-                Sounds.Play(Sfx.Success);
-            }
-            if (installing.Count > 0) installTimer.Start();
-        }
-
         // ---------- achievements ----------
 
         class Trophy { public List<SteamWeb.Achievement> List; public DateTime At; }
         readonly Dictionary<string, Trophy> trophies = new Dictionary<string, Trophy>();
         readonly DispatcherTimer trophyTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) }; // not for every cover that flies by
+
+        static bool HasTrophies(Game g) { return g != null && (g.IsSteam ? SteamWeb.HasKey : Retro.Connected && g.RetroId >= 0 && Retro.Knows(g.SystemId)); }
+
+        void ForgetTrophies(Game g) { trophies.Remove(g.Path + "|th"); trophies.Remove(g.Path + "|en"); }
+
+        // from Steam or RetroAchievements; an empty list when there are none or the game is not known there
+        async Task<List<SteamWeb.Achievement>> ReadTrophies(Game g)
+        {
+            bool thai = L.Thai;
+            if (g.IsSteam) return await Task.Run(() => SteamWeb.Achievements(SteamWeb.Key(), g.Path.Substring(Steam.Scheme.Length), thai));
+            string system = g.SystemId, path = g.Path, title = g.Title;
+            int id = g.RetroId;
+            var answer = await Task.Run(() => Retro.Look(system, path, title, id));
+            if (id == 0 && g.RetroId == 0 && answer.Id > 0 && g.SystemId == system) { g.RetroId = answer.Id; Save(); }
+            return answer.List;
+        }
 
         static string TrophyKey(Game g) { return g.Path + (L.Thai ? "|th" : "|en"); }
 
@@ -189,7 +173,7 @@ namespace EmuLauncher
             trophyTimer.Stop();
             var g = TrophyGame;
             Trophy t = null;
-            bool can = g != null && g.IsSteam && SteamWeb.HasKey;
+            bool can = HasTrophies(g);
             if (can) trophies.TryGetValue(TrophyKey(g), out t);
             bool any = t != null && t.List != null && t.List.Count > 0;
             var count = any ? t.List.Count(a => a.Done) + "/" + t.List.Count : "";
@@ -204,14 +188,12 @@ namespace EmuLauncher
         async void AskTrophies()
         {
             var g = TrophyGame;
-            if (g == null || !g.IsSteam) return;
+            if (!HasTrophies(g)) return;
             var name = TrophyKey(g);
-            bool thai = L.Thai;
-            var id = g.Path.Substring(Steam.Scheme.Length);
             Trophy t;
             if (!trophies.TryGetValue(name, out t)) trophies[name] = t = new Trophy();
             t.At = DateTime.UtcNow;
-            try { t.List = await Task.Run(() => SteamWeb.Achievements(SteamWeb.Key(), id, thai)); }
+            try { t.List = await ReadTrophies(g); }
             catch (Exception) { return; } // offline: the game page works without them
             if (TrophyGame == g) ShowTrophies();
         }
@@ -224,14 +206,18 @@ namespace EmuLauncher
             var list = t == null ? null : t.List;
             if (list == null)
             {
-                bool thai = L.Thai;
                 var name = TrophyKey(g);
-                try { list = await Task.Run(() => SteamWeb.Achievements(SteamWeb.Key(), g.Path.Substring(Steam.Scheme.Length), thai)); }
+                try { list = await ReadTrophies(g); }
                 catch (Exception ex) { SetStatus(L.F("The achievements could not be read: {0}", ex.Message)); return; }
                 trophies[name] = new Trophy { List = list, At = DateTime.UtcNow };
                 ShowTrophies();
             }
-            if (list.Count == 0) { SetStatus(L.F("Steam shows no achievements for {0}.", g.Title)); return; }
+            if (list.Count == 0)
+            {
+                if (!g.IsSteam && g.RetroId == 0) ChooseRetro(g); // not recognized
+                else SetStatus(L.F(g.IsSteam ? "Steam shows no achievements for {0}." : "RetroAchievements has no achievements for {0}.", g.Title));
+                return;
+            }
 
             var soft = (Brush)win.FindResource("Soft");
             var edge = (Brush)win.FindResource("Line");
@@ -274,16 +260,17 @@ namespace EmuLauncher
             dlg.Loaded += (s, e) => scroll.Focus(); // so that up and down scroll at once
             bool open = true;
             dlg.Closed += (s, e) => open = false;
-            ShowPictures(g.Path.Substring(Steam.Scheme.Length), list, frames, () => open);
+            ShowPictures(g, list, frames, () => open);
             dlg.ShowDialog();
         }
 
         // Puts the pictures into the open list from the top down, a few at a time. Without them the list still reads fine.
-        async void ShowPictures(string id, List<SteamWeb.Achievement> list, Dictionary<SteamWeb.Achievement, Border> frames, Func<bool> open)
+        async void ShowPictures(Game g, List<SteamWeb.Achievement> list, Dictionary<SteamWeb.Achievement, Border> frames, Func<bool> open)
         {
             try
             {
-                if (list.All(a => a.Picture == null)) await Task.Run(() => SteamWeb.FindPictures(SteamWeb.Key(), id, list));
+                bool steam = g.IsSteam;
+                if (steam && list.All(a => a.Picture == null)) await Task.Run(() => SteamWeb.FindPictures(SteamWeb.Key(), g.Path.Substring(Steam.Scheme.Length), list));
                 var left = new Queue<SteamWeb.Achievement>(list.Where(a => a.Picture != null));
                 Func<Task> work = async () =>
                 {
@@ -298,7 +285,7 @@ namespace EmuLauncher
                                 b.BeginInit();
                                 b.CacheOption = BitmapCacheOption.OnLoad;
                                 b.DecodePixelWidth = 88;
-                                b.UriSource = new Uri(SteamWeb.PictureFile(a.Picture));
+                                b.UriSource = new Uri(steam ? SteamWeb.PictureFile(a.Picture) : Retro.PictureFile(a.Picture));
                                 b.EndInit();
                                 b.Freeze();
                                 return b;

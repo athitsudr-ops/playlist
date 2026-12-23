@@ -143,7 +143,7 @@ namespace EmuLauncher
     {
         InAppWeb web;
         bool browsing, starting; // a page is open (it stays open while another section is shown); the view is being made
-        bool webFull, wasFull; // a video or page asked for the whole screen
+        bool webFull; // a video or page asked for the whole screen
         string wanted;
 
         bool WebShown { get { return view == "web" && browsing; } }
@@ -246,6 +246,7 @@ namespace EmuLauncher
 
         void ShowWebState()
         {
+            QueueHints();
             if (web == null) return;
             var box = Get<TextBox>("WebAddress");
             var url = web.Url == "about:blank" ? "" : web.Url;
@@ -272,8 +273,6 @@ namespace EmuLauncher
         {
             if (on == webFull) return;
             webFull = on;
-            if (on) { wasFull = full; if (!full) EnterFull(); }
-            else if (!wasFull && full) LeaveFull(true);
             PlaceWeb();
         }
 
@@ -292,21 +291,21 @@ namespace EmuLauncher
                 if (!spot.IsVisible || spot.ActualWidth == 0) return;
                 var p = spot.TranslatePoint(new Point(), root);
                 m = new Thickness(Math.Round(p.X), Math.Round(p.Y), Math.Round(root.ActualWidth - p.X - spot.ActualWidth), Math.Round(root.ActualHeight - p.Y - spot.ActualHeight));
-                if (toast.IsVisible) m.Bottom = Math.Max(m.Bottom, Math.Ceiling(toast.ActualHeight) + 34);
+                if (toast.IsVisible) m.Bottom = Math.Max(m.Bottom, Math.Ceiling(toast.ActualHeight) + 78);
             }
             if (host.Margin != m) host.Margin = m;
         }
 
-        // The page has the keyboard. Only the fullscreen key and Ctrl+L stay with the app; everything else belongs to the page.
+        // The page has the keyboard. Only the shutdown options, the way home and Ctrl+L stay with the app; everything else belongs to the page.
         void WebKey(KeyEventArgs e, Key key)
         {
+            if (!Binds.IsModifier(key)) UseDevice(Device.Key);
             var held = Keyboard.Modifiers;
             if (key == Key.L && held == ModifierKeys.Control) { e.Handled = true; Get<TextBox>("WebAddress").Focus(); return; }
             var slot = binds.Find(Device.Key, Binds.Gesture(key, held));
-            if (slot == null || slot.Row.Id != "fullscreen") return;
+            if (slot == null || (slot.Row.Id != "power" && slot.Row.Id != "home")) return;
             e.Handled = true;
-            if (e.IsRepeat) return;
-            if (webFull) web.LeaveFullscreen(); else Do("fullscreen", Device.Key);
+            if (!e.IsRepeat) Do(slot.Row.Id, Device.Key);
         }
 
         // A controller on a web page: up and down scroll, left and right go from link to link. False: the app handles it as usual.
@@ -323,7 +322,6 @@ namespace EmuLauncher
                     Sounds.Play(Sfx.Back);
                     if (webFull) web.LeaveFullscreen(); else if (web.CanGoBack) web.Back(); else CloseWeb();
                     return true;
-                case "fullscreen": if (!webFull) return false; web.LeaveFullscreen(); return true;
             }
             return false;
         }

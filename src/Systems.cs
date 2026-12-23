@@ -115,7 +115,7 @@ namespace EmuLauncher
         {
             int n = data.Games.Count(g => g.SystemId == s.Id && !g.Hidden && !(g.IsSteam && g.Missing));
             var emu = EmulatorOf(s);
-            var with = s.Id == "steam" ? "Steam" : emu.NotFound && s.Own ? L.T("No emulator chosen") : emu.Name;
+            var with = s.Id == "steam" ? "Steam" : s.Id == "pc" ? "Windows" : emu.NotFound && s.Own ? L.T("No emulator chosen") : emu.Name;
             return L.N(n, "game") + " · " + with + (s.Own ? " · " + string.Join(" ", s.Extensions) : "");
         }
 
@@ -307,7 +307,7 @@ namespace EmuLauncher
                 if (!data.Folders.Any(f => f.Path.Equals(entry.Folder, StringComparison.OrdinalIgnoreCase))) data.Folders.Add(new RomFolder { Path = entry.Folder });
                 ShowFolders();
                 // games from that folder that had been filed under another system
-                foreach (var g in data.Games.Where(g => !g.IsSteam && system.Extensions.Contains(Path.GetExtension(g.Path).ToLowerInvariant()) && system.InFolder(g.Path))) g.SystemId = system.Id;
+                foreach (var g in data.Games.Where(g => !g.IsSteam && !g.IsPc && system.Extensions.Contains(Path.GetExtension(g.Path).ToLowerInvariant()) && system.InFolder(g.Path))) g.SystemId = system.Id;
             }
             SystemsChanged();
             if (view == "settings") FocusRow(entry.Id, "edit");

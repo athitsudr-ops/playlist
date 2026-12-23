@@ -110,6 +110,45 @@ namespace EmuLauncher
             return null;
         }
 
+        // A whole file by its path on the disc; null when it is not there or larger than max
+        public byte[] ReadFile(string path, int max)
+        {
+            if (!valid) return null;
+            var pvd = Sector(16);
+            long at = BitConverter.ToUInt32(pvd, 158), size = BitConverter.ToUInt32(pvd, 166);
+            var names = path.Split('\\');
+            for (int n = 0; n < names.Length; n++)
+            {
+                bool found = false;
+                for (long i = 0; i < Math.Min(256, (size + 2047) / 2048) && !found; i++)
+                {
+                    var s = Sector(at + i);
+                    if (s == null) return null;
+                    for (int p = 0; p < 2048 - 33 && s[p] >= 34; p += s[p])
+                    {
+                        int len = s[p + 32];
+                        if (p + 33 + len > 2048) break;
+                        bool folder = (s[p + 25] & 2) != 0;
+                        if (folder != (n < names.Length - 1) || !Encoding.ASCII.GetString(s, p + 33, len).Split(';')[0].TrimEnd('.').Equals(names[n], StringComparison.OrdinalIgnoreCase)) continue;
+                        at = BitConverter.ToUInt32(s, p + 2);
+                        size = BitConverter.ToUInt32(s, p + 10);
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) return null;
+            }
+            if (size > max) return null;
+            var file = new byte[size];
+            for (long done = 0; done < size; done += 2048)
+            {
+                var s = Sector(at + done / 2048);
+                if (s == null) return null;
+                Array.Copy(s, 0, file, done, Math.Min(2048, size - done));
+            }
+            return file;
+        }
+
         public void Dispose() { fs.Dispose(); }
     }
 
@@ -125,7 +164,22 @@ namespace EmuLauncher
         static readonly string[] DiscExts = { ".iso", ".bin", ".img", ".mdf", ".cue", ".chd", ".cso", ".pbp", ".m3u" };
         static readonly string[] ImageExts = { ".png", ".jpg", ".jpeg", ".webp", ".bmp" };
 
-        public static ScanResult Scan(IEnumerable<string> paths)
+        // the types of file that can hold a game of this system, for the dialog that chooses files
+        public static IEnumerable<string> TypesOf(GameSystem s)
+        {
+            switch (s.Id)
+            {
+                case "ps1": return s.Extensions.Union(new[] { ".cue", ".bin", ".img", ".mdf", ".iso", ".chd", ".pbp", ".m3u" });
+                case "ps2": return s.Extensions.Union(new[] { ".iso", ".bin", ".img", ".mdf", ".cue", ".chd", ".cso", ".m3u" });
+                case "psp": return s.Extensions.Union(new[] { ".iso", ".cso", ".pbp", ".chd" });
+                case "pc": return PcGame.Types;
+                case "3ds": return s.Extensions; // has to be unzipped first
+                default: return s.Own ? s.Extensions : s.Extensions.Union(new[] { ".zip" });
+            }
+        }
+
+        // page: takes the files that do not say which system they are for, if it can open their type
+        public static ScanResult Scan(IEnumerable<string> paths, GameSystem page = null)
         {
             var result = new ScanResult();
             var files = new List<string>();
@@ -154,6 +208,7 @@ namespace EmuLauncher
                 string system = null;
                 try { system = Identify(f, ext); }
                 catch (Exception ex) { result.Errors.Add(Path.GetFileName(f) + ": " + ex.Message); continue; }
+                if (system == null && page != null && (page.Own || ext != ".zip") && TypesOf(page).Contains(ext)) system = page.Id;
                 if (system == null)
                 {
                     result.Unknown++;
@@ -185,7 +240,7 @@ namespace EmuLauncher
 
         static bool HasExt(string f, string ext) { return f.EndsWith(ext, StringComparison.OrdinalIgnoreCase); }
 
-        static IEnumerable<string> References(string listFile)
+        internal static IEnumerable<string> References(string listFile)
         {
             var found = new List<string>();
             var dir = Path.GetDirectoryName(listFile);

@@ -23,6 +23,25 @@ namespace EmuLauncher
         public static Point RippleAt;
         public static double RippleAge = 9;
         public static event Action<double> Tick; // seconds since the last frame
+        public static event Action<double> Scene; // the same for the backdrop and the glass, which cost the most: every second frame in performance mode
+
+        // performance mode: a lighter backdrop and glass at 30 fps, without ripples, pointer light and bouncing
+        static bool lite, skip;
+        static double owed;
+        public static event Action LiteChanged;
+        public static bool Lite
+        {
+            get { return lite; }
+            set
+            {
+                if (lite == value) return;
+                lite = value;
+                if (lite) { Glow = 0; RippleAge = 9; }
+                if (LiteChanged != null) LiteChanged();
+            }
+        }
+
+        public static bool Still; // the page is out of sight: its glass rests
 
         static Window window;
         static Point pointer;
@@ -33,16 +52,18 @@ namespace EmuLauncher
         static double last;
         static int queued;
         static volatile object beating;    // identifies the running beat thread
+        static TimeSpan drawn;             // the frame that was prepared last
 
         public static void Attach(Window win)
         {
             window = win;
             win.PreviewMouseMove += (s, e) => { pointer = e.GetPosition(win); if (!pointerInside && Glow < 0.02) Light = pointer; pointerInside = true; };
             win.MouseLeave += (s, e) => pointerInside = false;
-            win.PreviewMouseDown += (s, e) => { if (Enabled) { RippleAt = e.GetPosition(win); RippleAge = 0; } };
+            win.PreviewMouseDown += (s, e) => { if (Enabled && !lite) { RippleAt = e.GetPosition(win); RippleAge = 0; } };
             win.Activated += (s, e) => Update();
             win.Deactivated += (s, e) => Update();
             win.StateChanged += (s, e) => Update();
+            LiteChanged += () => { if (running) { Stop(); Start(); } };
             foreach (var type in new[] { typeof(ButtonBase), typeof(ListBoxItem) })
             {
                 EventManager.RegisterClassHandler(type, Mouse.MouseEnterEvent, new MouseEventHandler((s, e) => Lift((FrameworkElement)s, true)));
@@ -67,17 +88,40 @@ namespace EmuLauncher
             if (run)
             {
                 last = clock.Elapsed.TotalSeconds;
-                var me = beating = new object();
-                var dispatcher = window.Dispatcher;
-                new Thread(() => KeepBeat(me, dispatcher)) { IsBackground = true, Name = "60 fps" }.Start();
+                Start();
             }
             else
             {
-                beating = null;
+                Stop();
                 Glow = 0;
                 RippleAge = 9;
+                owed = 0;
                 if (Tick != null) Tick(10); // let everything settle at its resting place
+                if (Scene != null) Scene(10);
             }
+        }
+
+        // Every frame that the screen can show; performance mode keeps to a steady 60 beats, of which it draws half.
+        static void Start()
+        {
+            if (!lite) { CompositionTarget.Rendering += OnRendering; return; }
+            var me = beating = new object();
+            var dispatcher = window.Dispatcher;
+            new Thread(() => KeepBeat(me, dispatcher)) { IsBackground = true, Name = "60 fps" }.Start();
+        }
+
+        static void Stop()
+        {
+            beating = null;
+            CompositionTarget.Rendering -= OnRendering;
+        }
+
+        static void OnRendering(object sender, EventArgs e)
+        {
+            var time = ((RenderingEventArgs)e).RenderingTime;
+            if (time == drawn) return; // it may come more than once for the same frame
+            drawn = time;
+            OnFrame();
         }
 
         // WPF's own Rendering event comes unevenly once frames are skipped (12 to 40 ms apart on a 174 Hz screen),
@@ -108,8 +152,13 @@ namespace EmuLauncher
             RippleAge += dt;
             double follow = 1 - Math.Exp(-dt * 9);
             Light += (pointer - Light) * follow;
-            Glow += ((pointerInside ? 1 : 0) - Glow) * follow;
+            Glow += ((pointerInside && !lite ? 1 : 0) - Glow) * follow;
             if (Tick != null) Tick(dt);
+            owed += dt;
+            skip = lite && !skip;
+            if (skip) return;
+            if (Scene != null) Scene(owed);
+            owed = 0;
         }
 
         // ---------- one-shot animations ----------
@@ -137,7 +186,8 @@ namespace EmuLauncher
         static void Scale(FrameworkElement e, double to, double ms, IEasingFunction ease)
         {
             if (!Enabled) return;
-            var a = new DoubleAnimation(to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = ease };
+            if (lite && (to != 1 || !(e.RenderTransform is TransformGroup))) return; // only lets go of what was already pressed or raised
+            var a =new DoubleAnimation(to, TimeSpan.FromMilliseconds(ms)) { EasingFunction = ease };
             var s = Parts(e).Children[0];
             s.BeginAnimation(ScaleTransform.ScaleXProperty, a);
             s.BeginAnimation(ScaleTransform.ScaleYProperty, a);
@@ -158,7 +208,7 @@ namespace EmuLauncher
             var parts = Parts(e);
             e.BeginAnimation(UIElement.OpacityProperty, Track(0, 1, begin, 320, soft));
             parts.Children[1].BeginAnimation(TranslateTransform.YProperty, Track(rise, 0, begin, 620, soft));
-            if (!pop) return;
+            if (!pop || lite) return;
             var spring = new ElasticEase { Oscillations = 1, Springiness = 5 };
             parts.Children[0].BeginAnimation(ScaleTransform.ScaleXProperty, Track(0.82, 1, begin, 760, spring));
             parts.Children[0].BeginAnimation(ScaleTransform.ScaleYProperty, Track(0.7, 1, begin, 620, spring));

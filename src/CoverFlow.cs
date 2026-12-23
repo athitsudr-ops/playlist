@@ -36,6 +36,7 @@ namespace EmuLauncher
         readonly ModelVisual3D light = new ModelVisual3D { Content = new AmbientLight(Colors.White) };
         readonly TextBlock title = new TextBlock { FontSize = 26, FontWeight = FontWeights.Black, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         readonly TextBlock info = new TextBlock { TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 4, 0, 10) };
+        readonly InstallBar bar = new InstallBar { Width = 320, Margin = new Thickness(0, 2, 0, 12), Visibility = Visibility.Collapsed };
         readonly Dictionary<Game, Card> cards = new Dictionary<Game, Card>();
         List<Game> games = new List<Game>();
         double at;                        // where the row is right now, in covers
@@ -44,6 +45,7 @@ namespace EmuLauncher
 
         public event Action<int> Picked;  // the user moved to another cover
         public event Action Opened;       // double click on the one in front
+        public event Action FrontMoved;   // Front may be another area now
 
         public int Index { get { return target; } }
         public FrameworkElement Words { get; private set; } // the text under the covers
@@ -63,6 +65,7 @@ namespace EmuLauncher
             Words = words;
             words.Children.Add(title);
             words.Children.Add(info);
+            words.Children.Add(bar);
             SetRow(words, 1);
             Children.Add(space);
             Children.Add(words);
@@ -103,7 +106,10 @@ namespace EmuLauncher
         {
             var g = games.Count == 0 ? null : games[target];
             title.Text = g == null ? "" : g.Title;
+            bar.Visibility = g != null && g.Installing ? Visibility.Visible : Visibility.Collapsed;
+            if (g != null) bar.Percent = g.InstallPercent;
             info.Text = g == null ? "" : g.System.Name + " · " + (g.Missing ? L.T("File not found") : g.PlayedText + (g.LastPlayed == null ? "" : " · " + L.F("{0} in total", Format.Duration(g.PlaySeconds)))) + " · " + (target + 1) + " / " + games.Count;
+            if (FrontMoved != null) FrontMoved();
             AutomationProperties.SetName(this, g == null ? L.T("Games") : g.AccessibleName + ", " + (target + 1) + " / " + games.Count);
         }
 
@@ -152,6 +158,7 @@ namespace EmuLauncher
             reach = Math.Max(1, (int)Math.Floor((wide * (Distance + 0.1) / Distance - Side - 0.24) / Gap) + 1);
             front = -1;
             Lay();
+            if (FrontMoved != null) FrontMoved();
         }
 
         void Lay()
@@ -295,6 +302,24 @@ namespace EmuLauncher
         Point pressed;
         int pressedAt;
         bool down, dragged, onFront;
+
+        public Rect Front { get { return games.Count == 0 ? Rect.Empty : FrontRect(games[target]); } }
+
+        // where the cover in front stands, without its mirror image; empty when another game is in front
+        public Rect FrontRect(Game g)
+        {
+            if (games.Count == 0 || games[target] != g || space.ActualHeight < 50) return Rect.Empty;
+            var cover = g.CoverImage;
+            double w = 1, h = 1, unit = space.ActualHeight / (MaxHeight3D + Mirror + 0.16);
+            if (cover != null && cover.Width > 0 && cover.Height > 0)
+            {
+                double scale = Math.Min(1 / cover.Width, MaxHeight3D / cover.Height);
+                w = cover.Width * scale;
+                h = cover.Height * scale;
+            }
+            var at = space.TranslatePoint(new Point(space.ActualWidth / 2 - w * unit / 2, (MaxHeight3D + 0.16 - h) * unit), this);
+            return new Rect(at, new Size(w * unit, h * unit));
+        }
 
         // the cover under a point, or -1
         public int IndexAt(Point p)

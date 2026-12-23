@@ -160,6 +160,13 @@ namespace EmuLauncher
                 .OrderByDescending(d => File.GetLastWriteTimeUtc(Path.Combine(d, @"config\localconfig.vdf"))).FirstOrDefault();
         }
 
+        // the settings of that account, or null
+        internal static string AccountFile()
+        {
+            var dir = AccountDir();
+            return dir == null ? null : Path.Combine(dir, @"config\localconfig.vdf");
+        }
+
         // the long form that the Web API uses
         public static string AccountId()
         {
@@ -209,13 +216,13 @@ namespace EmuLauncher
             return result;
         }
 
-        static string Value(string text, string key)
+        internal static string Value(string text, string key)
         {
             var m = Regex.Match(text, "\"" + key + "\"\\s+\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.IgnoreCase);
             return m.Success ? Regex.Replace(m.Groups[1].Value, @"\\(.)", "$1") : null;
         }
 
-        static string ReadText(string file)
+        internal static string ReadText(string file)
         {
             using (var s = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             using (var r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd();

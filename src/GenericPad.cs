@@ -134,6 +134,7 @@ namespace EmuLauncher
                     // analogue triggers are listed as axes; pads that also report them as buttons use the usual two
                     if (Array.IndexOf(found, PadButton.L2) < 0 && found[6] == PadButton.None) found[6] = PadButton.L2;
                     if (Array.IndexOf(found, PadButton.R2) < 0 && found[7] == PadButton.None) found[7] = PadButton.R2;
+                    if (vendor == 0x057E && found[12] == PadButton.None) found[12] = PadButton.Home;
                     Name = parts[1];
                     map = found;
                     return;

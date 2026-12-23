@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -9,12 +10,11 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Shell;
 using System.Windows.Threading;
 
 namespace EmuLauncher
 {
-    // Fullscreen, keyboard / mouse / controller actions, the screen that rebinds them, and interface sounds.
+    // Filling the screen, keyboard / mouse / controller actions, the screen that rebinds them, and interface sounds.
     public partial class App
     {
         Binds binds;
@@ -38,16 +38,37 @@ namespace EmuLauncher
 
             win.PreviewKeyDown += OnKey;
             win.PreviewMouseDown += OnMouseButton;
-            repeat.Tick += (s, e) => { repeat.Interval = TimeSpan.FromMilliseconds(95); if (held != null) Do(held, Device.Pad); };
+            repeat.Tick += (s, e) => { repeat.Interval = TimeSpan.FromMilliseconds(95); if (held == null) return; if (keysOpen) KeysDo(held); else Do(held, Device.Pad); };
             Pad.Changed += OnPad;
-            Pad.KindChanged += () => { ShowPadKind(); foreach (var r in binds.Rows) r.Refresh(); };
+            Pad.KindChanged += () => { ShowPadKind(); foreach (var r in binds.Rows) r.Refresh(); PadChanged(); };
+            Pad.Force(data.PadIcons);
+            var touch = Get<CheckBox>("TouchpadOn");
+            touch.IsChecked = Touchpad.On = data.Touchpad;
+            OnToggle(touch, () => { data.Touchpad = Touchpad.On = touch.IsChecked == true; Save(); });
+            var shake = Get<CheckBox>("RumbleOn");
+            shake.IsChecked = Rumble.On = data.Rumble;
+            OnToggle(shake, () => { data.Rumble = Rumble.On = shake.IsChecked == true; Save(); Pad.Shake(true); });
+            foreach (var pick in new[] { "faint", "light", "normal" })
+            {
+                var level = pick;
+                var b = Get<RadioButton>("Rumble" + pick);
+                b.IsChecked = Rumble.StrengthOf(data.RumbleLevel) == Rumble.StrengthOf(level);
+                b.Checked += (s, e) => { data.RumbleLevel = level; Rumble.Strength = Rumble.StrengthOf(level); Save(); Pad.Shake(true); };
+            }
+            Rumble.Strength = Rumble.StrengthOf(data.RumbleLevel);
+            Touchpad.Swiped += by => win.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => Swipe(by)));
+            flow.IsVisibleChanged += (s, e) => { if (!flow.IsVisible) Touchpad.Swipes = false; QueueHints(); };
+            SetUpHints();
+            SetUpKeys();
             Pad.Start(win.Dispatcher);
             Application.Current.Activated += (s, e) => { Pad.Listen(true); Sounds.Active(true); };
-            Application.Current.Deactivated += (s, e) => { Pad.Listen(false); Sounds.Active(false); StopRepeat(); EndCapture(); };
+            Application.Current.Deactivated += (s, e) => { Pad.Listen(loading != null && loading.Waiting); Sounds.Active(false); StopRepeat(); EndCapture(); };
             ShowPadKind();
+            SetUpGuideOffer();
+            SetUpLoading();
 
-            Click("Full", ToggleFull);
-            win.StateChanged += (s, e) => { if (full && win.WindowState == WindowState.Maximized) LeaveFull(false); };
+            SetUpStatus();
+            SetUpSaver();
 
             foreach (var tab in new[] { "General", "Controls", "Systems", "Emulators" })
             {
@@ -55,6 +76,7 @@ namespace EmuLauncher
                 Get<RadioButton>("Set" + name).Checked += (s, e) =>
                 {
                     EndCapture();
+                    CloseGuide(false);
                     foreach (var t in new[] { "General", "Controls", "Systems", "Emulators" }) Show("Pane" + t, t == name);
                     Get<ScrollViewer>("SettingsView").ScrollToTop();
                 };
@@ -138,70 +160,103 @@ namespace EmuLauncher
             });
             win.AddHandler(UIElement.PreviewMouseWheelEvent, new MouseWheelEventHandler((s, e) => rest.Stop()), true);
             foreach (var type in new[] { typeof(RadioButton), typeof(ListBoxItem) }) EventManager.RegisterClassHandler(type, Mouse.MouseEnterEvent, enter);
-            win.GotKeyboardFocus += (s, e) => { if (!(e.NewFocus is RadioButton && nav.ContainsValue((RadioButton)e.NewFocus)) && InputManager.Current.MostRecentInputDevice is KeyboardDevice) Sounds.Play(Sfx.Hover); };
+            win.GotKeyboardFocus += (s, e) => { if (!Dreaming && !(e.NewFocus is RadioButton && nav.ContainsValue((RadioButton)e.NewFocus)) && InputManager.Current.MostRecentInputDevice is KeyboardDevice) Sounds.Play(Sfx.Hover); };
         }
 
-        // ---------- fullscreen ----------
+        // ---------- the whole screen ----------
 
-        bool full, wasMaximized;
-        Rect before;
-
-        void ToggleFull() { if (full) LeaveFull(true); else EnterFull(); }
-
-        void EnterFull()
+        // The window always covers the whole screen it is on.
+        void FillScreen()
         {
-            wasMaximized = win.WindowState == WindowState.Maximized;
-            before = win.RestoreBounds;
-            win.WindowState = WindowState.Normal;
-            full = true;
+            if (win.WindowState == WindowState.Minimized) return;
+            if (win.WindowState == WindowState.Maximized) { win.WindowState = WindowState.Normal; return; } // comes back here
             var h = new WindowInteropHelper(win).Handle;
+            if (h == IntPtr.Zero) return;
             var info = new MonitorInfo { Size = Marshal.SizeOf(typeof(MonitorInfo)) };
-            GetMonitorInfo(MonitorFromWindow(h, 2), ref info);
-            Chrome(0, 0, 1, unchecked((int)0xFFFFFFFE)); // nothing to drag, square corners, no border line
-            SetWindowPos(h, IntPtr.Zero, info.Left, info.Top, info.Right - info.Left, info.Bottom - info.Top, 0x0004 | 0x0020);
-            FullChanged();
+            ScreenRect now;
+            if (!GetMonitorInfo(MonitorFromWindow(h, 2), ref info) || !GetWindowRect(h, out now)) return;
+            if (now.Left == info.Left && now.Top == info.Top && now.Right == info.Right && now.Bottom == info.Bottom) return;
+            SetWindowPos(h, IntPtr.Zero, info.Left, info.Top, info.Right - info.Left, info.Bottom - info.Top, 0x0004 | 0x0010);
         }
 
-        void LeaveFull(bool place)
+        // another resolution or scale, or a screen that came or went
+        IntPtr OnScreenChange(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
         {
-            full = false;
-            Chrome(74, 6, 2, -1);
-            if (place)
-            {
-                win.Left = before.Left;
-                win.Top = before.Top;
-                win.Width = before.Width;
-                win.Height = before.Height;
-                if (wasMaximized) win.WindowState = WindowState.Maximized;
-            }
-            FullChanged();
+            if (msg == 0x7E || msg == 0x2E0) win.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(FillScreen));
+            return IntPtr.Zero;
         }
 
-        void Chrome(double caption, double border, int corners, int line)
+        // the switch that opens the app with Windows, and what happens when Windows did so
+        void SetUpStartup(bool boot)
         {
-            WindowChrome.SetWindowChrome(win, new WindowChrome
+            var on = Get<CheckBox>("StartFull");
+            try { on.IsChecked = Startup.On; }
+            catch (Exception) { } // an entry that cannot be read counts as off
+            bool undo = false;
+            OnToggle(on, () =>
             {
-                CaptionHeight = caption, ResizeBorderThickness = new Thickness(border), CornerRadius = new CornerRadius(0),
-                GlassFrameThickness = full ? new Thickness(0) : new Thickness(0, 0, 0, 1), UseAeroCaptionButtons = false
+                if (undo) return;
+                bool want = on.IsChecked == true;
+                try { Startup.Set(want, data.FullConsole); }
+                catch (Exception ex)
+                {
+                    undo = true;
+                    on.IsChecked = !want;
+                    undo = false;
+                    SetStatus(L.F("The startup setting could not be changed: {0}", ex.Message));
+                }
             });
-            var h = new WindowInteropHelper(win).Handle;
-            DwmSetWindowAttribute(h, 33, ref corners, 4);
-            DwmSetWindowAttribute(h, 34, ref line, 4);
+            bool early = data.FullConsole;
+            System.Threading.Tasks.Task.Run(() => { try { Startup.Keep(early); } catch (Exception) { } }); // stays as it was
+            if (boot) win.Loaded += (s, e) =>
+            {
+                win.Topmost = true; // above what else is starting, but only for this moment
+                win.Activate();
+                win.Topmost = bootFront;
+            };
         }
 
-        void FullChanged()
+        // ---------- shutdown options ----------
+
+        void OpenPower(bool pick)
         {
-            Show("Max", !full);
-            var b = Get<Button>("Full");
-            b.Content = new LineIcon { Kind = full ? "unfull" : "full", Width = 14, Height = 14 };
-            NameFull();
+            var anchor = Get<Button>("Power");
+            if (WebHasFocus) anchor.Focus(); // a web page would keep the keys to itself
+            var menu = MenuAbove(anchor);
+            Action<string, Action> add = (text, act) =>
+            {
+                var m = new MenuItem { Header = L.T(text) };
+                m.Click += (s, e) => act();
+                menu.Items.Add(m);
+            };
+            add("Back to desktop", BackToDesktop);
+            add("Close Playlist", win.Close);
+            menu.Items.Add(new Separator());
+            add("Sleep", () => RunPower(Power.Sleep));
+            add("Restart", () => { if (AskPower("Restart the PC?", "Restart")) RunPower(Power.Restart); });
+            add("Shut down", () => { if (AskPower("Shut down the PC?", "Shut down")) RunPower(Power.Off); });
+            OpenAbove(menu, pick);
         }
 
-        void NameFull()
+        // Getting out of the way is enough where Explorer is running. In full console mode it comes back first, and leaves again on the return.
+        void BackToDesktop()
         {
-            var b = Get<Button>("Full");
-            b.ToolTip = L.T(full ? "Exit fullscreen (Esc)" : "Fullscreen");
-            AutomationProperties.SetName(b, (string)b.ToolTip);
+            if (webFull) web.LeaveFullscreen();
+            WithDesktop(() => win.WindowState = WindowState.Minimized);
+        }
+
+        bool AskPower(string title, string ok)
+        {
+            var text = L.T("Open programs will be closed. Windows tells you first if one of them has unsaved work.");
+            if (running != null) text = L.F("{0} is still open. Save your progress in the game first.", running.Title) + "\n" + text;
+            return AskCarefully(L.T(title), text, L.T(ok), L.T("Cancel"));
+        }
+
+        async void RunPower(Func<System.Threading.Tasks.Task> act)
+        {
+            Save();
+            try { await act(); }
+            catch (Exception ex) { SetStatus(L.F("Windows could not do that: {0}", ex.Message)); }
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -211,6 +266,9 @@ namespace EmuLauncher
         [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
         static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
         [DllImport("user32.dll")]
+        static extern bool GetWindowRect(IntPtr h, out ScreenRect rect);
+        struct ScreenRect { public int Left, Top, Right, Bottom; }
+        [DllImport("user32.dll")]
         static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int height, uint flags);
 
         // ---------- input ----------
@@ -218,7 +276,9 @@ namespace EmuLauncher
         void OnKey(object sender, KeyEventArgs e)
         {
             if (sending) return;
-            var key = e.Key == Key.System ? e.SystemKey : e.Key == Key.ImeProcessed ? e.ImeProcessedKey : e.Key;
+            if (KeyWakes(e, e.Key == Key.System ? e.SystemKey : e.Key == Key.ImeProcessed ? e.ImeProcessedKey : e.Key)) { e.Handled = true; return; }
+            if (Covered) { e.Handled = true; return; } // the page cannot be seen right now
+            var key =e.Key == Key.System ? e.SystemKey : e.Key == Key.ImeProcessed ? e.ImeProcessedKey : e.Key;
             if (capture != null)
             {
                 e.Handled = true;
@@ -231,10 +291,11 @@ namespace EmuLauncher
             {
                 e.Handled = true;
                 if (e.IsRepeat) return;
+                if (keysOpen) { Sounds.Play(Sfx.Back); CloseKeys(); return; }
                 if (dragging) { EndDrag(false); return; }
                 if (PutDown()) return;
                 if (search.IsKeyboardFocused && search.Text.Length > 0) search.Clear();
-                else if (full) { Sounds.Play(Sfx.Back); LeaveFull(true); }
+                else if (guide && view == "settings") { Sounds.Play(Sfx.Back); CloseGuide(true); }
                 else GoBack();
                 return;
             }
@@ -253,6 +314,7 @@ namespace EmuLauncher
 
         void OnMouseButton(object sender, MouseButtonEventArgs e)
         {
+            if (Dreaming) { e.Handled = true; Wake(true); return; }
             var name = e.ChangedButton == MouseButton.Middle ? "Middle" : e.ChangedButton == MouseButton.XButton1 ? "X1" : e.ChangedButton == MouseButton.XButton2 ? "X2" : null;
             if (capture != null)
             {
@@ -276,19 +338,53 @@ namespace EmuLauncher
 
         void OnPad(PadButton b, bool down)
         {
+            Used();
+            if (Dreaming) { if (down) { UseDevice(Device.Pad); Wake(false); } return; }
             if (!down) { if (b == heldBy) StopRepeat(); return; }
+            if (Covered) { UseDevice(Device.Pad); PadOnCover(b); return; }
             if (!Application.Current.Windows.OfType<Window>().Any(w => w.IsActive)) return;
             Sounds.Touch();
+            UseDevice(Device.Pad);
             if (capture != null) { if (capture.Device == Device.Pad) Offer(b.ToString()); return; }
+            if (keysOpen)
+            {
+                var key = KeysAct(b);
+                if (key == "confirm" || key == "done") Pad.Shake(true);
+                else if (Arrow(key) != Key.None) Pad.Shake(false);
+                if (KeysPad(b)) return;
+            }
             var slot = binds.Find(Device.Pad, b.ToString());
             if (slot == null) return;
             StopRepeat();
+            bool page = win.IsActive; // not a dialog, which the button closes
+            if (slot.Row.Id == "confirm") Pad.Shake(true); // before it is done, because that may open a dialog and wait for it
+            object was = Keyboard.FocusedElement;
+            int at = tiles.SelectedIndex;
             Do(slot.Row.Id, Device.Pad);
-            if (Arrow(slot.Row.Id) == Key.None) return;
-            held = slot.Row.Id;
+            // only when something moved; a slider, a web page and a system being carried move without passing on the focus
+            if (Arrow(slot.Row.Id) != Key.None && (was != Keyboard.FocusedElement || at != tiles.SelectedIndex || was is Slider || lifted != null || WebHasFocus)) Pad.Shake(false);
+            if (b == PadButton.Home && page) GuidePressed();
+            if (Arrow(slot.Row.Id) != Key.None && !keysOpen) Hold(slot.Row.Id, b);
+        }
+
+        void Hold(string id, PadButton b)
+        {
+            held = id;
             heldBy = b;
             repeat.Interval = TimeSpan.FromMilliseconds(380);
             repeat.Start();
+        }
+
+        // a swipe on the touchpad of the controller turns the covers and makes the one in front the one to play
+        void Swipe(int by)
+        {
+            Used();
+            if (Dreaming) { Wake(false); return; }
+            if (!Touchpad.Swipes || !flow.IsVisible || !win.IsActive) return;
+            Sounds.Touch();
+            UseDevice(Device.Pad);
+            if (!flow.IsKeyboardFocused) flow.Focus();
+            if (flow.Step(by)) Pad.Shake(false);
         }
 
         static Key Arrow(string id) { return id == "up" ? Key.Up : id == "down" ? Key.Down : id == "left" ? Key.Left : id == "right" ? Key.Right : Key.None; }
@@ -315,12 +411,15 @@ namespace EmuLauncher
                 else if (button != null) { if (button.IsEnabled) press.Invoke(button, null); }
                 else if (inDialog) SendKey(Key.Enter);
                 else if (InGames) Launch(Selected);
+                else if (from == Device.Pad && search.IsKeyboardFocused) { Sounds.Play(Sfx.Click); OpenKeys(); }
                 else FocusView();
                 return;
             }
+            if (id == "home") { LeaveAll(from, inMenu, inDialog); return; }
             if (id == "back" && (inMenu || inDialog)) { Sounds.Play(Sfx.Back); SendKey(Key.Escape); return; }
             if (inMenu || inDialog) return;
             if (id == "back" && PutDown()) { Sounds.Play(Sfx.Back); return; }
+            if (id == "back" && guide && view == "settings" && !InSections) { Sounds.Play(Sfx.Back); CloseGuide(true); return; }
             if (id == "back" && from == Device.Pad && !InSections) { Sounds.Play(Sfx.Back); FocusSection(); return; }
 
             var game = view == "home" ? hero : GameList ? Selected : null;
@@ -334,8 +433,16 @@ namespace EmuLauncher
                     OpenMenu(game, Get<Button>(view == "home" ? "HeroMore" : "More"));
                     if (from != Device.Mouse) win.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() => { if (Keyboard.FocusedElement is ContextMenu) SendKey(Key.Down); }));
                     break;
-                case "search": Sounds.Play(Sfx.Click); search.Focus(); search.SelectAll(); break;
-                case "fullscreen": Sounds.Play(full ? Sfx.Off : Sfx.On); ToggleFull(); break;
+                case "search":
+                    Sounds.Play(Sfx.Click);
+                    if (!GameList) { Go("all"); win.UpdateLayout(); } // the box belongs to the pages with games
+                    search.Focus();
+                    search.SelectAll();
+                    if (from == Device.Pad) OpenKeys(); // the box may have had the focus already
+                    break;
+                case "power": Sounds.Play(Sfx.Click); OpenPower(from != Device.Mouse); break;
+                case "prevtab":
+                case "nexttab": StepTab(id == "nexttab" ? 1 : -1, from); break;
                 case "prev":
                 case "next":
                     bool follow = from != Device.Mouse && !InSections;
@@ -355,10 +462,32 @@ namespace EmuLauncher
         void Move(string id, Key arrow)
         {
             if (MoveLifted(id)) return;
+            if (InStatus && id == "up") { LeaveStatus(); return; }
+            if (!InStatus && RollGuide(id)) return;
             if (InSections)
             {
                 if (id == "right") { Sounds.Play(Sfx.Hover); FocusView(); }
-                else if (id != "left" && StepSection(id == "down" ? 1 : -1, false)) FocusSection();
+                else if (id != "left")
+                {
+                    if (StepSection(id == "down" ? 1 : -1, false)) FocusSection();
+                    else if (id == "down" && !Get<Button>("InstallNav").Focus()) FocusStatus(); // below the last section
+                }
+                return;
+            }
+            if (Get<Button>("InstallNav").IsKeyboardFocused)
+            {
+                if (id == "up") FocusSection();
+                else if (id == "down") FocusStatus();
+                else if (id == "right") { Sounds.Play(Sfx.Hover); FocusView(); }
+                return;
+            }
+            // only a controller comes here from the search box: the arrow keys belong to its text
+            if (search.IsKeyboardFocused && id != "up")
+            {
+                if (id == "left") FocusSection();
+                else if (id == "right") search.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+                else if (tiles.Items.Count > 0) FocusView();
+                else Get<RadioButton>(Pills.First(p => Get<RadioButton>(p).IsChecked == true)).Focus();
                 return;
             }
             if (flow.IsKeyboardFocused && (id == "left" || id == "right"))
@@ -369,6 +498,9 @@ namespace EmuLauncher
             if (flow.IsKeyboardFocused && id == "down" && Get<Button>("Play").Focus()) return;
             var was = Keyboard.FocusedElement;
             SendKey(arrow);
+            // nothing further down on the page: on to the corner at the bottom
+            if (id == "down" && !InStatus && Keyboard.FocusedElement == was && !(was is TextBoxBase) && !(was is PasswordBox) && FocusStatus()) return;
+            if (InStatus && !(was is DependencyObject && Get<Panel>("StatusBar").IsAncestorOf((DependencyObject)was))) statusFrom = was;
             // coming from the page, always land on the section that is open
             if (InSections || (id == "left" && Keyboard.FocusedElement == was && !(was is Slider) && !(was is TextBoxBase) && !(was is PasswordBox))) FocusSection();
         }
@@ -381,6 +513,8 @@ namespace EmuLauncher
         // Whatever a spin started with, sections or scrolling, it keeps doing until the wheel rests.
         void OnWheel(object sender, MouseWheelEventArgs e)
         {
+            if (Dreaming) { e.Handled = true; Wake(true); return; }
+            if (Get<Button>("SoundLevel").IsMouseOver) { e.Handled = true; StepSound(e.Delta > 0 ? 2 : -2); return; }
             var area = Get<Grid>("NavArea");
             var source = e.OriginalSource as Visual;
             bool overList = source != null && (source == area || area.IsAncestorOf(source));
@@ -421,16 +555,14 @@ namespace EmuLauncher
                 int step = wheel > 0 ? -1 : 1;
                 wheel += step * 120;
                 bool inList = InSections;
-                // stops at the last system: a quick spin should not end up in the settings
-                var end = GameSystem.All.LastOrDefault(Shown);
-                if (step > 0 && view == (end == null ? "web" : end.Id)) { wheel = 0; return; }
-                if (!StepSection(step, false)) { wheel = 0; return; }
+                // passes over the settings: a long page of its own, where the wheel would stop changing the section
+                if (!StepSection(step, false, true)) { wheel = 0; return; }
                 if (inList) nav[view].Focus();
             }
         }
-        bool StepSection(int step, bool around)
+        bool StepSection(int step, bool around, bool spin = false)
         {
-            var order = new[] { "home", "all", "web" }.Concat(GameSystem.All.Select(s => s.Id)).Concat(new[] { "settings" }).Where(k => nav[k].Visibility == Visibility.Visible).ToList();
+            var order = new[] { "home", "all", "web", "settings" }.Concat(GameSystem.All.Select(s => s.Id)).Where(k => nav[k].Visibility == Visibility.Visible && !(spin && k == "settings" && view != k)).ToList();
             int at = order.IndexOf(view) + step;
             if (around) at = (at + order.Count) % order.Count;
             else if (at < 0 || at >= order.Count) return false;
@@ -440,10 +572,55 @@ namespace EmuLauncher
             return true;
         }
 
+        static readonly string[] SettingsTabNames = { "SetGeneral", "SetControls", "SetSystems", "SetEmulators" };
+
+        // the row of choices at the top of the page that is open; empty where there is none
+        List<RadioButton> Tabs()
+        {
+            var names = view == "settings" ? guide ? GuideTabs : SettingsTabNames : GameList ? Pills : new string[0];
+            return names.Select(n => Get<RadioButton>(n)).Where(b => b.IsVisible).ToList();
+        }
+
+        // One further in that row, from anywhere on the page, and round at its ends
+        void StepTab(int step, Device from)
+        {
+            var tabs = Tabs();
+            if (tabs.Count < 2) return;
+            PutDown();
+            int at = tabs.FindIndex(b => b.IsChecked == true);
+            var to = tabs[(at + step + tabs.Count) % tabs.Count];
+            Sounds.Play(Sfx.Click);
+            to.IsChecked = true;
+            if (view == "settings") Get<ScrollViewer>("SettingsView").ScrollToTop();
+            if (from != Device.Mouse) to.Focus();
+            if (from == Device.Pad) Pad.Shake(false);
+        }
+
         void FocusSection()
         {
             SendKey(Key.F24);
             nav[view].Focus();
+        }
+
+        // Home from anywhere. A menu or dialog that is open is cancelled first; one that will not close keeps the page as it is.
+        void LeaveAll(Device from, bool inMenu, bool inDialog)
+        {
+            Sounds.Play(Sfx.Back);
+            if (inMenu)
+            {
+                var d = Keyboard.FocusedElement as DependencyObject;
+                while (d is MenuItem) d = ItemsControl.ItemsControlFromItemContainer(d);
+                var menu = d as ContextMenu;
+                if (menu != null) menu.IsOpen = false;
+            }
+            else if (inDialog) SendKey(Key.Escape);
+            win.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
+            {
+                if (Application.Current.Windows.OfType<Window>().Any(w => w != win && w.IsVisible)) return;
+                PutDown();
+                if (view != "home") Go("home");
+                if (from != Device.Mouse) FocusSoon();
+            }));
         }
 
         void GoBack()
@@ -469,7 +646,8 @@ namespace EmuLauncher
         {
             SendKey(Key.F24); // a key nobody uses: tells WPF that the focus frame should be visible
             if (view == "home") Get<Button>("HeroPlay").Focus();
-            else if (view == "settings") Get<RadioButton>(new[] { "SetGeneral", "SetControls", "SetSystems", "SetEmulators" }.First(n => Get<RadioButton>(n).IsChecked == true)).Focus();
+            else if (view == "settings" && guide) Get<RadioButton>(GuideTabs.First(n => Get<RadioButton>(n).IsChecked == true)).Focus();
+            else if (view == "settings") Get<RadioButton>(SettingsTabNames.First(n => Get<RadioButton>(n).IsChecked == true)).Focus();
             else if (WebShown) { if (web != null) web.Element.Focus(); else nav[view].Focus(); }
             else if (view == "web")
             {
@@ -537,7 +715,7 @@ namespace EmuLauncher
                 var s = capture;
                 EndCapture();
                 binds.Set(s, "");
-                s.Row.Message = L.T("Cleared.");
+                s.Row.Message = L.T(s.Value == "" ? "Cleared." : "Moving always needs a button, so this is back to its default.");
                 Save();
                 return;
             }

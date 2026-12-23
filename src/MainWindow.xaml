@@ -1,12 +1,10 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:EmuLauncher;assembly=EmuLauncher"
-        Title="{l:Tr 'Playlist'}" Width="1300" Height="820" MinWidth="1020" MinHeight="700"
-        WindowStartupLocation="CenterScreen" AllowDrop="True" UseLayoutRounding="True" WindowStyle="None"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        Title="{l:Tr 'Playlist'}" Width="1300" Height="820"
+        WindowStartupLocation="CenterScreen" AllowDrop="True" UseLayoutRounding="True" WindowStyle="None" ResizeMode="CanMinimize"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}" FontFamily="{x:Static l:AppFont.Main}" FontSize="14">
-  <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="74" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
-  </WindowChrome.WindowChrome>
   <Window.Resources>
     <BooleanToVisibilityConverter x:Key="Vis"/>
     <!-- Colours come from Theme.cs, the typeface from Typeface.cs. -->
@@ -14,7 +12,8 @@
     <Style x:Key="Focus">
       <Setter Property="Control.Template">
         <Setter.Value>
-          <ControlTemplate><Rectangle Margin="-3" Stroke="{DynamicResource Ink}" StrokeThickness="2" RadiusX="20" RadiusY="20"/></ControlTemplate>
+          <!-- empty: FocusRing.cs draws the frame around whatever has this style -->
+          <ControlTemplate/>
         </Setter.Value>
       </Setter>
     </Style>
@@ -34,7 +33,6 @@
       <Setter Property="Padding" Value="16,9"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
-      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
@@ -70,6 +68,43 @@
       <Setter Property="Width" Value="36"/>
       <Setter Property="Height" Value="34"/>
     </Style>
+    <!-- The keyboard on the screen: the search box keeps the focus -->
+    <Style x:Key="ScreenKey" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Margin" Value="3"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8"/>
+              <Border x:Name="over" Background="#808080" Opacity="0" CornerRadius="8"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="over" Property="Opacity" Value="0.3"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="over" Property="Opacity" Value="0.5"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- The corner at the bottom right: an icon and its words, without a box -->
+    <Style x:Key="Bare" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter VerticalAlignment="Center"/></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.65"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Plain" TargetType="Button">
       <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -88,6 +123,12 @@
       </Setter>
     </Style>
 
+    <!-- the list on the left; SizeMenu in App.cs makes it larger where there is room -->
+    <sys:Double x:Key="NavText">13</sys:Double>
+    <sys:Double x:Key="NavCount">12</sys:Double>
+    <sys:Double x:Key="NavIcon">19</sys:Double>
+    <sys:Double x:Key="NavRow">36</sys:Double>
+    <sys:Double x:Key="NavTitle">28</sys:Double>
     <Style x:Key="Nav" TargetType="RadioButton">
       <Setter Property="GroupName" Value="nav"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -98,11 +139,11 @@
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
             <Grid>
-              <Border x:Name="b" Background="Transparent" CornerRadius="18" Padding="14,0,12,0" Height="36">
+              <Border x:Name="b" Background="Transparent" CornerRadius="18" Padding="14,0,12,0" Height="{DynamicResource NavRow}">
                 <DockPanel>
-                  <l:LineIcon Icon="{Binding Icon}" Width="19" Height="19" Margin="0,0,10,0"/>
-                  <TextBlock x:Name="count" DockPanel.Dock="Right" Margin="6,0,0,0" Text="{Binding CountText}" Foreground="{DynamicResource Soft}" FontSize="12" VerticalAlignment="Center"/>
-                  <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                  <l:LineIcon Icon="{Binding Icon}" Width="{DynamicResource NavIcon}" Height="{DynamicResource NavIcon}" Margin="0,0,11,0"/>
+                  <TextBlock x:Name="count" DockPanel.Dock="Right" Margin="6,0,0,0" Text="{Binding CountText}" Foreground="{DynamicResource Soft}" FontSize="{DynamicResource NavCount}" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Name}" FontSize="{DynamicResource NavText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
               </Border>
             </Grid>
@@ -352,6 +393,37 @@
       </DataTemplate.Triggers>
     </DataTemplate>
 
+    <!-- One line in the file chooser -->
+    <Style x:Key="FileItem" TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding Spoken}"/>
+      <Setter Property="Margin" Value="6,3,14,3"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="b" Background="Transparent" CornerRadius="20" Padding="14,9"><ContentPresenter/></Border>
+            <ControlTemplate.Triggers>
+              <DataTrigger Binding="{Binding Picked}" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Fill}"/></DataTrigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource FillHover}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <DataTemplate x:Key="FileRow">
+      <DockPanel>
+        <l:LineIcon DockPanel.Dock="Left" Icon="{Binding Icon}" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+        <l:LineIcon x:Name="mark" DockPanel.Dock="Right" Kind="check" Line="2" Width="18" Height="18" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="Hidden"/>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Foreground="{DynamicResource Soft}" FontSize="12.5" Margin="12,0,0,0" MaxWidth="300" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+      </DockPanel>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Picked}" Value="True"><Setter TargetName="mark" Property="Visibility" Value="Visible"/></DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+
     <Style x:Key="TileItem" TargetType="ListBoxItem">
       <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
@@ -389,7 +461,12 @@
             <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource Soft}" FontSize="12" TextTrimming="CharacterEllipsis"/>
           </DockPanel>
         </StackPanel>
-        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Art}" Focusable="False"/>
+        <Grid>
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Art}" Focusable="False"/>
+          <Border Background="{DynamicResource Accent}" CornerRadius="12" Padding="10,5" Margin="8" HorizontalAlignment="Center" VerticalAlignment="Bottom" Visibility="{Binding Installing, Converter={StaticResource Vis}}">
+            <TextBlock Text="{Binding InstallText}" Foreground="{DynamicResource OnAccent}" FontSize="12" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+          </Border>
+        </Grid>
       </DockPanel>
     </DataTemplate>
   </Window.Resources>
@@ -397,7 +474,7 @@
   <Grid x:Name="Root">
     <!-- The clip sits on an inner grid: the glass maps the bounds of Backdrop onto the window, so nothing may stick out of it. -->
     <Grid x:Name="Backdrop" IsHitTestVisible="False"><Grid ClipToBounds="True" Background="{DynamicResource Bg}">
-      <l:LiquidBackdrop x:Name="Liquid"/>
+      <Grid><l:LiquidBackdrop x:Name="Liquid"/></Grid>
       <!-- fades into the backdrop on its left side, so the artwork has no visible edge -->
       <Grid x:Name="HeroArt" HorizontalAlignment="Right" Width="500"><Grid ClipToBounds="True" Opacity="0.82">
         <Grid.OpacityMask>
@@ -406,7 +483,7 @@
             <GradientStop Offset="0.36" Color="#8C000000"/><GradientStop Offset="0.50" Color="#D6000000"/><GradientStop Offset="0.62" Color="#F8000000"/><GradientStop Offset="0.72" Color="#FF000000"/>
           </LinearGradientBrush>
         </Grid.OpacityMask>
-        <l:LineIcon x:Name="HeroShape" Foreground="{DynamicResource ArtShape}" Line="5" Opacity="0.75" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="110,112,38,0">
+        <l:LineIcon x:Name="HeroShape" Foreground="{DynamicResource ArtShape}" Line="5" Opacity="0.75" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="110,44,38,0">
           <l:LineIcon.RenderTransform><TranslateTransform x:Name="ShapeDrift"/></l:LineIcon.RenderTransform>
         </l:LineIcon>
         <Image x:Name="HeroImage" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5">
@@ -415,48 +492,27 @@
       </Grid></Grid>
     </Grid></Grid>
     <Grid x:Name="Content" Margin="16">
-      <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition/></Grid.RowDefinitions>
-      <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition x:Name="MenuWidth" Width="240"/><ColumnDefinition/></Grid.ColumnDefinitions>
 
-      <l:Glass Grid.ColumnSpan="2" Padding="22,0,10,0">
-        <DockPanel>
-          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-            <Button x:Name="NewFolder" Content="{l:Tr 'Create game folder'}" Margin="0,0,8,0" Padding="14,8"/>
-            <Button x:Name="AddFiles" Content="{l:Tr 'Add files'}" Margin="0,0,8,0" Padding="14,8"/>
-            <Button x:Name="AddFolder" Content="{l:Tr 'Add game folder'}" Style="{StaticResource Primary}" Margin="0,0,14,0" Padding="14,8"/>
-            <Button x:Name="Min" Style="{StaticResource Caption}" AutomationProperties.Name="{l:Tr 'Minimize'}"><l:LineIcon Kind="min" Width="13" Height="13"/></Button>
-            <Button x:Name="Full" Style="{StaticResource Caption}" FontSize="12"><l:LineIcon Kind="full" Width="14" Height="14"/></Button>
-            <Button x:Name="Max" Style="{StaticResource Caption}" AutomationProperties.Name="{l:Tr 'Maximize'}"><l:LineIcon Kind="max" Width="13" Height="13"/></Button>
-            <Button x:Name="Close" Style="{StaticResource Caption}" AutomationProperties.Name="{l:Tr 'Close'}"><l:LineIcon Kind="close" Width="13" Height="13"/></Button>
-          </StackPanel>
-          <TextBlock Text="{l:Tr 'Playlist', Upper=True}" FontSize="22" FontWeight="Black" Width="192" VerticalAlignment="Center"/>
-          <Rectangle Width="1" Height="26" Fill="{DynamicResource Line}" Margin="0,0,20,0"/>
-          <Grid HorizontalAlignment="Left" Width="290" WindowChrome.IsHitTestVisibleInChrome="True">
-            <l:LineIcon Kind="search" Width="18" Height="18" HorizontalAlignment="Left"/>
-            <TextBlock x:Name="SearchHint" Text="{l:Tr 'Search your games'}" Foreground="{DynamicResource Soft}" Margin="32,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-            <TextBox x:Name="Search" Margin="28,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{l:Tr 'Search your games'}">
-              <TextBox.Template>
-                <ControlTemplate TargetType="TextBox">
-                  <Border Background="Transparent" BorderThickness="0"><ScrollViewer x:Name="PART_ContentHost" Margin="2,10"/></Border>
-                </ControlTemplate>
-              </TextBox.Template>
-            </TextBox>
-          </Grid>
-        </DockPanel>
-      </l:Glass>
-
-      <l:Glass Grid.Row="1" Margin="0,14,0,0" Padding="14,20,14,14">
+      <l:Glass Padding="14,20,14,14">
         <Grid x:Name="NavArea" Background="Transparent">
         <l:LiquidMarker x:Name="NavMarker" Radius="18" Fill="{DynamicResource Accent}"/>
         <DockPanel>
-          <StackPanel x:Name="NavBottom" DockPanel.Dock="Bottom"/>
-          <Rectangle DockPanel.Dock="Bottom" Height="1" Fill="{DynamicResource Line}" Margin="0,10"/>
+          <TextBlock DockPanel.Dock="Top" Text="Playlist." FontSize="{DynamicResource NavTitle}" FontWeight="Black" Margin="14,0,0,16"/>
           <Button x:Name="UpdateNav" DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="10,9" HorizontalAlignment="Stretch" Visibility="Collapsed"/>
+          <Button x:Name="InstallNav" DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="24,13" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock x:Name="InstallTitle" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+              <l:InstallBar x:Name="InstallNavBar" Margin="0,8"/>
+              <TextBlock x:Name="InstallSays" FontSize="12" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Button>
           <ScrollViewer x:Name="NavScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel>
-              <TextBlock Text="{l:Tr 'Your space'}" Foreground="{DynamicResource Soft}" FontSize="12" Margin="14,0,0,10"/>
+              <TextBlock Text="{l:Tr 'Your space'}" Foreground="{DynamicResource Soft}" FontSize="{DynamicResource NavCount}" Margin="14,0,0,10"/>
               <StackPanel x:Name="NavTop"/>
-              <TextBlock Text="{l:Tr 'Systems'}" Foreground="{DynamicResource Soft}" FontSize="12" Margin="14,20,0,10"/>
+              <TextBlock Text="{l:Tr 'Systems'}" Foreground="{DynamicResource Soft}" FontSize="{DynamicResource NavCount}" Margin="14,20,0,10"/>
               <StackPanel x:Name="NavSystems"/>
             </StackPanel>
           </ScrollViewer>
@@ -464,8 +520,27 @@
         </Grid>
       </l:Glass>
 
+      <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="8,10,2,0" Height="28">
+        <StackPanel x:Name="StatusBar" DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0" KeyboardNavigation.DirectionalNavigation="Contained">
+          <Button x:Name="Wifi" Style="{StaticResource Bare}" Visibility="Collapsed"><l:LineIcon x:Name="WifiIcon" Kind="wifi" Width="18" Height="18"/></Button>
+          <Button x:Name="Bluetooth" Style="{StaticResource Bare}" Visibility="Collapsed"><l:LineIcon x:Name="BluetoothIcon" Kind="bluetooth" Width="17" Height="17"/></Button>
+          <Button x:Name="SoundLevel" Style="{StaticResource Bare}" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal"><l:LineIcon x:Name="SoundIcon" Kind="loud" Width="18" Height="18"/><TextBlock x:Name="SoundText" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+          </Button>
+          <StackPanel x:Name="PadPower" Orientation="Horizontal" Margin="8,0" Background="Transparent" Visibility="Collapsed">
+            <l:LineIcon Kind="pad" Width="19" Height="19"/><l:BatteryIcon x:Name="PadBattery" Margin="6,0,0,0"/><TextBlock x:Name="PadPowerText" FontSize="13" Margin="6,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+          <StackPanel x:Name="PcPower" Orientation="Horizontal" Margin="8,0" Background="Transparent" Visibility="Collapsed">
+            <l:BatteryIcon x:Name="PcBattery"/><TextBlock x:Name="PcPowerText" FontSize="13" Margin="6,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock x:Name="Clock" FontSize="13" FontWeight="Bold" Margin="8,0" VerticalAlignment="Center"/>
+          <Button x:Name="Power" Style="{StaticResource Bare}" ToolTip="{l:Tr 'Shutdown options'}" AutomationProperties.Name="{l:Tr 'Shutdown options'}"><l:LineIcon Kind="power" Width="17" Height="17"/></Button>
+        </StackPanel>
+        <l:HintLine x:Name="HintLine" AutomationProperties.Name="{l:Tr 'Button hints'}"/>
+      </DockPanel>
+
       <!-- Home -->
-      <Grid x:Name="HomeView" Grid.Row="1" Grid.Column="1" Margin="36,14,0,0">
+      <Grid x:Name="HomeView" Grid.Column="1" Margin="36,0,0,0">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="306"/></Grid.ColumnDefinitions>
         <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <StackPanel x:Name="HeroText" VerticalAlignment="Center" Margin="0,0,30,0">
@@ -508,7 +583,6 @@
                             <l:LineIcon x:Name="shape" Icon="{Binding System.Icon}" Foreground="{DynamicResource ArtShape}" Line="2.4" Width="130" Height="130" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,18,-18,-70"/>
                             <!-- the cover again, out of focus: fills what the cover leaves open and shows through the caption -->
                             <Grid x:Name="glow" Visibility="Collapsed" Margin="-24">
-                              <Grid.CacheMode><BitmapCache RenderAtScale="0.5"/></Grid.CacheMode>
                               <Border><Border.Background><ImageBrush ImageSource="{Binding CoverImage}" Stretch="UniformToFill"/></Border.Background><Border.Effect><BlurEffect Radius="26" RenderingBias="Performance"/></Border.Effect></Border>
                             </Grid>
                             <DockPanel>
@@ -584,17 +658,31 @@
       </Grid>
 
       <!-- Collection -->
-      <DockPanel x:Name="LibraryView" Grid.Row="1" Grid.Column="1" Margin="36,30,0,0" Visibility="Collapsed">
+      <DockPanel x:Name="LibraryView" Grid.Column="1" Margin="36,16,0,0" Visibility="Collapsed">
         <StackPanel x:Name="LibraryHead" DockPanel.Dock="Top" Margin="0,0,0,14">
-          <TextBlock x:Name="Heading" FontSize="46" FontWeight="Black"/>
+          <DockPanel MinHeight="58">
+            <StackPanel x:Name="LibraryTools" DockPanel.Dock="Right" Orientation="Horizontal" Margin="24,0,16,0" VerticalAlignment="Center">
+              <Grid x:Name="SearchArea" Width="270">
+                <TextBox x:Name="Search" Height="42" Padding="36,0,10,0" AutomationProperties.Name="{l:Tr 'Search your games'}"/>
+                <l:LineIcon Kind="search" Width="17" Height="17" Margin="14,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                <TextBlock x:Name="SearchHint" Text="{l:Tr 'Search your games'}" Foreground="{DynamicResource Soft}" Margin="40,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              </Grid>
+              <StackPanel x:Name="AddGames" Orientation="Horizontal">
+                <Button x:Name="NewFolder" Content="{l:Tr 'Create game folder'}" Margin="10,0,0,0" Padding="14,8"/>
+                <Button x:Name="AddFiles" Content="{l:Tr 'Add files'}" Margin="8,0,0,0" Padding="14,8"/>
+                <Button x:Name="AddFolder" Content="{l:Tr 'Add game folder'}" Style="{StaticResource Primary}" Margin="8,0,0,0" Padding="14,8"/>
+              </StackPanel>
+            </StackPanel>
+            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center"><TextBlock x:Name="Heading" FontSize="46" FontWeight="Black"/></Viewbox>
+          </DockPanel>
           <TextBlock x:Name="HeadingInfo" Foreground="{DynamicResource Soft}" Margin="0,4,0,16"/>
           <Grid x:Name="PillArea">
           <l:LiquidMarker x:Name="PillMarker" Radius="16" Fill="{DynamicResource Accent}"/>
           <DockPanel LastChildFill="False">
-            <RadioButton x:Name="PillAll" Style="{StaticResource Pill}" IsChecked="True"/>
+            <RadioButton x:Name="PillHere" Style="{StaticResource Pill}" IsChecked="True"/>
             <RadioButton x:Name="PillFav" Style="{StaticResource Pill}"/>
             <RadioButton x:Name="PillPlayed" Style="{StaticResource Pill}"/>
-            <RadioButton x:Name="PillHere" Style="{StaticResource Pill}" Visibility="Collapsed"/>
+            <RadioButton x:Name="PillAll" Style="{StaticResource Pill}"/>
             <Button x:Name="Sort" DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="10,6" Margin="0,0,16,0"/>
             <Button x:Name="Layout" DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="10,6" Margin="0,0,4,0"/>
             <Button x:Name="AddSteam" DockPanel.Dock="Right" Content="{l:Tr 'Add Steam folder'}" Padding="14,6" Margin="0,0,8,0" Visibility="Collapsed"/>
@@ -610,6 +698,7 @@
             <StackPanel x:Name="DetailWords" VerticalAlignment="Center" Margin="0,0,16,0">
               <TextBlock x:Name="DetailTitle" FontSize="22" FontWeight="Black" TextTrimming="CharacterEllipsis"/>
               <TextBlock x:Name="DetailInfo" Foreground="{DynamicResource Soft}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+              <l:InstallBar x:Name="DetailBar" Width="360" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed"/>
             </StackPanel>
           </DockPanel>
         </l:Glass>
@@ -627,8 +716,13 @@
         </Grid>
       </DockPanel>
 
+      <!-- The keyboard on the screen, over the bottom of the collection; ScreenKeys.cs fills it -->
+      <l:Glass x:Name="Keys" Grid.Column="1" Margin="36,0,16,0" HorizontalAlignment="Center" VerticalAlignment="Bottom" Visibility="Collapsed" AutomationProperties.Name="{l:Tr 'On-screen keyboard'}">
+        <Border Background="Transparent" Padding="14"><Grid x:Name="KeyGrid"/></Border>
+      </l:Glass>
+
       <!-- Browser: an open page. The page itself is WebHost at the end, laid over WebSpot. -->
-      <DockPanel x:Name="WebPage" Grid.Row="1" Grid.Column="1" Margin="14,14,0,0" Visibility="Collapsed">
+      <DockPanel x:Name="WebPage" Grid.Column="1" Margin="14,0,0,0" Visibility="Collapsed">
         <l:Glass DockPanel.Dock="Top" Padding="8,7">
           <DockPanel>
             <Button x:Name="WebBack" Style="{StaticResource Caption}" ToolTip="{l:Tr 'Back'}" AutomationProperties.Name="{l:Tr 'Back'}"><l:LineIcon Kind="back" Width="17" Height="17"/></Button>
@@ -646,7 +740,7 @@
       </DockPanel>
 
       <!-- Browser -->
-      <ScrollViewer x:Name="WebView" Grid.Row="1" Grid.Column="1" Margin="36,14,0,0" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <ScrollViewer x:Name="WebView" Grid.Column="1" Margin="36,0,0,0" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="0,16,16,10" MaxWidth="980" HorizontalAlignment="Stretch">
           <TextBlock Text="{l:Tr 'Browser', Upper=True}" FontSize="46" FontWeight="Black" Margin="0,0,0,16"/>
           <l:Glass Padding="16,14">
@@ -703,10 +797,10 @@
       </ScrollViewer>
 
       <!-- Settings -->
-      <ScrollViewer x:Name="SettingsView" Grid.Row="1" Grid.Column="1" Margin="36,14,0,0" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <ScrollViewer x:Name="SettingsView" Grid.Column="1" Margin="36,0,0,0" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="0,16,16,10" MaxWidth="980" HorizontalAlignment="Stretch">
           <TextBlock Text="{l:Tr 'Settings', Upper=True}" FontSize="46" FontWeight="Black" Margin="0,0,0,16"/>
-          <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+          <StackPanel x:Name="SettingsTabs" Orientation="Horizontal" Margin="0,0,0,18">
             <RadioButton x:Name="SetGeneral" GroupName="set" Style="{StaticResource Segment}" Content="{l:Tr 'General'}" IsChecked="True"/>
             <RadioButton x:Name="SetControls" GroupName="set" Style="{StaticResource Segment}" Content="{l:Tr 'Controls'}"/>
             <RadioButton x:Name="SetSystems" GroupName="set" Style="{StaticResource Segment}" Content="{l:Tr 'Systems'}"/>
@@ -780,7 +874,8 @@
                 <Button x:Name="InstallAll" DockPanel.Dock="Right" Content="{l:Tr 'Install missing'}"/>
                 <Button x:Name="Detect" DockPanel.Dock="Right" Content="{l:Tr 'Detect again'}" Margin="0,0,8,0"/>
               </DockPanel>
-              <CheckBox x:Name="Fullscreen" Content="{l:Tr 'Start games in fullscreen'}" Margin="0,14,0,16" HorizontalAlignment="Left"/>
+              <CheckBox x:Name="Fullscreen" Content="{l:Tr 'Start games in fullscreen'}" Margin="0,14,0,10" HorizontalAlignment="Left"/>
+              <TextBlock Text="{l:Tr 'Graphics presets are written into the settings of the emulator once, when you choose one. Your settings are copied first. What you set for a single game inside the emulator still comes first.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,16"/>
               <ItemsControl x:Name="EmuList" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
@@ -806,6 +901,14 @@
                               <DataTemplate><Button Content="{Binding Text}" ToolTip="{Binding Tip}" Padding="12,6" Margin="0,8,8,0"/></DataTemplate>
                             </ItemsControl.ItemTemplate>
                           </ItemsControl>
+                          <WrapPanel Margin="0,8,0,0" Visibility="{Binding HasPresets, Converter={StaticResource Vis}}">
+                            <TextBlock Text="{l:Tr 'Graphics'}" Foreground="{DynamicResource Soft}" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <RadioButton Tag="mine" GroupName="{Binding Id}" Style="{StaticResource Segment}" Content="{l:Tr 'My settings'}" IsChecked="{Binding IsMine, Mode=OneWay}" Margin="0,2,8,2"/>
+                            <RadioButton Tag="fast" GroupName="{Binding Id}" Style="{StaticResource Segment}" Content="{l:Tr 'Smooth first'}" IsChecked="{Binding IsFast, Mode=OneWay}" Margin="0,2,8,2"/>
+                            <RadioButton Tag="balanced" GroupName="{Binding Id}" Style="{StaticResource Segment}" Content="{l:Tr 'Balanced'}" IsChecked="{Binding IsBalanced, Mode=OneWay}" Margin="0,2,8,2"/>
+                            <RadioButton Tag="pretty" GroupName="{Binding Id}" Style="{StaticResource Segment}" Content="{l:Tr 'Looks first'}" IsChecked="{Binding IsPretty, Mode=OneWay}" Margin="0,2,8,2"/>
+                            <Button Tag="original" Content="{l:Tr 'Restore original'}" Visibility="{Binding HasOriginal, Converter={StaticResource Vis}}" Margin="0,2,0,2"/>
+                          </WrapPanel>
                           <DockPanel Margin="0,10,0,0">
                             <TextBlock Text="{l:Tr 'Launch command'}" Foreground="{DynamicResource Soft}" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
                             <TextBox Text="{Binding Args, UpdateSourceTrigger=LostFocus}" FontSize="14" AutomationProperties.Name="{l:Tr 'Launch command'}"
@@ -897,6 +1000,41 @@
               </ItemsControl>
             </StackPanel>
           </l:Glass>
+          <l:Glass x:Name="RetroCard" Padding="22,18" Margin="0,16,0,0">
+            <StackPanel>
+              <TextBlock Text="RETROACHIEVEMENTS" FontSize="24" FontWeight="Black"/>
+              <TextBlock Text="{l:Tr 'Connect your account to see your achievements for emulator games here. The key is encrypted on this PC and sent to RetroAchievements only. Never share it.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,12,0,8"/>
+              <TextBlock Text="{l:Tr 'To earn achievements, sign in inside the emulator itself. DuckStation, PCSX2 and PPSSPP can do that; the mGBA, melonDS and Mesen programs used here cannot, and Project64 needs a special version.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+              <StackPanel x:Name="RetroKeyRow">
+                <DockPanel Margin="0,0,0,10">
+                  <TextBlock Text="{l:Tr 'User name'}" VerticalAlignment="Center" Width="140"/>
+                  <TextBox x:Name="RetroUser" MaxLength="40" AutomationProperties.Name="{l:Tr 'User name'}"/>
+                </DockPanel>
+                <DockPanel>
+                  <TextBlock Text="Web API key" VerticalAlignment="Center" Width="140"/>
+                  <Button x:Name="RetroKeyPage" DockPanel.Dock="Right" Content="{l:Tr 'Get a key'}" Margin="8,0,0,0"/>
+                  <Button x:Name="RetroConnect" DockPanel.Dock="Right" Content="{l:Tr 'Connect'}" Style="{StaticResource Primary}" Margin="8,0,0,0"/>
+                  <PasswordBox x:Name="RetroKey" MaxLength="64" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Accent}" SelectionBrush="{DynamicResource Accent}" Padding="8,6" AutomationProperties.Name="RetroAchievements Web API key">
+                      <PasswordBox.Template>
+                        <ControlTemplate TargetType="PasswordBox">
+                          <Border x:Name="b" Background="{DynamicResource Fill}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                          </Border>
+                          <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                          </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                      </PasswordBox.Template>
+                  </PasswordBox>
+                </DockPanel>
+              </StackPanel>
+              <DockPanel x:Name="RetroOnRow" LastChildFill="False" Visibility="Collapsed">
+                <TextBlock x:Name="RetroWho" VerticalAlignment="Center" FontWeight="Bold"/>
+                <Button x:Name="RetroForget" DockPanel.Dock="Right" Content="{l:Tr 'Disconnect'}"/>
+              </DockPanel>
+              <TextBlock x:Name="RetroSays" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+          </l:Glass>
           </StackPanel>
           <StackPanel x:Name="PaneGeneral">
           <l:Glass Padding="22,18">
@@ -914,6 +1052,22 @@
               </DockPanel>
               <CheckBox x:Name="Animations" Content="{l:Tr 'Liquid Glass motion'}" Margin="0,14,0,12" HorizontalAlignment="Left"/>
               <TextBlock Text="{l:Tr 'Moves the backdrop, light and controls while this window is in front. It pauses when you play or switch to another window.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+              <CheckBox x:Name="Performance" Content="{l:Tr 'Performance mode'}" Margin="0,18,0,12" HorizontalAlignment="Left"/>
+              <TextBlock Text="{l:Tr 'Makes the app lighter for this PC: the backdrop and glass run at 30 fps with less detail, without ripples, pointer light or bouncing buttons. Windows settings stay as they are.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+              <DockPanel LastChildFill="False" Margin="0,18,0,12">
+                <TextBlock Text="{l:Tr 'Cover screensaver'}" VerticalAlignment="Center" Width="140" TextWrapping="Wrap"/>
+                <RadioButton x:Name="Saver0" GroupName="saver" Style="{StaticResource Segment}" Content="{l:Tr 'Off'}"/>
+                <RadioButton x:Name="Saver2" GroupName="saver" Style="{StaticResource Segment}" Content="{l:Tr '2 min'}"/>
+                <RadioButton x:Name="Saver5" GroupName="saver" Style="{StaticResource Segment}" Content="{l:Tr '5 min'}"/>
+                <RadioButton x:Name="Saver10" GroupName="saver" Style="{StaticResource Segment}" Content="{l:Tr '10 min'}"/>
+                <RadioButton x:Name="Saver20" GroupName="saver" Style="{StaticResource Segment}" Content="{l:Tr '20 min'}"/>
+                <Button x:Name="SaverTry" DockPanel.Dock="Right" Content="{l:Tr 'Preview'}"/>
+              </DockPanel>
+              <TextBlock Text="{l:Tr 'Shows the games on this PC one cover at a time when nothing is pressed for this long. Any button, key or mouse movement brings the page back.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+              <CheckBox x:Name="StartFull" Content="{l:Tr 'Open Playlist when Windows starts'}" Margin="0,18,0,0" HorizontalAlignment="Left"/>
+              <CheckBox x:Name="FullConsole" Content="{l:Tr 'Full console mode'}" Margin="0,18,0,12" HorizontalAlignment="Left"/>
+              <TextBlock Text="{l:Tr 'Closes Windows Explorer while Playlist is open and brings it back when Playlist closes. The taskbar, the Start button and Windows notifications are away in the meantime. If the desktop ever stays away: press Ctrl+Shift+Esc and run explorer.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+              <TextBlock Text="{l:Tr 'If Playlist also opens with Windows, it opens right after you sign in, without waiting for the other programs.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,6,0,0"/>
             </StackPanel>
           </l:Glass>
           <l:Glass Padding="22,18" Margin="0,16,0,0">
@@ -948,6 +1102,24 @@
           <l:Glass Padding="22,18" Margin="0,16,0,0">
             <StackPanel>
               <DockPanel LastChildFill="False">
+                <TextBlock Text="{l:Tr 'Backup', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+                <Button x:Name="BackupNow" DockPanel.Dock="Right" Content="{l:Tr 'Back up now'}"/>
+                <Button x:Name="BackupRestore" DockPanel.Dock="Right" Content="{l:Tr 'Restore'}" Margin="0,0,8,0"/>
+              </DockPanel>
+              <CheckBox x:Name="AutoBackup" Content="{l:Tr 'Back up automatically'}" Margin="0,14,0,12" HorizontalAlignment="Left"/>
+              <DockPanel Margin="0,0,0,12">
+                <TextBlock Text="{l:Tr 'Backup folder'}" VerticalAlignment="Center" Width="140"/>
+                <Button x:Name="BackupChange" DockPanel.Dock="Right" Content="{l:Tr 'Choose'}" Margin="8,0,0,0"/>
+                <Button x:Name="BackupOpen" DockPanel.Dock="Right" Content="{l:Tr 'Open'}" Margin="8,0,0,0"/>
+                <TextBlock x:Name="BackupPath" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+              <TextBlock x:Name="BackupText" TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"/>
+              <TextBlock Text="{l:Tr 'Holds the library, covers you chose yourself, and the saves and save states of the emulators. Made after a game when its saves have changed, and once a day; the last 10 are kept. Not included: saves of Steam games and of systems you added, BIOS files, keys and browser data.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </l:Glass>
+          <l:Glass Padding="22,18" Margin="0,16,0,0">
+            <StackPanel>
+              <DockPanel LastChildFill="False">
                 <TextBlock Text="{l:Tr 'Updates', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
                 <Button x:Name="Update" DockPanel.Dock="Right" Content="{l:Tr 'Check for updates'}"/>
                 <Button x:Name="UpdatePage" DockPanel.Dock="Right" Content="{l:Tr 'Download page'}" Margin="0,0,8,0"/>
@@ -967,9 +1139,27 @@
               <DockPanel LastChildFill="False">
                 <TextBlock Text="{l:Tr 'Controls', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
                 <Button x:Name="ResetBinds" DockPanel.Dock="Right" Content="{l:Tr 'Reset all'}"/>
+                <Button x:Name="OpenGuide" DockPanel.Dock="Right" Content="{l:Tr 'Button guide'}" Margin="0,0,8,0"/>
               </DockPanel>
-              <TextBlock Text="{l:Tr 'These control Playlist. Buttons inside a game are set in its emulator. In the list on the left, up and down choose a section and right opens its page; left comes back. Select a box, then press the new button. Esc always goes back or leaves fullscreen.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,12,0,4"/>
+              <TextBlock Text="{l:Tr 'These control Playlist. Buttons inside a game are set in its emulator. In the list on the left, up and down choose a section and right opens its page; left comes back. Select a box, then press the new button. Esc always goes back.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,12,0,4"/>
               <TextBlock x:Name="PadKind" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+              <DockPanel LastChildFill="False" Margin="0,0,0,18">
+                <TextBlock Text="{l:Tr 'Controller icons'}" VerticalAlignment="Center" Width="140"/>
+                <RadioButton x:Name="Lookauto" GroupName="look" Style="{StaticResource Segment}" Content="{l:Tr 'Automatic'}"/>
+                <RadioButton x:Name="Looksony" GroupName="look" Style="{StaticResource Segment}" Content="PlayStation"/>
+                <RadioButton x:Name="Lookxbox" GroupName="look" Style="{StaticResource Segment}" Content="Xbox"/>
+                <RadioButton x:Name="Looknintendo" GroupName="look" Style="{StaticResource Segment}" Content="Nintendo"/>
+              </DockPanel>
+              <CheckBox x:Name="RumbleOn" Content="{l:Tr 'Light vibration when moving and selecting'}" Margin="0,0,0,10" HorizontalAlignment="Left"/>
+              <TextBlock Text="{l:Tr 'For Xbox and other XInput controllers, DualSense and DualShock 4. Only the controller you are using vibrates, and never during a game.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+              <DockPanel LastChildFill="False" Margin="0,0,0,18">
+                <TextBlock Text="{l:Tr 'Vibration strength'}" VerticalAlignment="Center" MinWidth="140" Margin="0,0,16,0"/>
+                <RadioButton x:Name="Rumblefaint" GroupName="rumble" Style="{StaticResource Segment}" Content="{l:Tr 'Very soft'}"/>
+                <RadioButton x:Name="Rumblelight" GroupName="rumble" Style="{StaticResource Segment}" Content="{l:Tr 'Soft'}"/>
+                <RadioButton x:Name="Rumblenormal" GroupName="rumble" Style="{StaticResource Segment}" Content="{l:Tr 'Normal'}"/>
+              </DockPanel>
+              <CheckBox x:Name="TouchpadOn" Content="{l:Tr 'Use the controller touchpad as a mouse'}" Margin="0,0,0,10" HorizontalAlignment="Left"/>
+              <TextBlock Text="{l:Tr 'For DualSense and DualShock 4, while this window is in front. If the pointer moves twice as far, Steam is moving it as well: switch one of them off. Over Bluetooth some controllers do not send the touchpad.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,18"/>
               <Grid Margin="0,0,0,8">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="1.35*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
                 <TextBlock Text="{l:Tr 'Action'}" Foreground="{DynamicResource Soft}" FontSize="12"/>
@@ -1003,14 +1193,36 @@
             </StackPanel>
           </l:Glass>
           </StackPanel>
+          <StackPanel x:Name="PaneGuide" Visibility="Collapsed">
+          <l:Glass Padding="22,18">
+            <StackPanel>
+              <DockPanel LastChildFill="False">
+                <Button x:Name="GuideBack" Style="{StaticResource IconButton}" Width="36" Height="36" Margin="0,0,14,0" ToolTip="{l:Tr 'Back'}" AutomationProperties.Name="{l:Tr 'Back'}"><l:LineIcon Kind="back" Width="17" Height="17"/></Button>
+                <TextBlock Text="{l:Tr 'Button guide', Upper=True}" FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
+              </DockPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,16,0,14">
+                <RadioButton x:Name="GuideSony" GroupName="guide" Style="{StaticResource Segment}" Content="PlayStation"/>
+                <RadioButton x:Name="GuideXbox" GroupName="guide" Style="{StaticResource Segment}" Content="Xbox"/>
+                <RadioButton x:Name="GuideNintendo" GroupName="guide" Style="{StaticResource Segment}" Content="Nintendo"/>
+                <RadioButton x:Name="GuideKey" GroupName="guide" Style="{StaticResource Segment}" Content="{l:Tr 'Keyboard'}"/>
+                <RadioButton x:Name="GuideMouse" GroupName="guide" Style="{StaticResource Segment}" Content="{l:Tr 'Mouse'}"/>
+              </StackPanel>
+              <UniformGrid x:Name="GuideSet" Columns="2"/>
+              <Rectangle Height="1" Fill="{DynamicResource Line}" Margin="0,12"/>
+              <TextBlock Text="{l:Tr 'Always the same'}" Foreground="{DynamicResource Soft}" FontSize="12" Margin="0,0,0,4"/>
+              <UniformGrid x:Name="GuideFixed" Columns="2"/>
+            </StackPanel>
+          </l:Glass>
+          </StackPanel>
         </StackPanel>
       </ScrollViewer>
     </Grid>
 
     <l:Glass x:Name="Toast" Radius="24" Padding="22,14" MaxWidth="720"
-            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="256,0,0,112" Visibility="Collapsed">
+            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="256,0,0,156" Visibility="Collapsed">
       <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
     </l:Glass>
     <Border x:Name="WebHost" Visibility="Collapsed"/>
+    <l:Saver x:Name="Saver" Visibility="Collapsed"/>
   </Grid>
 </Window>
