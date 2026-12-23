@@ -3,6 +3,22 @@
 A Windows launcher that puts your emulators and installed Steam games in one monochrome liquid-glass window.
 แอป Windows ที่รวมอีมูเลเตอร์และเกม Steam ที่ติดตั้งไว้ในหน้าต่างเดียว
 
+## Screenshots · ภาพหน้าจอ
+
+The games and covers in these pictures are made up. They show the version in development, so some parts differ from the latest release.
+เกมและปกในภาพเป็นของสมมติ ภาพมาจากเวอร์ชันที่กำลังพัฒนา บางส่วนจึงต่างจากเวอร์ชันล่าสุดใน Releases
+
+**Home · หน้าหลัก**
+![Home page](docs/home.png)
+
+**Collection as covers · คลังเกมแบบเรียงปก**
+![Collection as a row of covers](docs/covers.png)
+
+**Collection as a grid, light theme · คลังเกมแบบตาราง ธีมสว่าง**
+![Collection as a grid in the light theme](docs/grid.png)
+
+**Controls · ตั้งค่าปุ่ม**
+![Control settings](docs/controls.png)
 ## ภาษาไทย
 
 **ติดตั้ง:** ดาวน์โหลด `PlaylistSetup.exe` จากหน้า Releases แล้วเปิด ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ
@@ -17,6 +33,21 @@ A Windows launcher that puts your emulators and installed Steam games in one mon
 - ใช้เมาส์ คีย์บอร์ด หรือจอย (DualSense, DualShock 4, XInput และอื่นๆ) และตั้งปุ่มเองได้
 - ภาษาไทยและอังกฤษ ธีมมืดและสว่าง เพลงประกอบและเสียงเอฟเฟกต์
 
+### สเปกขั้นต่ำ
+
+| | ขั้นต่ำ | แนะนำ |
+|---|---|---|
+| Windows | Windows 10 เวอร์ชัน 1903 แบบ 64 บิต | Windows 11 |
+| .NET Framework | 4.8 (มีใน Windows ตั้งแต่ 1903) | 4.8 ขึ้นไป |
+| หน่วยความจำ | 4 GB (ตัวแอปใช้ราว 350 MB) | 8 GB |
+| การ์ดจอ | รองรับ DirectX 9 | รองรับ Pixel Shader 3.0 สำหรับเอฟเฟกต์กระจกเต็มรูปแบบ และ Vulkan สำหรับอัพสเกลปก |
+| หน้าจอ | 1280 x 720 | 1920 x 1080 |
+| พื้นที่ว่าง | 200 MB ไม่รวมเกมและอีมูเลเตอร์ | |
+
+- เปิดเว็บในแอปต้องมี Microsoft WebView2 Runtime (มากับ Windows 11) ถ้าไม่มี จะเปิดในเบราว์เซอร์หลักแทน
+- ใช้อินเทอร์เน็ตเฉพาะการค้นหาปก อัปเดต หน้าเบราว์เซอร์ และการเชื่อมบัญชี
+- นี่คือสเปกของตัว Playlist เกมและอีมูเลเตอร์แต่ละตัวต้องการมากกว่านี้ โดยเฉพาะ PS2 และ 3DS
+- ค่าหน่วยความจำ การ์ดจอ และพื้นที่ขั้นต่ำเป็นค่าประมาณ ยังไม่ได้ทดสอบบนเครื่องสเปกต่ำ
 **อัปเดต:** เมื่อมีเวอร์ชันใหม่ ปุ่มอัปเดตจะขึ้นที่แถบด้านซ้าย กดครั้งเดียว แอปจะดาวน์โหลด ติดตั้ง และเปิดใหม่เอง หรือตรวจเองที่ การตั้งค่า > ทั่วไป > อัปเดต
 
 ไม่มีเกม ไฟล์ BIOS หรืออีมูเลเตอร์แถมมา ใช้ไฟล์เกมและ BIOS ที่คุณมีสิทธิ์ใช้เท่านั้น
@@ -36,6 +67,21 @@ The file is not signed, so Windows SmartScreen may warn before opening it.
 - Mouse, keyboard or controller (DualSense, DualShock 4, XInput and others) with your own key bindings
 - Thai and English, dark and light, ambient music and interface sounds
 
+### Minimum requirements
+
+| | Minimum | Recommended |
+|---|---|---|
+| Windows | Windows 10 version 1903, 64-bit | Windows 11 |
+| .NET Framework | 4.8 (part of Windows since 1903) | 4.8 or newer |
+| Memory | 4 GB (the app itself uses about 350 MB) | 8 GB |
+| Graphics | DirectX 9 | Pixel Shader 3.0 for the full glass effect, and Vulkan for enlarging covers |
+| Screen | 1280 x 720 | 1920 x 1080 |
+| Free space | 200 MB, without games and emulators | |
+
+- Opening websites inside the app needs the Microsoft WebView2 Runtime (included in Windows 11). Without it they open in your default browser.
+- The internet is only used for covers, updates, the browser page and connected accounts.
+- These are for Playlist itself. Games and emulators need more, PS2 and 3DS above all.
+- The minimum memory, graphics and free space are estimates; they have not been tested on a low-end PC.
 Games, BIOS files and emulators are not included. Use only games and BIOS files you have the right to use.
 The app can install the emulators from its settings (through winget).
 
