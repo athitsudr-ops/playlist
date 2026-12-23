@@ -497,12 +497,35 @@ namespace EmuLauncher
             }
             if (flow.IsKeyboardFocused && id == "down" && Get<Button>("Play").Focus()) return;
             var was = Keyboard.FocusedElement;
+            bool upDown = id == "up" || id == "down";
+            // on a volume slider only left and right change the value
+            if (was is Slider && upDown)
+            {
+                SendKey(Key.F24); // see FocusView
+                ((Slider)was).MoveFocus(new TraversalRequest(id == "down" ? FocusNavigationDirection.Next : FocusNavigationDirection.Previous));
+                return;
+            }
             SendKey(arrow);
+            if (upDown && Keyboard.FocusedElement == was && FocusFar(id == "down")) return;
             // nothing further down on the page: on to the corner at the bottom
             if (id == "down" && !InStatus && Keyboard.FocusedElement == was && !(was is TextBoxBase) && !(was is PasswordBox) && FocusStatus()) return;
             if (InStatus && !(was is DependencyObject && Get<Panel>("StatusBar").IsAncestorOf((DependencyObject)was))) statusFrom = was;
             // coming from the page, always land on the section that is open
             if (InSections || (id == "left" && Keyboard.FocusedElement == was && !(was is Slider) && !(was is TextBoxBase) && !(was is PasswordBox))) FocusSection();
+        }
+
+        // When the next control of the settings is far outside the visible part, WPF only scrolls a little and keeps the focus.
+        // This goes to that control. False when there is none further that way.
+        bool FocusFar(bool down)
+        {
+            var page = Get<ScrollViewer>("SettingsView");
+            var at = Keyboard.FocusedElement as FrameworkElement;
+            if (at == null || at is TextBoxBase || at is PasswordBox || !page.IsVisible || !page.IsAncestorOf(at)) return false;
+            var next = at.PredictFocus(down ? FocusNavigationDirection.Down : FocusNavigationDirection.Up) as FrameworkElement;
+            if (next == null || next == at || !page.IsAncestorOf(next)) return false;
+            // at the end WPF starts again from the other side
+            double by = next.TranslatePoint(new Point(), page).Y - at.TranslatePoint(new Point(), page).Y;
+            return (down ? by > 0 : by < 0) && next.Focus();
         }
 
         int wheel, lastWheel;
