@@ -1,4 +1,4 @@
-# Playlist · เพลย์ลิสต์
+# Playlist.
 
 A Windows launcher that puts your emulators and installed Steam games in one monochrome liquid-glass window.
 แอป Windows ที่รวมอีมูเลเตอร์และเกม Steam ที่ติดตั้งไว้ในหน้าต่างเดียว
