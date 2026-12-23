@@ -797,7 +797,8 @@ namespace EmuLauncher
         void LeavePad()
         {
             if (loading != null && loading.Waiting) { Pad.Listen(true); return; }
-            bool ds = Touchpad.On && playing && running != null && running.System != null && gameWindow != IntPtr.Zero && EmulatorOf(running.System).Id == "melonds";
+            var emu = running == null || running.System == null ? null : EmulatorOf(running.System); // PC and Steam games have none
+            bool ds = Touchpad.On && playing && gameWindow != IntPtr.Zero && emu != null && emu.Id == "melonds";
             int program = ds ? Win32.ProgramOf(gameWindow) : 0;
             Pad.Listen(program != 0, program);
         }
