@@ -1159,7 +1159,7 @@
                 <RadioButton x:Name="Rumblenormal" GroupName="rumble" Style="{StaticResource Segment}" Content="{l:Tr 'Normal'}"/>
               </DockPanel>
               <CheckBox x:Name="TouchpadOn" Content="{l:Tr 'Use the controller touchpad as a mouse'}" Margin="0,0,0,10" HorizontalAlignment="Left"/>
-              <TextBlock Text="{l:Tr 'For DualSense and DualShock 4, while this window is in front. If the pointer moves twice as far, Steam is moving it as well: switch one of them off. Over Bluetooth some controllers do not send the touchpad.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,18"/>
+              <TextBlock Text="{l:Tr 'For DualSense and DualShock 4, while this window is in front. In Nintendo DS games opened from here it is the stylus: move to point, press and hold to touch. If the pointer moves twice as far, Steam is moving it as well: switch one of them off. Over Bluetooth some controllers do not send the touchpad.'}" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,0,0,18"/>
               <Grid Margin="0,0,0,8">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="1.35*"/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
                 <TextBlock Text="{l:Tr 'Action'}" Foreground="{DynamicResource Soft}" FontSize="12"/>

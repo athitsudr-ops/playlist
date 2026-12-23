@@ -11,7 +11,7 @@ namespace EmuLauncher
 
     // Game controllers for the launcher itself. DualSense and DualShock 4 are read as raw HID reports (this also works
     // after Steam has switched the pad to its extended mode), everything XInput-compatible through XInput, the rest by GenericPad.
-    // It listens only while the app is in front.
+    // It listens only while the app is in front, and for the touchpad alone while a DS game is: there it is the stylus.
     public static class Pad
     {
         public static event Action<PadButton, bool> Changed; // on the app's own thread
@@ -24,6 +24,7 @@ namespace EmuLauncher
         static HwndSource sink;
         static DispatcherTimer poll;
         static bool listening;
+        static int pen; // the program the touchpad points in, or 0; the buttons are then left to that program
 
         class Source { public uint State; public bool Known, StickX, StickY; }
         static readonly Dictionary<IntPtr, Source> sources = new Dictionary<IntPtr, Source>();
@@ -61,13 +62,14 @@ namespace EmuLauncher
             ready.WaitOne();
         }
 
-        public static void Listen(bool on)
+        public static void Listen(bool on, int program = 0)
         {
             if (worker == null) return;
             worker.BeginInvoke(new Action(() =>
             {
-                if (listening == on) return;
+                if (listening == on && pen == program) return;
                 listening = on;
+                pen = program;
                 sources.Clear(); // a button that is still held when the app comes back must not count as a new press
                 lead = null;
                 Touchpad.Release();
@@ -81,7 +83,7 @@ namespace EmuLauncher
                 others.Clear();
                 var list = new[] { new RawDevice(5, on, sink.Handle), new RawDevice(4, on, sink.Handle) };
                 RegisterRawInputDevices(list, 2, Marshal.SizeOf(typeof(RawDevice)));
-                poll.IsEnabled = on;
+                poll.IsEnabled = on && program == 0;
             }));
         }
 
@@ -232,7 +234,7 @@ namespace EmuLauncher
             if (worker == null || !Rumble.On) return;
             worker.BeginInvoke(new Action(() =>
             {
-                if (!listening || leadId == IntPtr.Zero) return;
+                if (!listening || pen != 0 || leadId == IntPtr.Zero) return;
                 long id = leadId.ToInt64();
                 if (id < 0 && id >= -4) { Rumble.Send(leadId, null, false, strong); return; }
                 int product = Product(leadId);
@@ -270,6 +272,7 @@ namespace EmuLauncher
             int product = Product(device), length = BitConverter.ToInt32(raw, 24), count = BitConverter.ToInt32(raw, 28);
             if (count < 1 || 32 + count * length > raw.Length) return IntPtr.Zero;
             if (product != 0) { ReadSony(device, product, raw, 32 + (count - 1) * length, length); return IntPtr.Zero; }
+            if (pen != 0) return IntPtr.Zero;
             GenericPad pad;
             if (!others.TryGetValue(device, out pad)) others[device] = pad = OpenGeneric(device);
             if (pad == null) return IntPtr.Zero;
@@ -309,6 +312,7 @@ namespace EmuLauncher
             else if (r[o] == 0x01) { stick = 1; buttons = 5; }                           // Bluetooth, simple; DualShock 4 over USB
             else return;
             if (length <= buttons + 2) return;
+            if (pen != 0) { ReadPen(device, five, r, o, length, (r[o + buttons + 2] & 2) != 0); return; }
             if (r[o] != 0x01 || length == 64) ReadSonyPower(device, five, r, o, length);
             else AskForLongReports(device, five);
             int a = r[o + buttons], b = r[o + buttons + 1], hat = a & 15;
@@ -323,10 +327,24 @@ namespace EmuLauncher
             for (int i = 0; i < 8; i++) if ((b & (1 << i)) != 0) s |= Bit(rest[i]);
             int more = r[o + buttons + 2];
             if ((more & 1) != 0) s |= Bit(PadButton.Home);
-            // the simple Bluetooth reports have no room for the touch points
-            int touch = five ? (r[o] == 0x31 ? 34 : length == 64 ? 33 : -1) : r[o] == 0x11 ? 37 : length == 64 ? 35 : -1;
-            Touchpad.Read(device, r, touch < 0 || length < touch + 8 ? -1 : o + touch, (more & 2) != 0);
+            Touchpad.Read(device, r, TouchAt(five, r, o, length), (more & 2) != 0);
             Report(device, five ? "DualSense" : "DualShock 4", "sony", s, (r[o + stick] - 127.5) / 127.5, (r[o + stick + 1] - 127.5) / 127.5);
+        }
+
+        // where the touch points begin, or -1: the simple Bluetooth reports have no room for them
+        static int TouchAt(bool five, byte[] r, int o, int length)
+        {
+            int touch = five ? (r[o] == 0x31 ? 34 : length == 64 ? 33 : -1) : r[o] == 0x11 ? 37 : length == 64 ? 35 : -1;
+            return touch < 0 || length < touch + 8 ? -1 : o + touch;
+        }
+
+        // Only the touchpad, and only while that program is in front
+        static void ReadPen(IntPtr device, bool five, byte[] r, int o, int length, bool press)
+        {
+            int at = TouchAt(five, r, o, length);
+            bool used = press || at >= 0 && ((r[at] & 0x80) == 0 || (r[at + 4] & 0x80) == 0);
+            if (used && Win32.ProgramOf(Win32.GetForegroundWindow()) != pen) Touchpad.Release();
+            else Touchpad.Read(device, r, at, press);
         }
 
         // the product number of a supported Sony pad, otherwise 0

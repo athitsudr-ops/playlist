@@ -68,10 +68,10 @@ namespace EmuLauncher
         // ---------- changing them ----------
 
         // Every byte outside the values stays as it is, so the text is read one letter per byte.
-        static readonly Encoding Bytes = Encoding.GetEncoding(28591);
+        internal static readonly Encoding Bytes = Encoding.GetEncoding(28591);
 
         // Calls act with the section, the name and the value of each line; what it returns replaces the value, null leaves it.
-        static string Edit(string text, Func<string, string, string, string> act)
+        internal static string Edit(string text, Func<string, string, string, string> act)
         {
             var made = new StringBuilder(text.Length + 64);
             string section = "";
@@ -154,7 +154,7 @@ namespace EmuLauncher
         }
 
         // any copy of it, not only the chosen one: they may share the file
-        static bool Runs(string id, string exe)
+        internal static bool Runs(string id, string exe)
         {
             var own = Path.GetFileNameWithoutExtension(exe);
             foreach (var p in Win32.Programs())

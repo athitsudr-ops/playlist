@@ -62,7 +62,7 @@ namespace EmuLauncher
             SetUpKeys();
             Pad.Start(win.Dispatcher);
             Application.Current.Activated += (s, e) => { Pad.Listen(true); Sounds.Active(true); };
-            Application.Current.Deactivated += (s, e) => { Pad.Listen(loading != null && loading.Waiting); Sounds.Active(false); StopRepeat(); EndCapture(); };
+            Application.Current.Deactivated += (s, e) => { LeavePad(); Sounds.Active(false); StopRepeat(); EndCapture(); };
             ShowPadKind();
             SetUpGuideOffer();
             SetUpLoading();

@@ -6,7 +6,7 @@ using System.Threading;
 namespace EmuLauncher
 {
     // The touchpad of a Sony controller as a mouse: one finger moves the pointer, pressing the pad is the left button, two
-    // fingers roll the wheel. On the covers a swipe to the side turns them instead, without a press. Pad.cs feeds it, only while the app is in front, and always from the same thread.
+    // fingers roll the wheel. On the covers a swipe to the side turns them instead, without a press. Pad.cs feeds it, only while the app or a DS game is in front, and always from the same thread.
     static class Touchpad
     {
         public static volatile bool On = true;

@@ -33,6 +33,7 @@ The games and covers in these pictures are made up.
 - ติดตั้งเกม Steam โดยเลือกที่เก็บใน Playlist และดูสถานะได้ ส่วนเกมที่มีข้อตกลงการใช้งานจะติดตั้งผ่านหน้าต่างของ Steam และถอนการติดตั้งได้จากเมนูของเกม
 - ค้นหาภาพปกให้อัตโนมัติ และอัพสเกลปกด้วย AI ในเครื่อง (ต้องมีการ์ดจอที่รองรับ Vulkan)
 - ใช้เมาส์ คีย์บอร์ด หรือจอย (DualSense, DualShock 4, XInput และอื่นๆ) และตั้งปุ่มเองได้
+- เกม Nintendo DS ใช้แทร็กแพดของ DualSense และ DualShock 4 เป็นปากกาได้: ลากเพื่อเลื่อน กดค้างเพื่อแตะ
 - จอย XInput, DualSense และ DualShock 4 สั่นเบาๆ เมื่อเลื่อนและกดยืนยัน ปิดได้ในการตั้งค่า
 - พรีเซ็ตกราฟิกสำหรับ DuckStation, PCSX2 และ PPSSPP สำรองค่าเดิมก่อนแก้ และคืนค่าเดิมได้
 - ภาษาไทยและอังกฤษ ธีมมืดและสว่าง เพลงประกอบและเสียงเอฟเฟกต์
@@ -76,6 +77,7 @@ The file is not signed, so Windows SmartScreen may warn before opening it.
 - Install Steam games by choosing the place in Playlist, and follow the progress there; games with a licence agreement go through Steam's own window. Uninstall them from the game's menu
 - Finds covers automatically and enlarges them with AI on your PC (needs a Vulkan graphics card)
 - Mouse, keyboard or controller (DualSense, DualShock 4, XInput and others) with your own key bindings
+- In Nintendo DS games the touchpad of a DualSense or DualShock 4 is the stylus: move to point, press and hold to touch
 - Light vibration when moving and selecting on XInput controllers, DualSense and DualShock 4; it can be switched off
 - Graphics presets for DuckStation, PCSX2 and PPSSPP; your settings are copied first and can be restored
 - Thai and English, dark and light, ambient music and interface sounds

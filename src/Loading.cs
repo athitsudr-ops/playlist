@@ -756,7 +756,7 @@ namespace EmuLauncher
                 resting.Rest();
                 playing = true;
                 looker.Interval = TimeSpan.FromMilliseconds(50);
-                if (!Application.Current.Windows.OfType<Window>().Any(w => w.IsActive)) Pad.Listen(false);
+                if (!Application.Current.Windows.OfType<Window>().Any(w => w.IsActive)) LeavePad();
                 return;
             }
             var front = watch.Blocker;
@@ -792,6 +792,16 @@ namespace EmuLauncher
             }
         }
 
+        // Another window is in front. The controller belongs to it, apart from two cases: a cover that waits for an answer, and the
+        // touchpad as the stylus of a DS game.
+        void LeavePad()
+        {
+            if (loading != null && loading.Waiting) { Pad.Listen(true); return; }
+            bool ds = Touchpad.On && playing && running != null && running.System != null && gameWindow != IntPtr.Zero && EmulatorOf(running.System).Id == "melonds";
+            int program = ds ? Win32.ProgramOf(gameWindow) : 0;
+            Pad.Listen(program != 0, program);
+        }
+
         // takes the cover away for good
         void Uncover()
         {
@@ -801,7 +811,7 @@ namespace EmuLauncher
             var l = loading;
             loading = null;
             l.Leave();
-            if (!Application.Current.Windows.OfType<Window>().Any(w => w.IsActive)) Pad.Listen(false);
+            if (!Application.Current.Windows.OfType<Window>().Any(w => w.IsActive)) LeavePad();
         }
 
         void BackFromCover()
@@ -833,6 +843,7 @@ namespace EmuLauncher
             looker.Stop();
             watch = null;
             playing = false;
+            if (!Application.Current.Windows.OfType<Window>().Any(w => w.IsActive)) LeavePad();
             var ready = resting;
             resting = null;
             if (Win32.GetForegroundWindow() == new WindowInteropHelper(win).Handle) behind = false; // the page is what came up behind the game

@@ -1059,6 +1059,7 @@ namespace EmuLauncher
                 SetStatus(L.F("{0} could not be opened: {1}", g.Title, ex.Message));
                 return;
             }
+            if (emu.Id == "melonds") MelonButtons.Prepare(emu.Setting.Path);
             var started = DateTime.Now;
             p.Exited += (s, e) => win.Dispatcher.BeginInvoke(new Action(() =>
             {
