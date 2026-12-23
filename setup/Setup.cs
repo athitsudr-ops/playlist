@@ -15,7 +15,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Playlist Setup")]
 [assembly: AssemblyProduct("Playlist")]
-[assembly: AssemblyVersion("2.7.1.0")]
+[assembly: AssemblyVersion("2.7.2.0")]
 
 // One source for two programs: with a payload inside it installs, without one it is the uninstaller.
 // Installs for the current user only, so it never needs administrator rights.
